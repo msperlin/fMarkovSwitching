@@ -10,5 +10,9 @@
   Processes](https://msperlin.github.io/fMarkovSwitching/articles/simulation-and-regimes.md):
 - [Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &
   MS-VAR](https://msperlin.github.io/fMarkovSwitching/articles/advanced-models.md):
+- [Model Selection, Diagnostics, and Robust
+  Inference](https://msperlin.github.io/fMarkovSwitching/articles/diagnostics-and-selection.md):
+- [Real-Time Filtering, Missing Data, Tail Risk & Regime
+  Visualization](https://msperlin.github.io/fMarkovSwitching/articles/filtering-risk-and-visualization.md):
 - [Reproducing Results from the
   Literature](https://msperlin.github.io/fMarkovSwitching/articles/literature-replications.md):

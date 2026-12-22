@@ -7,9 +7,13 @@
   };
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Fit a Markov Switching Regression Model (Matrix Interface) — ms_fit_matrix"><meta name="description" content="Estimates a univariate Markov switching regression model by maximum
 likelihood using unconstrained reparameterization, C-accelerated Hamilton
-filtering, and backward Kim smoothing."><meta property="og:description" content="Estimates a univariate Markov switching regression model by maximum
+filtering, and backward Kim smoothing. Supports constant or Time-Varying
+Transition Probabilities (TVTP), EM warm-starts, multi-start optimization,
+and Delta-method standard errors."><meta property="og:description" content="Estimates a univariate Markov switching regression model by maximum
 likelihood using unconstrained reparameterization, C-accelerated Hamilton
-filtering, and backward Kim smoothing."></head><body>
+filtering, and backward Kim smoothing. Supports constant or Time-Varying
+Transition Probabilities (TVTP), EM warm-starts, multi-start optimization,
+and Delta-method standard errors."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -17,7 +21,7 @@ filtering, and backward Kim smoothing."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +36,8 @@ filtering, and backward Kim smoothing."></head><body>
     <li><a class="dropdown-item" href="../articles/estimation-and-forecasting.html">Estimation and Forecasting with Normal and Student-t Regimes</a></li>
     <li><a class="dropdown-item" href="../articles/simulation-and-regimes.html">Simulating and Recovering Multi-Regime Processes</a></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/diagnostics-and-selection.html">Model Selection, Diagnostics, and Robust Inference</a></li>
+    <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -54,7 +60,9 @@ filtering, and backward Kim smoothing."></head><body>
     <div class="ref-description section level2">
     <p>Estimates a univariate Markov switching regression model by maximum
 likelihood using unconstrained reparameterization, C-accelerated Hamilton
-filtering, and backward Kim smoothing.</p>
+filtering, and backward Kim smoothing. Supports constant or Time-Varying
+Transition Probabilities (TVTP), EM warm-starts, multi-start optimization,
+and Delta-method standard errors.</p>
     </div>
 
     <div class="section level2">
@@ -68,9 +76,15 @@ filtering, and backward Kim smoothing.</p>
 <span>  switching_sigma <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  switching_dist <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  const_coeff <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  std_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hessian"</span>, <span class="st">"opg"</span><span class="op">)</span>,</span>
-<span>  optimizer <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"BFGS"</span>, <span class="st">"Nelder-Mead"</span>, <span class="st">"nlminb"</span><span class="op">)</span>,</span>
+<span>  tvtp_indep <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  init_prob <span class="op">=</span> <span class="st">"ergodic"</span>,</span>
+<span>  std_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hessian"</span>, <span class="st">"opg"</span>, <span class="st">"sandwich"</span><span class="op">)</span>,</span>
+<span>  optimizer <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"BFGS"</span>, <span class="st">"Nelder-Mead"</span>, <span class="st">"nlminb"</span>, <span class="st">"EM"</span>, <span class="st">"EM-BFGS"</span><span class="op">)</span>,</span>
 <span>  n_starts <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  sort_regimes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  time_index <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  parallel <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -117,18 +131,53 @@ parameter (<code>v</code> or <code>K</code>) switch across regimes? Default <cod
 estimated and numeric entries are held fixed.</p></dd>
 
 
+<dt id="arg-tvtp-indep">tvtp_indep<a class="anchor" aria-label="anchor" href="#arg-tvtp-indep"></a></dt>
+<dd><p>Optional numeric matrix (<code>nr x n_z</code>) of covariates driving
+Time-Varying Transition Probabilities (TVTP) via a multinomial logit link.</p></dd>
+
+
+<dt id="arg-init-prob">init_prob<a class="anchor" aria-label="anchor" href="#arg-init-prob"></a></dt>
+<dd><p>Initial state probability specification: <code>"ergodic"</code>
+(default, stationary distribution of <code>P</code>), <code>"uniform"</code>, <code>"first"</code>, or a
+numeric probability vector of length <code>k</code>.</p></dd>
+
+
 <dt id="arg-std-method">std_method<a class="anchor" aria-label="anchor" href="#arg-std-method"></a></dt>
 <dd><p>Standard error estimator: <code>"hessian"</code> (second partial
-derivatives, default) or <code>"opg"</code> (Outer Product of Gradients / BHHH).</p></dd>
+derivatives, default), <code>"opg"</code> (Outer Product of Gradients / BHHH), or
+<code>"sandwich"</code> (Huber-White QML sandwich estimator \(H^{-1} J H^{-1}\)).</p></dd>
 
 
 <dt id="arg-optimizer">optimizer<a class="anchor" aria-label="anchor" href="#arg-optimizer"></a></dt>
 <dd><p>Optimization algorithm: <code>"BFGS"</code> (default), <code>"Nelder-Mead"</code>,
-or <code>"nlminb"</code>.</p></dd>
+<code>"nlminb"</code>, <code>"EM"</code> (closed-form Baum-Welch for unconstrained Normal models),
+or <code>"EM-BFGS"</code> (EM warm-start followed by BFGS polish).</p></dd>
 
 
 <dt id="arg-n-starts">n_starts<a class="anchor" aria-label="anchor" href="#arg-n-starts"></a></dt>
 <dd><p>Integer number of optimization starting points (default <code>1L</code>).</p></dd>
+
+
+<dt id="arg-sort-regimes">sort_regimes<a class="anchor" aria-label="anchor" href="#arg-sort-regimes"></a></dt>
+<dd><p>Optional regime ordering after estimation: <code>FALSE</code>
+(default, keep optimizer order), or one of <code>"sigma"</code>, <code>"indep_S"</code>,
+<code>"duration"</code> (see <code><a href="ms_order_regimes.html">ms_order_regimes()</a></code>).</p></dd>
+
+
+<dt id="arg-time-index">time_index<a class="anchor" aria-label="anchor" href="#arg-time-index"></a></dt>
+<dd><p>Optional vector of length <code>nrow(dep)</code> giving observation
+timestamps (<code>Date</code>, <code>POSIXt</code>, or numeric). Automatically extracted when
+<code>dep</code> is a <code>ts</code>, <code>zoo</code>, or <code>xts</code> object.</p></dd>
+
+
+<dt id="arg-parallel">parallel<a class="anchor" aria-label="anchor" href="#arg-parallel"></a></dt>
+<dd><p>Logical; run multi-start optimization in parallel on Unix
+systems when <code>n_starts &gt; 1</code>? Default <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
+<dd><p>Logical; display a <code>cli</code> progress bar during multi-start
+optimization? Default <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
@@ -150,9 +199,9 @@ or <code>"nlminb"</code>.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Summary</span> <span style="color: #00BBBB;">─────────────────────────────────────────</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">200</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"Normal"</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">8</span> | Log-Likelihood: <span style="color: #0000BB;">446.6408</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-877.2817</span> | BIC: <span style="color: #0000BB;">-850.8952</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 6.89, R2 = 13.48 periods</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">8</span> | Log-Likelihood: <span style="color: #0000BB;">448.2331</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-880.4662</span> | BIC: <span style="color: #0000BB;">-854.0797</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 7.79, R2 = 12.87 periods</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

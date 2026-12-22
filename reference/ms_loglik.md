@@ -15,7 +15,9 @@ ms_loglik(
   k,
   S,
   dist = c("Normal", "t", "GED"),
-  type = c("optim", "filtering")
+  type = c("optim", "filtering"),
+  init_prob = "ergodic",
+  tvtp_indep = NULL
 )
 ```
 
@@ -25,8 +27,9 @@ ms_loglik(
 
   Numeric vector of raw model parameters: `sigma` (`k`), `indep_nS`
   (`n_nS`), `indep_S` (`n_S * k`), optionally `v` (`k` for Student-t) or
-  `K` (`k` for GED), and the `k * (k - 1)` free transition
-  probabilities.
+  `K` (`k` for GED), and the `k * (k - 1)` free transition probabilities
+  (or `n_z * (k - 1) * k` TVTP logistic parameters when `tvtp_indep` is
+  supplied).
 
 - dep:
 
@@ -57,7 +60,19 @@ ms_loglik(
 
   Return type: `"optim"` returns the scalar log-likelihood;
   `"filtering"` returns a list with `LL`, `log_ft`, `filtProb`,
-  `predProb`, `condMean`, `Coeff`, and `condStd`.
+  `predProb`, `condMean`, `Coeff`, `condStd`, `predMean`, `predStd`, and
+  `stateMean`.
+
+- init_prob:
+
+  Initial state probability specification: `"ergodic"` (default,
+  stationary distribution of `P`), `"uniform"`, `"first"`, or a numeric
+  probability vector of length `k`.
+
+- tvtp_indep:
+
+  Optional numeric matrix (`nr x n_z`) of covariates for Time-Varying
+  Transition Probabilities (TVTP).
 
 ## Value
 

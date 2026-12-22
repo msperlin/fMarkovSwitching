@@ -1,12 +1,12 @@
 # Simulate a Markov Switching Regression Process
 
 Simulates a univariate Markov switching regression time series with `k`
-regimes and either Normal or Student-t innovations.
+regimes and Normal, Student-t, or GED innovations.
 
 ## Usage
 
 ``` r
-ms_simulate(nr, coeff, k = 2L, dist = "Normal")
+ms_simulate(nr, coeff, k = 2L, dist = "Normal", init_prob = "ergodic")
 ```
 
 ## Arguments
@@ -27,10 +27,14 @@ ms_simulate(nr, coeff, k = 2L, dist = "Normal")
 
   - `S_param`: `n_S x k` matrix of switching coefficients
 
-  - `sigma`: `1 x k` matrix of regime standard deviations
+  - `sigma`: `1 x k` matrix of regime scale/standard deviation
+    parameters
 
   - `v`: `1 x k` matrix of degrees of freedom (required when
     `dist = "t"`)
+
+  - `K`: `1 x k` matrix of GED shape parameters (required when
+    `dist = "GED"`)
 
 - k:
 
@@ -39,6 +43,12 @@ ms_simulate(nr, coeff, k = 2L, dist = "Normal")
 - dist:
 
   Error distribution: `"Normal"`, `"t"`, or `"GED"`.
+
+- init_prob:
+
+  Initial state distribution: `"ergodic"` (default, stationary
+  distribution of `P`), `"uniform"`, `"first"` (always start in regime
+  1), or a numeric probability vector of length `k`.
 
 ## Value
 

@@ -45,33 +45,37 @@ myModel <- MS_Regress_Fit(dep[1:200], indep[1:200, ], S = c(1, 0, 0), k = 2)
 print(myModel)
 #> 
 #> ── Markov Switching Regression Model (<MS_Model>) ──────────────────────────────
-#> ✔ Optimization converged (code 0)
+#> ✔ Optimization converged (code 0, optimizer = "BFGS")
 #> • Observations: 200 | Regimes: 2 | Distribution: "Normal" | Parameters: 8
-#> • Log-Likelihood: 446.6408 | AIC: -877.2817 | BIC: -850.8952
+#> • Log-Likelihood: 448.2331 | AIC: -880.4662 | BIC: -854.0797 | RCM: 46.73
 #> 
 #> ── Non-Switching Parameters ──
 #> 
-#> • Column 2: 0.4311 (SE = 0.0616, p = 0.000)
-#> • Column 3: 0.0160 (SE = 0.0764, p = 0.834)
+#> • Column 2: 0.4392 (SE = 0.0615, p = 0.000)
+#> • Column 3: 0.0235 (SE = 0.0767, p = 0.760)
 #> 
 #> ── Switching Parameters ──
 #> 
 #> Regime 1
-#> • Sigma: 0.0383 (SE = 0.0047, p = 0.000)
+#> • Sigma: 0.0375 (SE = 0.0045)
 #> Regime 2
-#> • Sigma: 0.0184 (SE = 0.0018, p = 0.000)
+#> • Sigma: 0.0183 (SE = 0.0018)
 #> consVec (col 1)
-#> • Regime 1: -0.0047 (SE = 0.0053, p = 0.377)
+#> • Regime 1: -0.0047 (SE = 0.0050, p = 0.352)
 #> • Regime 2: 0.0029 (SE = 0.0020, p = 0.154)
 #> 
 #> ── Transition Probabilities Matrix ──
 #> 
 #>       From R1 From R2
-#> To R1  0.8549  0.0742
-#> To R2  0.1451  0.9258
+#> To R1  0.8717  0.0777
+#> To R2  0.1283  0.9223
+#> Standard errors of P:
+#>       From R1 From R2
+#> To R1  0.0839  0.0422
+#> To R2  0.0839  0.0422
 #> 
 #> ── Expected Regime Durations ──
 #> 
-#> • Regime 1: 6.89 periods
-#> • Regime 2: 13.48 periods
+#> • Regime 1: 7.79 periods
+#> • Regime 2: 12.87 periods
 ```

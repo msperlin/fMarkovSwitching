@@ -68,9 +68,9 @@ summary(fit_2n)
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
 #> ✔ Optimization converged (code 0)
 #> • Observations: 300 | Regimes: 2 | Distribution: "Normal"
-#> • Parameters: 8 | Log-Likelihood: 627.6169
-#> • AIC: -1239.2338 | BIC: -1209.6035
-#> • Expected regime durations: R1 = 9.44, R2 = 10.21 periods
+#> • Parameters: 8 | Log-Likelihood: 629.4954
+#> • AIC: -1242.9908 | BIC: -1213.3605
+#> • Expected regime durations: R1 = 9.74, R2 = 9.97 periods
 ```
 
 ## 2. Two-State Student-t Simulation and Estimation
@@ -94,9 +94,9 @@ summary(fit_2t)
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
 #> ✔ Optimization converged (code 0)
 #> • Observations: 250 | Regimes: 2 | Distribution: "t"
-#> • Parameters: 10 | Log-Likelihood: 65.4282
-#> • AIC: -110.8563 | BIC: -75.6417
-#> • Expected regime durations: R1 = 545527.91, R2 = 1.00 periods
+#> • Parameters: 10 | Log-Likelihood: 67.2019
+#> • AIC: -114.4038 | BIC: -79.1892
+#> • Expected regime durations: R1 = 451213.65, R2 = 439.68 periods
 ```
 
 ## 3. Three-State Normal Simulation and Estimation
@@ -125,9 +125,9 @@ summary(fit_3n)
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
 #> ✔ Optimization converged (code 0)
 #> • Observations: 250 | Regimes: 3 | Distribution: "Normal"
-#> • Parameters: 14 | Log-Likelihood: 605.6235
-#> • AIC: -1183.247 | BIC: -1133.9466
-#> • Expected regime durations: R1 = 7.46, R2 = 1.00, R3 = 21.63 periods
+#> • Parameters: 14 | Log-Likelihood: 608.8918
+#> • AIC: -1189.7836 | BIC: -1140.4831
+#> • Expected regime durations: R1 = 7.05, R2 = 1.04, R3 = 20.15 periods
 ```
 
 ## 4. Four-State Normal Simulation and Estimation
@@ -154,7 +154,7 @@ summary(fit_4n)
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
 #> ✔ Optimization converged (code 0)
 #> • Observations: 250 | Regimes: 4 | Distribution: "Normal"
-#> • Parameters: 22 | Log-Likelihood: 494.5174
-#> • AIC: -945.0348 | BIC: -867.5626
-#> • Expected regime durations: R1 = 4.06, R2 = 2.51, R3 = 2.55, R4 = 3.47 periods
+#> • Parameters: 22 | Log-Likelihood: 504.2869
+#> • AIC: -964.5739 | BIC: -887.1017
+#> • Expected regime durations: R1 = 4.03, R2 = 2.26, R3 = 2.50, R4 = 3.92 periods
 ```

@@ -1,10 +1,12 @@
 # fMarkovSwitching: Estimation, Simulation, and Forecasting of Markov Switching Models
 
-Provides functions for maximum likelihood estimation, simulation, and
-forecasting of univariate Markov switching regression models. Supports
-arbitrary numbers of regimes, switching and non-switching explanatory
-variables, Normal and Student-t error distributions, formula and matrix
-interfaces, S7 model objects, and C++-accelerated Hamilton filtering and
+Provides functions for maximum likelihood and EM estimation, simulation,
+diagnostics, and forecasting of univariate, multivariate, and
+autoregressive (MS-AR / MS-VAR) Markov switching regression models.
+Supports arbitrary numbers of regimes, switching and non-switching
+explanatory variables, Normal, Student-t, and GED error distributions,
+time-varying transition probabilities (TVTP), formula and matrix
+interfaces, S7 model objects, and C-accelerated Hamilton filtering and
 Kim smoothing.
 
 ## See also

@@ -8,10 +8,16 @@
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Fit a Markov Switching Autoregressive or VAR Model (MS-AR / MS-VAR) — ms_var_fit"><meta name="description" content="Convenience wrapper that constructs lagged design matrices for a univariate
 Markov switching autoregressive model (MS-AR, when dep has 1 column) or a
 multivariate Markov switching vector autoregression (MS-VAR, when dep has
-2 or more columns)."><meta property="og:description" content="Convenience wrapper that constructs lagged design matrices for a univariate
+2 or more columns). Supports Krolzig-style switching specifications
+(intercept-only MSI, autoregressive-only MSA, or all coefficients switching),
+homoskedastic or heteroskedastic regimes, and dynamic multi-step forecasting
+via ms_forecast() / ms_forecast_mv() / predict()."><meta property="og:description" content="Convenience wrapper that constructs lagged design matrices for a univariate
 Markov switching autoregressive model (MS-AR, when dep has 1 column) or a
 multivariate Markov switching vector autoregression (MS-VAR, when dep has
-2 or more columns)."></head><body>
+2 or more columns). Supports Krolzig-style switching specifications
+(intercept-only MSI, autoregressive-only MSA, or all coefficients switching),
+homoskedastic or heteroskedastic regimes, and dynamic multi-step forecasting
+via ms_forecast() / ms_forecast_mv() / predict()."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -19,7 +25,7 @@ multivariate Markov switching vector autoregression (MS-VAR, when dep has
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,6 +40,8 @@ multivariate Markov switching vector autoregression (MS-VAR, when dep has
     <li><a class="dropdown-item" href="../articles/estimation-and-forecasting.html">Estimation and Forecasting with Normal and Student-t Regimes</a></li>
     <li><a class="dropdown-item" href="../articles/simulation-and-regimes.html">Simulating and Recovering Multi-Regime Processes</a></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/diagnostics-and-selection.html">Model Selection, Diagnostics, and Robust Inference</a></li>
+    <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -57,7 +65,10 @@ multivariate Markov switching vector autoregression (MS-VAR, when dep has
     <p>Convenience wrapper that constructs lagged design matrices for a univariate
 Markov switching autoregressive model (MS-AR, when <code>dep</code> has 1 column) or a
 multivariate Markov switching vector autoregression (MS-VAR, when <code>dep</code> has
-2 or more columns).</p>
+2 or more columns). Supports Krolzig-style switching specifications
+(intercept-only MSI, autoregressive-only MSA, or all coefficients switching),
+homoskedastic or heteroskedastic regimes, and dynamic multi-step forecasting
+via <code><a href="ms_forecast.html">ms_forecast()</a></code> / <code><a href="ms_forecast_mv.html">ms_forecast_mv()</a></code> / <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>.</p>
     </div>
 
     <div class="section level2">
@@ -67,11 +78,18 @@ multivariate Markov switching vector autoregression (MS-VAR, when <code>dep</cod
 <span>  n_lag <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  k <span class="op">=</span> <span class="fl">2L</span>,</span>
 <span>  intercept <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  switching <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  switching_sigma <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  diag_cov <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  dist <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Normal"</span>, <span class="st">"t"</span>, <span class="st">"GED"</span><span class="op">)</span>,</span>
-<span>  std_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hessian"</span>, <span class="st">"opg"</span><span class="op">)</span>,</span>
-<span>  optimizer <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"BFGS"</span>, <span class="st">"Nelder-Mead"</span>, <span class="st">"nlminb"</span><span class="op">)</span>,</span>
+<span>  init_prob <span class="op">=</span> <span class="st">"ergodic"</span>,</span>
+<span>  std_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hessian"</span>, <span class="st">"opg"</span>, <span class="st">"sandwich"</span><span class="op">)</span>,</span>
+<span>  optimizer <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"BFGS"</span>, <span class="st">"Nelder-Mead"</span>, <span class="st">"nlminb"</span>, <span class="st">"EM"</span>, <span class="st">"EM-BFGS"</span><span class="op">)</span>,</span>
 <span>  n_starts <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  sort_regimes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  time_index <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  parallel <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -93,8 +111,20 @@ multivariate Markov switching vector autoregression (MS-VAR, when <code>dep</cod
 
 
 <dt id="arg-intercept">intercept<a class="anchor" aria-label="anchor" href="#arg-intercept"></a></dt>
-<dd><p>Logical; include a switching intercept in each equation?
-Default <code>TRUE</code>.</p></dd>
+<dd><p>Logical; include an intercept in each equation? Default <code>TRUE</code>.</p></dd>
+
+
+<dt id="arg-switching">switching<a class="anchor" aria-label="anchor" href="#arg-switching"></a></dt>
+<dd><p>Character specifying which mean coefficients switch across
+regimes: <code>"all"</code> (default, intercept and AR lags switch), <code>"intercept"</code>
+(MSI-AR / MSI-VAR: only intercept switches), <code>"ar"</code> (MSA-AR / MSA-VAR:
+only AR lags switch), or a custom <code>0</code>/<code>1</code> numeric vector of length
+<code>intercept + n_lag * ncol(dep)</code>.</p></dd>
+
+
+<dt id="arg-switching-sigma">switching_sigma<a class="anchor" aria-label="anchor" href="#arg-switching-sigma"></a></dt>
+<dd><p>Logical; for univariate MS-AR, should error variance
+switch across regimes? Default <code>TRUE</code>.</p></dd>
 
 
 <dt id="arg-diag-cov">diag_cov<a class="anchor" aria-label="anchor" href="#arg-diag-cov"></a></dt>
@@ -107,16 +137,40 @@ or full (<code>FALSE</code>) regime covariance matrices.</p></dd>
 <code>"GED"</code>). Multivariate MS-VAR uses <code>"Normal"</code>.</p></dd>
 
 
+<dt id="arg-init-prob">init_prob<a class="anchor" aria-label="anchor" href="#arg-init-prob"></a></dt>
+<dd><p>Initial state probability specification (<code>"ergodic"</code>,
+<code>"uniform"</code>, <code>"first"</code>, or numeric vector of length <code>k</code>).</p></dd>
+
+
 <dt id="arg-std-method">std_method<a class="anchor" aria-label="anchor" href="#arg-std-method"></a></dt>
-<dd><p>Standard error estimator: <code>"hessian"</code> or <code>"opg"</code>.</p></dd>
+<dd><p>Standard error estimator: <code>"hessian"</code>, <code>"opg"</code>, or <code>"sandwich"</code>.</p></dd>
 
 
 <dt id="arg-optimizer">optimizer<a class="anchor" aria-label="anchor" href="#arg-optimizer"></a></dt>
-<dd><p>Optimization algorithm: <code>"BFGS"</code>, <code>"Nelder-Mead"</code>, or <code>"nlminb"</code>.</p></dd>
+<dd><p>Optimization algorithm: <code>"BFGS"</code>, <code>"Nelder-Mead"</code>,
+<code>"nlminb"</code>, <code>"EM"</code>, or <code>"EM-BFGS"</code>.</p></dd>
 
 
 <dt id="arg-n-starts">n_starts<a class="anchor" aria-label="anchor" href="#arg-n-starts"></a></dt>
 <dd><p>Integer number of optimization starting points (default <code>1L</code>).</p></dd>
+
+
+<dt id="arg-sort-regimes">sort_regimes<a class="anchor" aria-label="anchor" href="#arg-sort-regimes"></a></dt>
+<dd><p>Optional regime ordering (<code>FALSE</code>, <code>TRUE</code>, <code>"sigma"</code>,
+<code>"indep_S"</code>, or <code>"duration"</code>).</p></dd>
+
+
+<dt id="arg-time-index">time_index<a class="anchor" aria-label="anchor" href="#arg-time-index"></a></dt>
+<dd><p>Optional vector of observation timestamps (length <code>nrow(dep)</code>
+or <code>nrow(dep) - n_lag</code>). Automatically extracted for <code>ts</code>/<code>zoo</code>/<code>xts</code> inputs.</p></dd>
+
+
+<dt id="arg-parallel">parallel<a class="anchor" aria-label="anchor" href="#arg-parallel"></a></dt>
+<dd><p>Logical; parallelize multi-start optimization on Unix?</p></dd>
+
+
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
+<dd><p>Logical; show <code>cli</code> progress bar during multi-start?</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
@@ -139,9 +193,9 @@ or full (<code>FALSE</code>) regime covariance matrices.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Summary</span> <span style="color: #00BBBB;">─────────────────────────────────────────</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">134</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"Normal"</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">8</span> | Log-Likelihood: <span style="color: #0000BB;">426.6307</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-837.2614</span> | BIC: <span style="color: #0000BB;">-814.0787</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 3.81, R2 = 6.40 periods</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">8</span> | Log-Likelihood: <span style="color: #0000BB;">429.7182</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-843.4364</span> | BIC: <span style="color: #0000BB;">-820.2536</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 4.02, R2 = 6.06 periods</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

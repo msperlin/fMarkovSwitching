@@ -39,9 +39,9 @@ fit_ham <- ms_fit(
 print(fit_ham)
 #> 
 #> ── Markov Switching Regression Model (<MS_Model>) ──────────────────────────────
-#> ✔ Optimization converged (code 0)
+#> ✔ Optimization converged (code 0, optimizer = "BFGS")
 #> • Observations: 135 | Regimes: 2 | Distribution: "Normal" | Parameters: 5
-#> • Log-Likelihood: -189.9197 | AIC: 389.8394 | BIC: 404.3658
+#> • Log-Likelihood: -192.1707 | AIC: 394.3413 | BIC: 408.8677 | RCM: 29.57
 #> 
 #> ── Non-Switching Parameters ──
 #> 
@@ -50,23 +50,27 @@ print(fit_ham)
 #> ── Switching Parameters ──
 #> 
 #> Regime 1
-#> • Sigma: 0.8311 (SE = 0.0836, p = 0.000)
+#> • Sigma: 0.8394 (SE = 0.0840)
 #> Regime 2
-#> • Sigma: 0.8311 (SE = 0.0836, p = 0.000)
+#> • Sigma: 0.8394 (SE = 0.0840)
 #> (Intercept) (col 1)
-#> • Regime 1: 1.1008 (SE = 0.1088, p = 0.000)
-#> • Regime 2: -0.4796 (SE = 0.2497, p = 0.057)
+#> • Regime 1: 1.1248 (SE = 0.1107, p = 0.000)
+#> • Regime 2: -0.4430 (SE = 0.2485, p = 0.077)
 #> 
 #> ── Transition Probabilities Matrix ──
 #> 
 #>       From R1 From R2
-#> To R1   0.906  0.3182
-#> To R2   0.094  0.6818
+#> To R1   0.907  0.3041
+#> To R2   0.093  0.6959
+#> Standard errors of P:
+#>       From R1 From R2
+#> To R1  0.0595  0.1523
+#> To R2  0.0595  0.1523
 #> 
 #> ── Expected Regime Durations ──
 #> 
-#> • Regime 1: 10.64 periods
-#> • Regime 2: 3.14 periods
+#> • Regime 1: 10.76 periods
+#> • Regime 2: 3.29 periods
 ```
 
 ## 2. Generalized Error Distribution (`GED`) & Constrained Estimation
@@ -93,9 +97,9 @@ summary(fit_ged)
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
 #> ✔ Optimization converged (code 0)
 #> • Observations: 150 | Regimes: 2 | Distribution: "GED"
-#> • Parameters: 8 | Log-Likelihood: 305.4965
-#> • AIC: -594.9931 | BIC: -570.908
-#> • Expected regime durations: R1 = 2.39, R2 = 15.33 periods
+#> • Parameters: 8 | Log-Likelihood: 305.5289
+#> • AIC: -595.0578 | BIC: -570.9727
+#> • Expected regime durations: R1 = 2.56, R2 = 13.40 periods
 
 # Constrained estimation: fix Regime 1 transition column to (0.95, 0.05)
 const <- list(
@@ -110,8 +114,8 @@ fit_const <- ms_fit_matrix(
 )
 fit_const@Coeff$P
 #>      [,1]       [,2]
-#> [1,] 0.95 0.06982383
-#> [2,] 0.05 0.93017617
+#> [1,] 0.95 0.07828278
+#> [2,] 0.05 0.92171722
 ```
 
 ## 3. Multivariate Markov Switching Regression & MS-VAR
@@ -138,29 +142,43 @@ print(fit_mv)
 #> ── Multivariate Markov Switching Regression Model (<MS_MV_Model>) ──────────────
 #> ✔ Optimization converged (code 0, optimizer = "BFGS")
 #> • Observations: 150 | Equations: 2 | Regimes: 2 | Covariance: "Full"
-#> • Parameters: 12 | Log-Likelihood: -107.7728 | AIC: 239.5456 | BIC: 275.6732
+#> • Parameters: 12 | Log-Likelihood: -109.0039 | AIC: 242.0077 | BIC: 278.1354 |
+#>   RCM: 6.17
+#> 
+#> ── Regression Coefficients ──
+#> 
+#> Equation 1
+#> • Column 1 [R1]: -0.5056 (SE = 0.0572, p = 0.000)
+#> • Column 1 [R2]: 0.3754 (SE = 0.0228, p = 0.000)
+#> Equation 2
+#> • Column 1 [R1]: 0.2937 (SE = 0.0534, p = 0.000)
+#> • Column 1 [R2]: -0.3242 (SE = 0.0177, p = 0.000)
 #> 
 #> ── Regime Covariance Matrices ──
 #> 
 #> Regime 1
 #>         [,1]    [,2]
-#> [1,] 0.25466 0.05113
-#> [2,] 0.05113 0.21079
+#> [1,] 0.25424 0.04811
+#> [2,] 0.04811 0.20977
 #> Regime 2
 #>         [,1]    [,2]
-#> [1,] 0.03140 0.00586
-#> [2,] 0.00586 0.02569
+#> [1,] 0.03139 0.00587
+#> [2,] 0.00587 0.02572
 #> 
 #> ── Transition Probabilities Matrix ──
 #> 
 #>       From R1 From R2
-#> To R1  0.9264  0.1043
-#> To R2  0.0736  0.8957
+#> To R1  0.9311  0.1079
+#> To R2  0.0689  0.8921
+#> Standard errors of P:
+#>       From R1 From R2
+#> To R1  0.0296  0.0412
+#> To R2  0.0296  0.0412
 #> 
 #> ── Expected Regime Durations ──
 #> 
-#> • Regime 1: 13.58 periods
-#> • Regime 2: 9.59 periods
+#> • Regime 1: 14.52 periods
+#> • Regime 2: 9.27 periods
 
 # MS-VAR(1) on the simulated bivariate system
 fit_var <- ms_var_fit(sim_mv@dep, n_lag = 1, k = 2, intercept = TRUE, diag_cov = TRUE)
@@ -169,7 +187,7 @@ summary(fit_var)
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
 #> ✔ Optimization converged (code 0)
 #> • Observations: 149 | Regimes: 2 | Distribution: "MVNormal"
-#> • Parameters: 18 | Log-Likelihood: -222.0583
-#> • AIC: 480.1167 | BIC: 534.1877
-#> • Expected regime durations: R1 = 26.37, R2 = 31.69 periods
+#> • Parameters: 18 | Log-Likelihood: -224.4233
+#> • AIC: 484.8467 | BIC: 538.9177
+#> • Expected regime durations: R1 = 32.21, R2 = 27.34 periods
 ```

@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,6 +28,8 @@
     <li><a class="dropdown-item" href="../articles/estimation-and-forecasting.html">Estimation and Forecasting with Normal and Student-t Regimes</a></li>
     <li><a class="dropdown-item" href="../articles/simulation-and-regimes.html">Simulating and Recovering Multi-Regime Processes</a></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/diagnostics-and-selection.html">Model Selection, Diagnostics, and Robust Inference</a></li>
+    <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -93,35 +95,39 @@
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">myModel</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Model (</span><span style="color: #0000BB; font-weight: bold;">&lt;MS_Model&gt;</span><span style="font-weight: bold;">)</span> <span style="color: #00BBBB;">──────────────────────────────</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>, optimizer = <span style="color: #0000BB;">"BFGS"</span>)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">200</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"Normal"</span> | Parameters: <span style="color: #0000BB;">8</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Log-Likelihood: <span style="color: #0000BB;">446.6408</span> | AIC: <span style="color: #0000BB;">-877.2817</span> | BIC: <span style="color: #0000BB;">-850.8952</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Log-Likelihood: <span style="color: #0000BB;">448.2331</span> | AIC: <span style="color: #0000BB;">-880.4662</span> | BIC: <span style="color: #0000BB;">-854.0797</span> | RCM: <span style="color: #0000BB;">46.73</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Non-Switching Parameters</span> ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Column 2: 0.4311 (SE = 0.0616, p = 0.000)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Column 3: 0.0160 (SE = 0.0764, p = 0.834)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Column 2: 0.4392 (SE = 0.0615, p = 0.000)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Column 3: 0.0235 (SE = 0.0767, p = 0.760)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Switching Parameters</span> ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Regime 1</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Sigma: 0.0383 (SE = 0.0047, p = 0.000)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Sigma: 0.0375 (SE = 0.0045)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Regime 2</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Sigma: 0.0184 (SE = 0.0018, p = 0.000)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Sigma: 0.0183 (SE = 0.0018)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">consVec (col 1)</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Regime 1: -0.0047 (SE = 0.0053, p = 0.377)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Regime 1: -0.0047 (SE = 0.0050, p = 0.352)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Regime 2: 0.0029 (SE = 0.0020, p = 0.154)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Transition Probabilities Matrix</span> ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       From R1 From R2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> To R1  0.8549  0.0742</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> To R2  0.1451  0.9258</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> To R1  0.8717  0.0777</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> To R2  0.1283  0.9223</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">Standard errors of P:</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       From R1 From R2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> To R1  0.0839  0.0422</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> To R2  0.0839  0.0422</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Expected Regime Durations</span> ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Regime 1: 6.89 periods</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Regime 2: 13.48 periods</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Regime 1: 7.79 periods</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Regime 2: 12.87 periods</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

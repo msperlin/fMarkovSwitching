@@ -17,7 +17,7 @@ matrices."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,8 @@ matrices."></head><body>
     <li><a class="dropdown-item" href="../articles/estimation-and-forecasting.html">Estimation and Forecasting with Normal and Student-t Regimes</a></li>
     <li><a class="dropdown-item" href="../articles/simulation-and-regimes.html">Simulating and Recovering Multi-Regime Processes</a></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/diagnostics-and-selection.html">Model Selection, Diagnostics, and Robust Inference</a></li>
+    <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -65,9 +67,14 @@ matrices.</p>
 <span>  <span class="va">S</span>,</span>
 <span>  k <span class="op">=</span> <span class="fl">2L</span>,</span>
 <span>  diag_cov <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  std_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hessian"</span>, <span class="st">"opg"</span><span class="op">)</span>,</span>
-<span>  optimizer <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"BFGS"</span>, <span class="st">"Nelder-Mead"</span>, <span class="st">"nlminb"</span><span class="op">)</span>,</span>
+<span>  init_prob <span class="op">=</span> <span class="st">"ergodic"</span>,</span>
+<span>  std_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hessian"</span>, <span class="st">"opg"</span>, <span class="st">"sandwich"</span><span class="op">)</span>,</span>
+<span>  optimizer <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"BFGS"</span>, <span class="st">"Nelder-Mead"</span>, <span class="st">"nlminb"</span>, <span class="st">"EM"</span>, <span class="st">"EM-BFGS"</span><span class="op">)</span>,</span>
 <span>  n_starts <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  sort_regimes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  time_index <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  parallel <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -100,16 +107,40 @@ covariance matrices; if <code>FALSE</code>, estimate full symmetric positive-def
 covariance matrices via unconstrained Cholesky factors.</p></dd>
 
 
+<dt id="arg-init-prob">init_prob<a class="anchor" aria-label="anchor" href="#arg-init-prob"></a></dt>
+<dd><p>Initial state probability specification (<code>"ergodic"</code>, <code>"uniform"</code>,
+<code>"first"</code>, or numeric vector of length <code>k</code>).</p></dd>
+
+
 <dt id="arg-std-method">std_method<a class="anchor" aria-label="anchor" href="#arg-std-method"></a></dt>
-<dd><p>Standard error estimator: <code>"hessian"</code> or <code>"opg"</code>.</p></dd>
+<dd><p>Standard error estimator: <code>"hessian"</code>, <code>"opg"</code>, or <code>"sandwich"</code>.</p></dd>
 
 
 <dt id="arg-optimizer">optimizer<a class="anchor" aria-label="anchor" href="#arg-optimizer"></a></dt>
-<dd><p>Optimization algorithm: <code>"BFGS"</code>, <code>"Nelder-Mead"</code>, or <code>"nlminb"</code>.</p></dd>
+<dd><p>Optimization algorithm: <code>"BFGS"</code>, <code>"Nelder-Mead"</code>, <code>"nlminb"</code>,
+<code>"EM"</code>, or <code>"EM-BFGS"</code>.</p></dd>
 
 
 <dt id="arg-n-starts">n_starts<a class="anchor" aria-label="anchor" href="#arg-n-starts"></a></dt>
 <dd><p>Integer number of optimization starting points (default <code>1L</code>).</p></dd>
+
+
+<dt id="arg-sort-regimes">sort_regimes<a class="anchor" aria-label="anchor" href="#arg-sort-regimes"></a></dt>
+<dd><p>Optional regime ordering (<code>FALSE</code>, <code>TRUE</code>, <code>"sigma"</code>,
+<code>"indep_S"</code>, or <code>"duration"</code>).</p></dd>
+
+
+<dt id="arg-time-index">time_index<a class="anchor" aria-label="anchor" href="#arg-time-index"></a></dt>
+<dd><p>Optional vector of observation timestamps (length <code>nrow(dep)</code>).
+Automatically extracted for <code>ts</code>, <code>zoo</code>, or <code>xts</code> inputs.</p></dd>
+
+
+<dt id="arg-parallel">parallel<a class="anchor" aria-label="anchor" href="#arg-parallel"></a></dt>
+<dd><p>Logical; run multi-start optimization in parallel on Unix?</p></dd>
+
+
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
+<dd><p>Logical; show <code>cli</code> progress bar during multi-start?</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
@@ -139,29 +170,43 @@ covariance matrices via unconstrained Cholesky factors.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Multivariate Markov Switching Regression Model (</span><span style="color: #0000BB; font-weight: bold;">&lt;MS_MV_Model&gt;</span><span style="font-weight: bold;">)</span> <span style="color: #00BBBB;">──────────────</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>, optimizer = <span style="color: #0000BB;">"BFGS"</span>)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">150</span> | Equations: <span style="color: #0000BB;">2</span> | Regimes: <span style="color: #0000BB;">2</span> | Covariance: <span style="color: #0000BB;">"Diagonal"</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">10</span> | Log-Likelihood: <span style="color: #0000BB;">-118.3909</span> | AIC: <span style="color: #0000BB;">256.7818</span> | BIC: <span style="color: #0000BB;">286.8882</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">10</span> | Log-Likelihood: <span style="color: #0000BB;">-119.5809</span> | AIC: <span style="color: #0000BB;">259.1619</span> | BIC: <span style="color: #0000BB;">289.2682</span> |</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   RCM: <span style="color: #0000BB;">6.24</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Regression Coefficients</span> ──</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Equation 1</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Column 1 [R1]: -0.5966 (SE = 0.0589, p = 0.000)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Column 1 [R2]: 0.4684 (SE = 0.0243, p = 0.000)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Equation 2</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Column 1 [R1]: 0.3935 (SE = 0.0534, p = 0.000)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Column 1 [R2]: -0.3219 (SE = 0.0189, p = 0.000)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Regime Covariance Matrices</span> ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Regime 1</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         [,1]    [,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.26247 0.00000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.00000 0.20855</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        [,1]   [,2]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.2618 0.0000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.0000 0.2086</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Regime 2</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         [,1]    [,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.03198 0.00000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.03196 0.00000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.00000 0.02949</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Transition Probabilities Matrix</span> ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       From R1 From R2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> To R1  0.9276   0.105</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> To R2  0.0724   0.895</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> To R1   0.932  0.1088</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> To R2   0.068  0.8912</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">Standard errors of P:</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       From R1 From R2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> To R1  0.0286   0.041</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> To R2  0.0286   0.041</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Expected Regime Durations</span> ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Regime 1: 13.80 periods</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Regime 2: 9.53 periods</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Regime 1: 14.72 periods</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Regime 2: 9.19 periods</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -6,8 +6,8 @@
     }
   };
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Simulate a Markov Switching Regression Process — ms_simulate"><meta name="description" content="Simulates a univariate Markov switching regression time series with k
-regimes and either Normal or Student-t innovations."><meta property="og:description" content="Simulates a univariate Markov switching regression time series with k
-regimes and either Normal or Student-t innovations."></head><body>
+regimes and Normal, Student-t, or GED innovations."><meta property="og:description" content="Simulates a univariate Markov switching regression time series with k
+regimes and Normal, Student-t, or GED innovations."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -15,7 +15,7 @@ regimes and either Normal or Student-t innovations."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,6 +30,8 @@ regimes and either Normal or Student-t innovations."></head><body>
     <li><a class="dropdown-item" href="../articles/estimation-and-forecasting.html">Estimation and Forecasting with Normal and Student-t Regimes</a></li>
     <li><a class="dropdown-item" href="../articles/simulation-and-regimes.html">Simulating and Recovering Multi-Regime Processes</a></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/diagnostics-and-selection.html">Model Selection, Diagnostics, and Robust Inference</a></li>
+    <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -51,12 +53,12 @@ regimes and either Normal or Student-t innovations."></head><body>
 
     <div class="ref-description section level2">
     <p>Simulates a univariate Markov switching regression time series with <code>k</code>
-regimes and either Normal or Student-t innovations.</p>
+regimes and Normal, Student-t, or GED innovations.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ms_simulate</span><span class="op">(</span><span class="va">nr</span>, <span class="va">coeff</span>, k <span class="op">=</span> <span class="fl">2L</span>, dist <span class="op">=</span> <span class="st">"Normal"</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ms_simulate</span><span class="op">(</span><span class="va">nr</span>, <span class="va">coeff</span>, k <span class="op">=</span> <span class="fl">2L</span>, dist <span class="op">=</span> <span class="st">"Normal"</span>, init_prob <span class="op">=</span> <span class="st">"ergodic"</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -72,8 +74,9 @@ regimes and either Normal or Student-t innovations.</p>
 <li><p><code>S</code>: indicator vector (<code>1</code> = switching, <code>0</code> = non-switching)</p></li>
 <li><p><code>nS_param</code>: <code>n_nS x 1</code> matrix of non-switching coefficients</p></li>
 <li><p><code>S_param</code>: <code>n_S x k</code> matrix of switching coefficients</p></li>
-<li><p><code>sigma</code>: <code>1 x k</code> matrix of regime standard deviations</p></li>
+<li><p><code>sigma</code>: <code>1 x k</code> matrix of regime scale/standard deviation parameters</p></li>
 <li><p><code>v</code>: <code>1 x k</code> matrix of degrees of freedom (required when <code>dist = "t"</code>)</p></li>
+<li><p><code>K</code>: <code>1 x k</code> matrix of GED shape parameters (required when <code>dist = "GED"</code>)</p></li>
 </ul></dd>
 
 
@@ -83,6 +86,12 @@ regimes and either Normal or Student-t innovations.</p>
 
 <dt id="arg-dist">dist<a class="anchor" aria-label="anchor" href="#arg-dist"></a></dt>
 <dd><p>Error distribution: <code>"Normal"</code>, <code>"t"</code>, or <code>"GED"</code>.</p></dd>
+
+
+<dt id="arg-init-prob">init_prob<a class="anchor" aria-label="anchor" href="#arg-init-prob"></a></dt>
+<dd><p>Initial state distribution: <code>"ergodic"</code> (default, stationary
+distribution of <code>P</code>), <code>"uniform"</code>, <code>"first"</code> (always start in regime 1), or
+a numeric probability vector of length <code>k</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

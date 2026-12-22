@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,6 +28,8 @@
     <li><a class="dropdown-item" href="../articles/estimation-and-forecasting.html">Estimation and Forecasting with Normal and Student-t Regimes</a></li>
     <li><a class="dropdown-item" href="../articles/simulation-and-regimes.html">Simulating and Recovering Multi-Regime Processes</a></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/diagnostics-and-selection.html">Model Selection, Diagnostics, and Robust Inference</a></li>
+    <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -74,7 +76,12 @@
 <span>  std_method <span class="op">=</span> <span class="st">"hessian"</span>,</span>
 <span>  optimizer <span class="op">=</span> <span class="st">"BFGS"</span>,</span>
 <span>  formula <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  switching_formula <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  switching_formula <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  predProb <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  init_prob <span class="op">=</span> <span class="st">"ergodic"</span>,</span>
+<span>  tvtp_formula <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  tvtp_indep <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  time_index <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -92,7 +99,7 @@
 
 <dt id="arg-coeff">Coeff<a class="anchor" aria-label="anchor" href="#arg-coeff"></a></dt>
 <dd><p>List of estimated model parameters (<code>sigma</code>, <code>indep_nS</code>, <code>indep_S</code>,
-<code>P</code>, and <code>v</code> for Student-t models).</p></dd>
+<code>P</code>, optionally <code>v</code> for Student-t, <code>K</code> for GED, and <code>tvtp</code> / <code>P_t</code> for TVTP).</p></dd>
 
 
 <dt id="arg-condmean">condMean<a class="anchor" aria-label="anchor" href="#arg-condmean"></a></dt>
@@ -100,7 +107,8 @@
 
 
 <dt id="arg-condstd">condStd<a class="anchor" aria-label="anchor" href="#arg-condstd"></a></dt>
-<dd><p>Numeric matrix (<code>nr x 1</code>) of fitted conditional standard deviations.</p></dd>
+<dd><p>Numeric matrix (<code>nr x 1</code>) of fitted conditional standard
+deviations (including between-regime variance via the Law of Total Variance).</p></dd>
 
 
 <dt id="arg-coeff-std">Coeff_Std<a class="anchor" aria-label="anchor" href="#arg-coeff-std"></a></dt>
@@ -133,7 +141,7 @@
 
 
 <dt id="arg-distrib">distrib<a class="anchor" aria-label="anchor" href="#arg-distrib"></a></dt>
-<dd><p>Character scalar error distribution (<code>"Normal"</code> or <code>"t"</code>).</p></dd>
+<dd><p>Character scalar error distribution (<code>"Normal"</code>, <code>"t"</code>, or <code>"GED"</code>).</p></dd>
 
 
 <dt id="arg-dep">dep<a class="anchor" aria-label="anchor" href="#arg-dep"></a></dt>
@@ -145,7 +153,7 @@
 
 
 <dt id="arg-vcov">vcov<a class="anchor" aria-label="anchor" href="#arg-vcov"></a></dt>
-<dd><p>Optional numeric variance-covariance matrix of raw parameters.</p></dd>
+<dd><p>Optional numeric variance-covariance matrix of free parameters.</p></dd>
 
 
 <dt id="arg-convergence">convergence<a class="anchor" aria-label="anchor" href="#arg-convergence"></a></dt>
@@ -153,11 +161,12 @@
 
 
 <dt id="arg-std-method">std_method<a class="anchor" aria-label="anchor" href="#arg-std-method"></a></dt>
-<dd><p>Character standard error estimator (<code>"hessian"</code> or <code>"opg"</code>).</p></dd>
+<dd><p>Character standard error estimator (<code>"hessian"</code>, <code>"opg"</code>, or <code>"sandwich"</code>).</p></dd>
 
 
 <dt id="arg-optimizer">optimizer<a class="anchor" aria-label="anchor" href="#arg-optimizer"></a></dt>
-<dd><p>Character optimization algorithm used (<code>"BFGS"</code>, <code>"Nelder-Mead"</code>, or <code>"nlminb"</code>).</p></dd>
+<dd><p>Character optimization algorithm used (<code>"BFGS"</code>, <code>"Nelder-Mead"</code>,
+<code>"nlminb"</code>, <code>"EM"</code>, or <code>"EM-BFGS"</code>).</p></dd>
 
 
 <dt id="arg-formula">formula<a class="anchor" aria-label="anchor" href="#arg-formula"></a></dt>
@@ -166,6 +175,29 @@
 
 <dt id="arg-switching-formula">switching_formula<a class="anchor" aria-label="anchor" href="#arg-switching-formula"></a></dt>
 <dd><p>Optional switching formula (when fitted via <code><a href="ms_fit.html">ms_fit()</a></code>).</p></dd>
+
+
+<dt id="arg-predprob">predProb<a class="anchor" aria-label="anchor" href="#arg-predprob"></a></dt>
+<dd><p>Optional numeric matrix (<code>nr x k</code>) of 1-step-ahead predicted
+state probabilities.</p></dd>
+
+
+<dt id="arg-init-prob">init_prob<a class="anchor" aria-label="anchor" href="#arg-init-prob"></a></dt>
+<dd><p>Initial state probability specification (<code>"ergodic"</code>, <code>"uniform"</code>,
+<code>"first"</code>, or numeric vector).</p></dd>
+
+
+<dt id="arg-tvtp-formula">tvtp_formula<a class="anchor" aria-label="anchor" href="#arg-tvtp-formula"></a></dt>
+<dd><p>Optional TVTP formula (when fitted via <code><a href="ms_fit.html">ms_fit()</a></code>).</p></dd>
+
+
+<dt id="arg-tvtp-indep">tvtp_indep<a class="anchor" aria-label="anchor" href="#arg-tvtp-indep"></a></dt>
+<dd><p>Optional numeric matrix of TVTP covariates.</p></dd>
+
+
+<dt id="arg-time-index">time_index<a class="anchor" aria-label="anchor" href="#arg-time-index"></a></dt>
+<dd><p>Optional vector of observation timestamps (<code>Date</code>, <code>POSIXt</code>,
+or numeric time index) preserved for plotting and <code>augment()</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

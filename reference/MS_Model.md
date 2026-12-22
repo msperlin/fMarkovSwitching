@@ -29,7 +29,12 @@ MS_Model(
   std_method = "hessian",
   optimizer = "BFGS",
   formula = NULL,
-  switching_formula = NULL
+  switching_formula = NULL,
+  predProb = NULL,
+  init_prob = "ergodic",
+  tvtp_formula = NULL,
+  tvtp_indep = NULL,
+  time_index = NULL
 )
 ```
 
@@ -46,7 +51,8 @@ MS_Model(
 - Coeff:
 
   List of estimated model parameters (`sigma`, `indep_nS`, `indep_S`,
-  `P`, and `v` for Student-t models).
+  `P`, optionally `v` for Student-t, `K` for GED, and `tvtp` / `P_t` for
+  TVTP).
 
 - condMean:
 
@@ -54,7 +60,8 @@ MS_Model(
 
 - condStd:
 
-  Numeric matrix (`nr x 1`) of fitted conditional standard deviations.
+  Numeric matrix (`nr x 1`) of fitted conditional standard deviations
+  (including between-regime variance via the Law of Total Variance).
 
 - Coeff_Std:
 
@@ -87,7 +94,7 @@ MS_Model(
 
 - distrib:
 
-  Character scalar error distribution (`"Normal"` or `"t"`).
+  Character scalar error distribution (`"Normal"`, `"t"`, or `"GED"`).
 
 - dep:
 
@@ -99,7 +106,7 @@ MS_Model(
 
 - vcov:
 
-  Optional numeric variance-covariance matrix of raw parameters.
+  Optional numeric variance-covariance matrix of free parameters.
 
 - convergence:
 
@@ -107,12 +114,13 @@ MS_Model(
 
 - std_method:
 
-  Character standard error estimator (`"hessian"` or `"opg"`).
+  Character standard error estimator (`"hessian"`, `"opg"`, or
+  `"sandwich"`).
 
 - optimizer:
 
-  Character optimization algorithm used (`"BFGS"`, `"Nelder-Mead"`, or
-  `"nlminb"`).
+  Character optimization algorithm used (`"BFGS"`, `"Nelder-Mead"`,
+  `"nlminb"`, `"EM"`, or `"EM-BFGS"`).
 
 - formula:
 
@@ -123,6 +131,30 @@ MS_Model(
 
   Optional switching formula (when fitted via
   [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)).
+
+- predProb:
+
+  Optional numeric matrix (`nr x k`) of 1-step-ahead predicted state
+  probabilities.
+
+- init_prob:
+
+  Initial state probability specification (`"ergodic"`, `"uniform"`,
+  `"first"`, or numeric vector).
+
+- tvtp_formula:
+
+  Optional TVTP formula (when fitted via
+  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)).
+
+- tvtp_indep:
+
+  Optional numeric matrix of TVTP covariates.
+
+- time_index:
+
+  Optional vector of observation timestamps (`Date`, `POSIXt`, or
+  numeric time index) preserved for plotting and `augment()`.
 
 ## Value
 

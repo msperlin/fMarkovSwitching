@@ -99,17 +99,17 @@ knitr::kable(data.frame(
 
 | Parameter                          | Hamilton_1989 | TwoStep_MS | MSI_AR4 |
 |:-----------------------------------|--------------:|-----------:|--------:|
-| Expansion mean (mu_1, %/qtr)       |         1.164 |      1.081 |   1.040 |
-| Recession mean (mu_0, %/qtr)       |        -0.358 |     -0.525 |  -0.422 |
-| Residual SD (sigma)                |         0.769 |      0.825 |   0.786 |
-| P(Expansion -\> Expansion)         |         0.905 |      0.909 |   0.908 |
-| P(Recession -\> Recession)         |         0.755 |      0.672 |   0.661 |
-| Expected expansion duration (qtrs) |        10.526 |     11.018 |  10.914 |
-| Expected recession duration (qtrs) |         4.082 |      3.049 |   2.952 |
-| AR(1) phi_1                        |         0.014 |      0.141 |   0.115 |
-| AR(2) phi_2                        |        -0.058 |      0.061 |   0.058 |
-| AR(3) phi_3                        |        -0.247 |     -0.092 |  -0.119 |
-| AR(4) phi_4                        |        -0.213 |     -0.108 |  -0.124 |
+| Expansion mean (mu_1, %/qtr)       |         1.164 |      1.104 |   1.025 |
+| Recession mean (mu_0, %/qtr)       |        -0.358 |     -0.487 |  -0.412 |
+| Residual SD (sigma)                |         0.769 |      0.834 |   0.789 |
+| P(Expansion -\> Expansion)         |         0.905 |      0.910 |   0.913 |
+| P(Recession -\> Recession)         |         0.755 |      0.687 |   0.668 |
+| Expected expansion duration (qtrs) |        10.526 |     11.125 |  11.434 |
+| Expected recession duration (qtrs) |         4.082 |      3.194 |   3.014 |
+| AR(1) phi_1                        |         0.014 |      0.137 |   0.112 |
+| AR(2) phi_2                        |        -0.058 |      0.061 |   0.065 |
+| AR(3) phi_3                        |        -0.247 |     -0.096 |  -0.126 |
+| AR(4) phi_4                        |        -0.213 |     -0.105 |  -0.136 |
 
 ``` r
 
@@ -178,9 +178,9 @@ knitr::kable(do.call(rbind, eh_rows), align = c("l", rep("r", 8)))
 
 | Currency | mu1_EH90 | mu1_pkg | mu2_EH90 | mu2_pkg | p11_EH90 | p11_pkg | p22_EH90 | p22_pkg |
 |:---------|---------:|--------:|---------:|--------:|---------:|--------:|---------:|--------:|
-| DEM      |     4.24 |    3.85 |    -2.01 |   -2.17 |     0.90 |    0.91 |     0.91 |    0.91 |
-| FRF      |     3.31 |    3.26 |    -4.34 |   -4.16 |     0.89 |    0.89 |     0.87 |    0.88 |
-| GBP      |     2.66 |    2.77 |    -3.86 |   -3.74 |     0.93 |    0.93 |     0.91 |    0.91 |
+| DEM      |     4.24 |    3.99 |    -2.01 |   -1.73 |     0.90 |    0.89 |     0.91 |    0.92 |
+| FRF      |     3.31 |    3.34 |    -4.34 |   -3.92 |     0.89 |    0.87 |     0.87 |    0.89 |
+| GBP      |     2.66 |    2.92 |    -3.86 |   -3.67 |     0.93 |    0.92 |     0.91 |    0.93 |
 
 Every currency closely reproduces Engel & Hamilton’s Table 2 estimates
 (minor decimals reflect Federal Reserve H.10 monthly-average vs. IFS
@@ -209,12 +209,12 @@ cat(sprintf(
   "Low-vol bull regime:  mean = %.2f%%/mo, SD = %.2f%%/mo, duration = %.1f mos\n",
   f_norm@Coeff$indep_S[1, ord_sp[1]], f_norm@Coeff$sigma[1, ord_sp[1]], f_norm@stateDur[ord_sp[1]]
 ))
-#> Low-vol bull regime:  mean = 0.86%/mo, SD = 3.61%/mo, duration = 44.2 mos
+#> Low-vol bull regime:  mean = 0.86%/mo, SD = 3.61%/mo, duration = 46.4 mos
 cat(sprintf(
   "High-vol bear regime: mean = %.2f%%/mo, SD = %.2f%%/mo, duration = %.1f mos\n",
   f_norm@Coeff$indep_S[1, ord_sp[2]], f_norm@Coeff$sigma[1, ord_sp[2]], f_norm@stateDur[ord_sp[2]]
 ))
-#> High-vol bear regime: mean = -2.72%/mo, SD = 7.97%/mo, duration = 3.0 mos
+#> High-vol bear regime: mean = -2.73%/mo, SD = 7.99%/mo, duration = 3.1 mos
 
 knitr::kable(data.frame(
   Distribution = c("Normal", "Student-t", "GED"),
@@ -227,9 +227,9 @@ knitr::kable(data.frame(
 
 | Distribution |   logLik | Parameters |     AIC |     BIC |
 |:-------------|---------:|-----------:|--------:|--------:|
-| Normal       | -1336.32 |          6 | 2684.64 | 2709.67 |
-| Student-t    | -1333.55 |          8 | 2683.09 | 2716.47 |
-| GED          | -1333.38 |          8 | 2682.77 | 2716.14 |
+| Normal       | -1338.28 |          6 | 2688.56 | 2713.59 |
+| Student-t    | -1335.47 |          8 | 2686.95 | 2720.32 |
+| GED          | -1335.34 |          8 | 2686.69 | 2720.06 |
 
 Just as Turner, Startz & Nelson (1989) and Schaller & van Norden (1997)
 found on post-war US equities, a persistent low-volatility bull regime
@@ -243,7 +243,9 @@ double).
 Kim & Nelson (1999, *REStat*) documented a permanent post-1984 drop in
 US GDP growth volatility (“the Great Moderation”). Modeling a one-time
 structural break with an absorbing Regime 2 (`P[, 2] = c(0, 1)`) via
-`const_coeff` on quarterly US real GDP (`us_macro`, 1953Q1–1997Q1):
+`const_coeff`—and `init_prob = "first"` so the filter starts in the
+pre-break Regime 1 rather than the absorbing ergodic distribution—on
+quarterly US real GDP (`us_macro`, 1953Q1–1997Q1):
 
 ``` r
 
@@ -258,6 +260,7 @@ fit_kn <- ms_fit_matrix(
   S = 1,
   k = 2,
   const_coeff = list(P = matrix(c(NA, NA, 0, 1), nrow = 2, ncol = 2)),
+  init_prob = "first",
   n_starts = 5
 )
 
@@ -266,7 +269,7 @@ cat(sprintf(
   "Pre-break SD = %.3f%% -> Post-break SD = %.3f%% | Estimated break: %s\n",
   fit_kn@Coeff$sigma[1, 1], fit_kn@Coeff$sigma[1, 2], dates_gdp[break_idx]
 ))
-#> Pre-break SD = 1.111% -> Post-break SD = 0.479% | Estimated break: 1984-07-01
+#> Pre-break SD = 1.110% -> Post-break SD = 0.479% | Estimated break: 1984-07-01
 
 plot(
   dates_gdp, fit_kn@smoothProb[, 2], type = "l", lwd = 2, col = "#0072B2",
@@ -317,8 +320,8 @@ knitr::kable(data.frame(
 
 | Specification               |  logLik | Parameters |    AIC |    BIC |
 |:----------------------------|--------:|-----------:|-------:|-------:|
-| MSIH(2)-VAR(1) Full Cov     | -226.34 |         20 | 492.68 | 556.09 |
-| MSIH(2)-VAR(1) Diagonal Cov | -255.55 |         18 | 547.11 | 604.18 |
+| MSIH(2)-VAR(1) Full Cov     | -233.74 |         20 | 507.47 | 570.88 |
+| MSIH(2)-VAR(1) Diagonal Cov | -253.69 |         18 | 543.38 | 600.45 |
 
 The full-covariance `MSIH(2)-VAR(1)` strongly outperforms the diagonal
 specification on both AIC and BIC, capturing Okun’s-law negative
@@ -362,8 +365,8 @@ knitr::kable(ab_tbl, align = c("l", "r", "r", "r", "r"))
 
 | Regime          | DAX_SD | FTSE_SD | Correlation | Duration_wks |
 |:----------------|-------:|--------:|------------:|-------------:|
-| Low-Volatility  |  1.647 |   1.450 |       0.631 |         18.3 |
-| High-Volatility |  3.457 |   2.643 |       0.608 |          9.7 |
+| Low-Volatility  |  1.646 |   1.448 |       0.628 |         17.9 |
+| High-Volatility |  3.462 |   2.646 |       0.609 |          9.6 |
 
 ## References
 

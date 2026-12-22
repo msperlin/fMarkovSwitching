@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,6 +42,8 @@
     <li><a class="dropdown-item" href="../articles/estimation-and-forecasting.html">Estimation and Forecasting with Normal and Student-t Regimes</a></li>
     <li><a class="dropdown-item" href="../articles/simulation-and-regimes.html">Simulating and Recovering Multi-Regime Processes</a></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/diagnostics-and-selection.html">Model Selection, Diagnostics, and Robust Inference</a></li>
+    <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
   </ul>
 </li>
@@ -108,23 +110,23 @@ slopes:</p>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Summary</span> <span style="color: #00BBBB;">─────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">200</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"Normal"</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">8</span> | Log-Likelihood: <span style="color: #0000BB;">446.6408</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-877.2817</span> | BIC: <span style="color: #0000BB;">-850.8952</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 6.89, R2 = 13.48 periods</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">8</span> | Log-Likelihood: <span style="color: #0000BB;">448.2331</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-880.4662</span> | BIC: <span style="color: #0000BB;">-854.0797</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 7.79, R2 = 12.87 periods</span></span></code></pre></div>
 <p>Standard R modeling generics work directly on <code>MS_Model</code>
 S7 objects:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 'log Lik.' 446.6408 (df=8)</span></span>
+<span><span class="co">#&gt; 'log Lik.' 448.2331 (df=8)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>AIC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, BIC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       AIC       BIC </span></span>
-<span><span class="co">#&gt; -877.2817 -850.8952</span></span>
+<span><span class="co">#&gt; -880.4662 -854.0797</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] -0.038700797  0.009459376 -0.010009372  0.007489541  0.022817358</span></span>
-<span><span class="co">#&gt; [6] -0.004424026</span></span>
+<span><span class="co">#&gt; [1] -0.040831963  0.009060907 -0.010892255  0.007034187  0.022797501</span></span>
+<span><span class="co">#&gt; [6] -0.005012573</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] -0.034481676  0.049534873  0.017954605 -0.007489541 -0.015648869</span></span>
-<span><span class="co">#&gt; [6] -0.043117359</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] -0.032350510  0.049933342  0.018837489 -0.007034187 -0.015629011</span></span>
+<span><span class="co">#&gt; [6] -0.042528812</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="multi-step-forecasting">Multi-Step Forecasting<a class="anchor" aria-label="anchor" href="#multi-step-forecasting"></a>
@@ -138,27 +140,27 @@ S7 objects:</p>
 <span><span class="va">fc</span></span>
 <span><span class="co">#&gt; $condMean</span></span>
 <span><span class="co">#&gt;              [,1]</span></span>
-<span><span class="co">#&gt; [1,] -0.008909926</span></span>
-<span><span class="co">#&gt; [2,] -0.019629328</span></span>
-<span><span class="co">#&gt; [3,]  0.002026237</span></span>
-<span><span class="co">#&gt; [4,] -0.005123021</span></span>
-<span><span class="co">#&gt; [5,]  0.016907783</span></span>
+<span><span class="co">#&gt; [1,] -0.009338789</span></span>
+<span><span class="co">#&gt; [2,] -0.020516911</span></span>
+<span><span class="co">#&gt; [3,]  0.001488624</span></span>
+<span><span class="co">#&gt; [4,] -0.005558603</span></span>
+<span><span class="co">#&gt; [5,]  0.017362280</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $condStd</span></span>
 <span><span class="co">#&gt;            [,1]</span></span>
-<span><span class="co">#&gt; [1,] 0.03458590</span></span>
-<span><span class="co">#&gt; [2,] 0.03251694</span></span>
-<span><span class="co">#&gt; [3,] 0.03090170</span></span>
-<span><span class="co">#&gt; [4,] 0.02964069</span></span>
-<span><span class="co">#&gt; [5,] 0.02865622</span></span>
+<span><span class="co">#&gt; [1,] 0.03521092</span></span>
+<span><span class="co">#&gt; [2,] 0.03378326</span></span>
+<span><span class="co">#&gt; [3,] 0.03259400</span></span>
+<span><span class="co">#&gt; [4,] 0.03161060</span></span>
+<span><span class="co">#&gt; [5,] 0.03080272</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $stateProb</span></span>
 <span><span class="co">#&gt;           [,1]      [,2]</span></span>
-<span><span class="co">#&gt; [1,] 0.8134974 0.1865026</span></span>
-<span><span class="co">#&gt; [2,] 0.7093015 0.2906985</span></span>
-<span><span class="co">#&gt; [3,] 0.6279559 0.3720441</span></span>
-<span><span class="co">#&gt; [4,] 0.5644495 0.4355505</span></span>
-<span><span class="co">#&gt; [5,] 0.5148701 0.4851299</span></span></code></pre></div>
+<span><span class="co">#&gt; [1,] 0.8379721 0.1620279</span></span>
+<span><span class="co">#&gt; [2,] 0.7430424 0.2569576</span></span>
+<span><span class="co">#&gt; [3,] 0.6676694 0.3323306</span></span>
+<span><span class="co">#&gt; [4,] 0.6078242 0.3921758</span></span>
+<span><span class="co">#&gt; [5,] 0.5603079 0.4396921</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="simulating-a-markov-switching-process">Simulating a Markov Switching Process<a class="anchor" aria-label="anchor" href="#simulating-a-markov-switching-process"></a>

@@ -11,14 +11,20 @@ ms_fit(
   formula,
   data,
   switching = NULL,
+  tvtp = NULL,
   k = 2L,
   dist = c("Normal", "t", "GED"),
   switching_sigma = TRUE,
   switching_dist = TRUE,
   const_coeff = NULL,
-  std_method = c("hessian", "opg"),
-  optimizer = c("BFGS", "Nelder-Mead", "nlminb"),
+  init_prob = "ergodic",
+  std_method = c("hessian", "opg", "sandwich"),
+  optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
   n_starts = 1L,
+  sort_regimes = FALSE,
+  time_index = NULL,
+  parallel = FALSE,
+  progress = FALSE,
   control = list()
 )
 ```
@@ -39,6 +45,11 @@ ms_fit(
   be `NULL` (all predictors switch), a one-sided formula such as `~ 1`
   or `~ x1`, or a numeric/logical `0`/`1` vector matching
   `ncol(model.matrix(formula))`.
+
+- tvtp:
+
+  Optional one-sided formula (e.g., `~ z1 + z2`) specifying covariates
+  for Time-Varying Transition Probabilities (TVTP).
 
 - k:
 
@@ -61,17 +72,41 @@ ms_fit(
   Optional named list of fixed parameter constraints (see
   [`ms_fit_matrix()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_matrix.md)).
 
+- init_prob:
+
+  Initial state probability specification (`"ergodic"`, `"uniform"`,
+  `"first"`, or numeric vector of length `k`).
+
 - std_method:
 
-  Standard error estimator: `"hessian"` or `"opg"`.
+  Standard error estimator: `"hessian"`, `"opg"`, or `"sandwich"`.
 
 - optimizer:
 
-  Optimization algorithm: `"BFGS"`, `"Nelder-Mead"`, or `"nlminb"`.
+  Optimization algorithm: `"BFGS"`, `"Nelder-Mead"`, `"nlminb"`, `"EM"`,
+  or `"EM-BFGS"`.
 
 - n_starts:
 
   Integer number of optimization starting points (default `1L`).
+
+- sort_regimes:
+
+  Optional regime ordering (`FALSE`, `TRUE`, `"sigma"`, `"indep_S"`, or
+  `"duration"`).
+
+- time_index:
+
+  Optional vector of observation timestamps. If `NULL`, a unique `Date`
+  or `POSIXt` column in `data` is detected automatically.
+
+- parallel:
+
+  Logical; parallelize multi-start optimization on Unix?
+
+- progress:
+
+  Logical; show `cli` progress bar for multi-start optimization?
 
 - control:
 
@@ -94,7 +129,7 @@ summary(fit)
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
 #> ✔ Optimization converged (code 0)
 #> • Observations: 200 | Regimes: 2 | Distribution: "Normal"
-#> • Parameters: 8 | Log-Likelihood: 446.6408
-#> • AIC: -877.2817 | BIC: -850.8952
-#> • Expected regime durations: R1 = 6.89, R2 = 13.48 periods
+#> • Parameters: 8 | Log-Likelihood: 448.2331
+#> • AIC: -880.4662 | BIC: -854.0797
+#> • Expected regime durations: R1 = 7.79, R2 = 12.87 periods
 ```

@@ -53,7 +53,7 @@ MS_Simul(
 
 - distrib:
 
-  Character scalar error distribution (`"Normal"` or `"t"`).
+  Character scalar error distribution (`"Normal"`, `"t"`, or `"GED"`).
 
 ## Value
 

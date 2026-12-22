@@ -32,35 +32,39 @@ fit_norm <- ms_fit_matrix(
 print(fit_norm)
 #> 
 #> ── Markov Switching Regression Model (<MS_Model>) ──────────────────────────────
-#> ✔ Optimization converged (code 0)
+#> ✔ Optimization converged (code 0, optimizer = "BFGS")
 #> • Observations: 200 | Regimes: 2 | Distribution: "Normal" | Parameters: 8
-#> • Log-Likelihood: 446.6408 | AIC: -877.2817 | BIC: -850.8952
+#> • Log-Likelihood: 448.2331 | AIC: -880.4662 | BIC: -854.0797 | RCM: 46.73
 #> 
 #> ── Non-Switching Parameters ──
 #> 
-#> • Column 2: 0.4311 (SE = 0.0616, p = 0.000)
-#> • Column 3: 0.0160 (SE = 0.0764, p = 0.834)
+#> • Column 2: 0.4392 (SE = 0.0615, p = 0.000)
+#> • Column 3: 0.0235 (SE = 0.0767, p = 0.760)
 #> 
 #> ── Switching Parameters ──
 #> 
 #> Regime 1
-#> • Sigma: 0.0383 (SE = 0.0047, p = 0.000)
+#> • Sigma: 0.0375 (SE = 0.0045)
 #> Regime 2
-#> • Sigma: 0.0184 (SE = 0.0018, p = 0.000)
+#> • Sigma: 0.0183 (SE = 0.0018)
 #> consVec (col 1)
-#> • Regime 1: -0.0047 (SE = 0.0053, p = 0.377)
+#> • Regime 1: -0.0047 (SE = 0.0050, p = 0.352)
 #> • Regime 2: 0.0029 (SE = 0.0020, p = 0.154)
 #> 
 #> ── Transition Probabilities Matrix ──
 #> 
 #>       From R1 From R2
-#> To R1  0.8549  0.0742
-#> To R2  0.1451  0.9258
+#> To R1  0.8717  0.0777
+#> To R2  0.1283  0.9223
+#> Standard errors of P:
+#>       From R1 From R2
+#> To R1  0.0839  0.0422
+#> To R2  0.0839  0.0422
 #> 
 #> ── Expected Regime Durations ──
 #> 
-#> • Regime 1: 6.89 periods
-#> • Regime 2: 13.48 periods
+#> • Regime 1: 7.79 periods
+#> • Regime 2: 12.87 periods
 plot(fit_norm)
 ```
 
@@ -87,9 +91,9 @@ summary(fit_t)
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
 #> ✔ Optimization converged (code 0)
 #> • Observations: 200 | Regimes: 2 | Distribution: "t"
-#> • Parameters: 10 | Log-Likelihood: 446.6573
-#> • AIC: -873.3146 | BIC: -840.3314
-#> • Expected regime durations: R1 = 7.03, R2 = 13.41 periods
+#> • Parameters: 10 | Log-Likelihood: 448.2902
+#> • AIC: -876.5804 | BIC: -843.5972
+#> • Expected regime durations: R1 = 8.23, R2 = 12.75 periods
 
 data.frame(
   model = c("Normal", "Student-t"),
@@ -98,8 +102,8 @@ data.frame(
   BIC = c(BIC(fit_norm), BIC(fit_t))
 )
 #>       model   logLik       AIC       BIC
-#> 1    Normal 446.6408 -877.2817 -850.8952
-#> 2 Student-t 446.6573 -873.3146 -840.3314
+#> 1    Normal 448.2331 -880.4662 -854.0797
+#> 2 Student-t 448.2902 -876.5804 -843.5972
 ```
 
 ## 3. Ex-Ante Forecasting
@@ -115,15 +119,15 @@ fc_1 <- ms_forecast(fit_norm, newdata = new_x_1, n_ahead = 1)
 fc_1
 #> $condMean
 #>              [,1]
-#> [1,] -0.008909926
+#> [1,] -0.009338789
 #> 
 #> $condStd
-#>           [,1]
-#> [1,] 0.0345859
+#>            [,1]
+#> [1,] 0.03521092
 #> 
 #> $stateProb
 #>           [,1]      [,2]
-#> [1,] 0.8134974 0.1865026
+#> [1,] 0.8379721 0.1620279
 ```
 
 We can also forecast multiple horizons ahead using future covariate
@@ -136,25 +140,25 @@ fc_5 <- predict(fit_norm, newdata = new_x_5, n_ahead = 5)
 fc_5
 #> $condMean
 #>              [,1]
-#> [1,] -0.008909926
-#> [2,] -0.019629328
-#> [3,]  0.002026237
-#> [4,] -0.005123021
-#> [5,]  0.016907783
+#> [1,] -0.009338789
+#> [2,] -0.020516911
+#> [3,]  0.001488624
+#> [4,] -0.005558603
+#> [5,]  0.017362280
 #> 
 #> $condStd
 #>            [,1]
-#> [1,] 0.03458590
-#> [2,] 0.03251694
-#> [3,] 0.03090170
-#> [4,] 0.02964069
-#> [5,] 0.02865622
+#> [1,] 0.03521092
+#> [2,] 0.03378326
+#> [3,] 0.03259400
+#> [4,] 0.03161060
+#> [5,] 0.03080272
 #> 
 #> $stateProb
 #>           [,1]      [,2]
-#> [1,] 0.8134974 0.1865026
-#> [2,] 0.7093015 0.2906985
-#> [3,] 0.6279559 0.3720441
-#> [4,] 0.5644495 0.4355505
-#> [5,] 0.5148701 0.4851299
+#> [1,] 0.8379721 0.1620279
+#> [2,] 0.7430424 0.2569576
+#> [3,] 0.6676694 0.3323306
+#> [4,] 0.6078242 0.3921758
+#> [5,] 0.5603079 0.4396921
 ```

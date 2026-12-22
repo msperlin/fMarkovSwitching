@@ -6,8 +6,8 @@
     }
   };
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Methods for MS_Model Objects — MS_Model-methods"><meta name="description" content="Standard S7 methods for printing, summarizing, extracting model quantities,
-predicting, and plotting fitted MS_Model objects."><meta property="og:description" content="Standard S7 methods for printing, summarizing, extracting model quantities,
-predicting, and plotting fitted MS_Model objects."></head><body>
+predicting, plotting, and tidying fitted MS_Model objects."><meta property="og:description" content="Standard S7 methods for printing, summarizing, extracting model quantities,
+predicting, plotting, and tidying fitted MS_Model objects."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -15,7 +15,7 @@ predicting, and plotting fitted MS_Model objects."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,6 +30,8 @@ predicting, and plotting fitted MS_Model objects."></head><body>
     <li><a class="dropdown-item" href="../articles/estimation-and-forecasting.html">Estimation and Forecasting with Normal and Student-t Regimes</a></li>
     <li><a class="dropdown-item" href="../articles/simulation-and-regimes.html">Simulating and Recovering Multi-Regime Processes</a></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/diagnostics-and-selection.html">Model Selection, Diagnostics, and Robust Inference</a></li>
+    <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -51,7 +53,7 @@ predicting, and plotting fitted MS_Model objects."></head><body>
 
     <div class="ref-description section level2">
     <p>Standard S7 methods for printing, summarizing, extracting model quantities,
-predicting, and plotting fitted <a href="MS_Model.html">MS_Model</a> objects.</p>
+predicting, plotting, and tidying fitted <a href="MS_Model.html">MS_Model</a> objects.</p>
     </div>
 
 
@@ -64,15 +66,23 @@ predicting, and plotting fitted <a href="MS_Model.html">MS_Model</a> objects.</p
 
 
 <dt id="arg-newdata">newdata<a class="anchor" aria-label="anchor" href="#arg-newdata"></a></dt>
-<dd><p>Matrix or data frame of new explanatory variables for <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>.</p></dd>
+<dd><p>Optional matrix or data frame of new explanatory variables for
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>. May be omitted for MS-AR models fitted with <code><a href="ms_var_fit.html">ms_var_fit()</a></code>.</p></dd>
 
 
 <dt id="arg-n-ahead">n_ahead<a class="anchor" aria-label="anchor" href="#arg-n-ahead"></a></dt>
 <dd><p>Integer number of forecast steps ahead (default <code>1L</code>).</p></dd>
 
 
+<dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
+<dd><p>For <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code>: <code>"filtered"</code> (default), <code>"predicted"</code> (1-step-ahead),
+or <code>"smoothed"</code>. For <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>: <code>"response"</code> (default), <code>"predicted"</code>,
+or <code>"standardized"</code>. For <code>autoplot()</code>: <code>"smooth"</code> or <code>"filtered"</code>.</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional arguments (currently unused).</p></dd>
+<dd><p>Additional arguments passed to underlying methods (e.g.
+<code><a href="ms_forecast.html">ms_forecast()</a></code>).</p></dd>
 
 </dl></div>
 

@@ -15,7 +15,7 @@ using a numerically stable log-space Hamilton filter implemented in C."></head><
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,6 +30,8 @@ using a numerically stable log-space Hamilton filter implemented in C."></head><
     <li><a class="dropdown-item" href="../articles/estimation-and-forecasting.html">Estimation and Forecasting with Normal and Student-t Regimes</a></li>
     <li><a class="dropdown-item" href="../articles/simulation-and-regimes.html">Simulating and Recovering Multi-Regime Processes</a></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/diagnostics-and-selection.html">Model Selection, Diagnostics, and Robust Inference</a></li>
+    <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -64,7 +66,9 @@ using a numerically stable log-space Hamilton filter implemented in C.</p>
 <span>  <span class="va">k</span>,</span>
 <span>  <span class="va">S</span>,</span>
 <span>  dist <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Normal"</span>, <span class="st">"t"</span>, <span class="st">"GED"</span><span class="op">)</span>,</span>
-<span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"optim"</span>, <span class="st">"filtering"</span><span class="op">)</span></span>
+<span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"optim"</span>, <span class="st">"filtering"</span><span class="op">)</span>,</span>
+<span>  init_prob <span class="op">=</span> <span class="st">"ergodic"</span>,</span>
+<span>  tvtp_indep <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -76,7 +80,8 @@ using a numerically stable log-space Hamilton filter implemented in C.</p>
 <dd><p>Numeric vector of raw model parameters: <code>sigma</code> (<code>k</code>),
 <code>indep_nS</code> (<code>n_nS</code>), <code>indep_S</code> (<code>n_S * k</code>), optionally <code>v</code> (<code>k</code> for
 Student-t) or <code>K</code> (<code>k</code> for GED), and the <code>k * (k - 1)</code> free transition
-probabilities.</p></dd>
+probabilities (or <code>n_z * (k - 1) * k</code> TVTP logistic parameters when
+<code>tvtp_indep</code> is supplied).</p></dd>
 
 
 <dt id="arg-dep">dep<a class="anchor" aria-label="anchor" href="#arg-dep"></a></dt>
@@ -106,7 +111,18 @@ probabilities.</p></dd>
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
 <dd><p>Return type: <code>"optim"</code> returns the scalar log-likelihood;
 <code>"filtering"</code> returns a list with <code>LL</code>, <code>log_ft</code>, <code>filtProb</code>, <code>predProb</code>,
-<code>condMean</code>, <code>Coeff</code>, and <code>condStd</code>.</p></dd>
+<code>condMean</code>, <code>Coeff</code>, <code>condStd</code>, <code>predMean</code>, <code>predStd</code>, and <code>stateMean</code>.</p></dd>
+
+
+<dt id="arg-init-prob">init_prob<a class="anchor" aria-label="anchor" href="#arg-init-prob"></a></dt>
+<dd><p>Initial state probability specification: <code>"ergodic"</code>
+(default, stationary distribution of <code>P</code>), <code>"uniform"</code>, <code>"first"</code>, or a
+numeric probability vector of length <code>k</code>.</p></dd>
+
+
+<dt id="arg-tvtp-indep">tvtp_indep<a class="anchor" aria-label="anchor" href="#arg-tvtp-indep"></a></dt>
+<dd><p>Optional numeric matrix (<code>nr x n_z</code>) of covariates for
+Time-Varying Transition Probabilities (TVTP).</p></dd>
 
 </dl></div>
     <div class="section level2">

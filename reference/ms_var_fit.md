@@ -3,7 +3,14 @@
 Convenience wrapper that constructs lagged design matrices for a
 univariate Markov switching autoregressive model (MS-AR, when `dep` has
 1 column) or a multivariate Markov switching vector autoregression
-(MS-VAR, when `dep` has 2 or more columns).
+(MS-VAR, when `dep` has 2 or more columns). Supports Krolzig-style
+switching specifications (intercept-only MSI, autoregressive-only MSA,
+or all coefficients switching), homoskedastic or heteroskedastic
+regimes, and dynamic multi-step forecasting via
+[`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md)
+/
+[`ms_forecast_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast_mv.md)
+/ [`predict()`](https://rdrr.io/r/stats/predict.html).
 
 ## Usage
 
@@ -13,11 +20,18 @@ ms_var_fit(
   n_lag = 1L,
   k = 2L,
   intercept = TRUE,
+  switching = "all",
+  switching_sigma = TRUE,
   diag_cov = FALSE,
   dist = c("Normal", "t", "GED"),
-  std_method = c("hessian", "opg"),
-  optimizer = c("BFGS", "Nelder-Mead", "nlminb"),
+  init_prob = "ergodic",
+  std_method = c("hessian", "opg", "sandwich"),
+  optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
   n_starts = 1L,
+  sort_regimes = FALSE,
+  time_index = NULL,
+  parallel = FALSE,
+  progress = FALSE,
   control = list()
 )
 ```
@@ -38,8 +52,20 @@ ms_var_fit(
 
 - intercept:
 
-  Logical; include a switching intercept in each equation? Default
-  `TRUE`.
+  Logical; include an intercept in each equation? Default `TRUE`.
+
+- switching:
+
+  Character specifying which mean coefficients switch across regimes:
+  `"all"` (default, intercept and AR lags switch), `"intercept"` (MSI-AR
+  / MSI-VAR: only intercept switches), `"ar"` (MSA-AR / MSA-VAR: only AR
+  lags switch), or a custom `0`/`1` numeric vector of length
+  `intercept + n_lag * ncol(dep)`.
+
+- switching_sigma:
+
+  Logical; for univariate MS-AR, should error variance switch across
+  regimes? Default `TRUE`.
 
 - diag_cov:
 
@@ -51,17 +77,42 @@ ms_var_fit(
   Error distribution for univariate MS-AR (`"Normal"`, `"t"`, or
   `"GED"`). Multivariate MS-VAR uses `"Normal"`.
 
+- init_prob:
+
+  Initial state probability specification (`"ergodic"`, `"uniform"`,
+  `"first"`, or numeric vector of length `k`).
+
 - std_method:
 
-  Standard error estimator: `"hessian"` or `"opg"`.
+  Standard error estimator: `"hessian"`, `"opg"`, or `"sandwich"`.
 
 - optimizer:
 
-  Optimization algorithm: `"BFGS"`, `"Nelder-Mead"`, or `"nlminb"`.
+  Optimization algorithm: `"BFGS"`, `"Nelder-Mead"`, `"nlminb"`, `"EM"`,
+  or `"EM-BFGS"`.
 
 - n_starts:
 
   Integer number of optimization starting points (default `1L`).
+
+- sort_regimes:
+
+  Optional regime ordering (`FALSE`, `TRUE`, `"sigma"`, `"indep_S"`, or
+  `"duration"`).
+
+- time_index:
+
+  Optional vector of observation timestamps (length `nrow(dep)` or
+  `nrow(dep) - n_lag`). Automatically extracted for `ts`/`zoo`/`xts`
+  inputs.
+
+- parallel:
+
+  Logical; parallelize multi-start optimization on Unix?
+
+- progress:
+
+  Logical; show `cli` progress bar during multi-start?
 
 - control:
 
@@ -86,7 +137,7 @@ summary(fit_ar)
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
 #> ✔ Optimization converged (code 0)
 #> • Observations: 134 | Regimes: 2 | Distribution: "Normal"
-#> • Parameters: 8 | Log-Likelihood: 426.6307
-#> • AIC: -837.2614 | BIC: -814.0787
-#> • Expected regime durations: R1 = 3.81, R2 = 6.40 periods
+#> • Parameters: 8 | Log-Likelihood: 429.7182
+#> • AIC: -843.4364 | BIC: -820.2536
+#> • Expected regime durations: R1 = 4.02, R2 = 6.06 periods
 ```

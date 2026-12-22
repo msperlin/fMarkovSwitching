@@ -28,7 +28,11 @@ MS_MV_Model(
   convergence = 0,
   diag_cov = TRUE,
   std_method = "hessian",
-  optimizer = "BFGS"
+  optimizer = "BFGS",
+  predProb = NULL,
+  Coeff_Std = list(),
+  init_prob = "ergodic",
+  time_index = NULL
 )
 ```
 
@@ -53,7 +57,8 @@ MS_MV_Model(
 
 - condStd:
 
-  Numeric matrix (`nr x nEq`) of fitted conditional standard deviations.
+  Numeric matrix (`nr x nEq`) of fitted conditional standard deviations
+  (including between-regime variance).
 
 - LL:
 
@@ -93,7 +98,7 @@ MS_MV_Model(
 
 - vcov:
 
-  Optional variance-covariance matrix of free parameters.
+  Optional variance-covariance matrix of free unconstrained parameters.
 
 - convergence:
 
@@ -106,11 +111,29 @@ MS_MV_Model(
 
 - std_method:
 
-  Character SE method (`"hessian"` or `"opg"`).
+  Character SE method (`"hessian"`, `"opg"`, or `"sandwich"`).
 
 - optimizer:
 
   Character optimizer name.
+
+- predProb:
+
+  Optional numeric matrix (`nr x k`) of 1-step-ahead predicted state
+  probabilities.
+
+- Coeff_Std:
+
+  List of Delta-method parameter standard errors matching `Coeff`.
+
+- init_prob:
+
+  Initial state probability specification.
+
+- time_index:
+
+  Optional vector of observation timestamps (`Date`, `POSIXt`, or
+  numeric time index).
 
 ## Value
 

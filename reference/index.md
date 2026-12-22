@@ -14,7 +14,35 @@ models.
 - [`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md)
   :
 
-  Forecast Conditional Mean and Volatility from a Fitted `MS_Model`
+  Forecast Conditional Mean, Volatility, Quantiles & Tail Risk from
+  `MS_Model`
+
+- [`ms_filter()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_filter.md)
+  : Filter New Observations Using a Frozen Markov Switching Model
+
+- [`ms_score()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_score.md)
+  : Out-of-Sample Predictive Density and Point Forecast Evaluation
+
+## Diagnostics & Model Selection
+
+Model selection grids, regime ordering, Viterbi decoding, PIT
+calibration, and specification tests.
+
+- [`ms_select()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_select.md)
+  : Automated Model Selection Grid for Markov Switching Models
+- [`ms_viterbi()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_viterbi.md)
+  : Viterbi Decoding of the Most Likely Regime Sequence
+- [`ms_rcm()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_rcm.md)
+  : Regime Classification Measure (RCM)
+- [`ms_lr_test()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_lr_test.md)
+  : Parametric Bootstrap Likelihood Ratio Test for Regime Switching
+- [`ms_pit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_pit.md)
+  : Probability Integral Transform (PIT) & Density Calibration
+  Diagnostics
+- [`ms_spec_tests()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_spec_tests.md)
+  : Specification Tests for Markov Switching Models
+- [`ms_order_regimes()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_order_regimes.md)
+  : Reorder Regimes of a Fitted Markov Switching Model
 
 ## Multivariate & MS-VAR Models
 

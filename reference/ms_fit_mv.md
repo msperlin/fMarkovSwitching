@@ -13,9 +13,14 @@ ms_fit_mv(
   S,
   k = 2L,
   diag_cov = TRUE,
-  std_method = c("hessian", "opg"),
-  optimizer = c("BFGS", "Nelder-Mead", "nlminb"),
+  init_prob = "ergodic",
+  std_method = c("hessian", "opg", "sandwich"),
+  optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
   n_starts = 1L,
+  sort_regimes = FALSE,
+  time_index = NULL,
+  parallel = FALSE,
+  progress = FALSE,
   control = list()
 )
 ```
@@ -46,17 +51,41 @@ ms_fit_mv(
   matrices; if `FALSE`, estimate full symmetric positive-definite
   covariance matrices via unconstrained Cholesky factors.
 
+- init_prob:
+
+  Initial state probability specification (`"ergodic"`, `"uniform"`,
+  `"first"`, or numeric vector of length `k`).
+
 - std_method:
 
-  Standard error estimator: `"hessian"` or `"opg"`.
+  Standard error estimator: `"hessian"`, `"opg"`, or `"sandwich"`.
 
 - optimizer:
 
-  Optimization algorithm: `"BFGS"`, `"Nelder-Mead"`, or `"nlminb"`.
+  Optimization algorithm: `"BFGS"`, `"Nelder-Mead"`, `"nlminb"`, `"EM"`,
+  or `"EM-BFGS"`.
 
 - n_starts:
 
   Integer number of optimization starting points (default `1L`).
+
+- sort_regimes:
+
+  Optional regime ordering (`FALSE`, `TRUE`, `"sigma"`, `"indep_S"`, or
+  `"duration"`).
+
+- time_index:
+
+  Optional vector of observation timestamps (length `nrow(dep)`).
+  Automatically extracted for `ts`, `zoo`, or `xts` inputs.
+
+- parallel:
+
+  Logical; run multi-start optimization in parallel on Unix?
+
+- progress:
+
+  Logical; show `cli` progress bar during multi-start?
 
 - control:
 
@@ -86,27 +115,41 @@ print(fit)
 #> ── Multivariate Markov Switching Regression Model (<MS_MV_Model>) ──────────────
 #> ✔ Optimization converged (code 0, optimizer = "BFGS")
 #> • Observations: 150 | Equations: 2 | Regimes: 2 | Covariance: "Diagonal"
-#> • Parameters: 10 | Log-Likelihood: -118.3909 | AIC: 256.7818 | BIC: 286.8882
+#> • Parameters: 10 | Log-Likelihood: -119.5809 | AIC: 259.1619 | BIC: 289.2682 |
+#>   RCM: 6.24
+#> 
+#> ── Regression Coefficients ──
+#> 
+#> Equation 1
+#> • Column 1 [R1]: -0.5966 (SE = 0.0589, p = 0.000)
+#> • Column 1 [R2]: 0.4684 (SE = 0.0243, p = 0.000)
+#> Equation 2
+#> • Column 1 [R1]: 0.3935 (SE = 0.0534, p = 0.000)
+#> • Column 1 [R2]: -0.3219 (SE = 0.0189, p = 0.000)
 #> 
 #> ── Regime Covariance Matrices ──
 #> 
 #> Regime 1
-#>         [,1]    [,2]
-#> [1,] 0.26247 0.00000
-#> [2,] 0.00000 0.20855
+#>        [,1]   [,2]
+#> [1,] 0.2618 0.0000
+#> [2,] 0.0000 0.2086
 #> Regime 2
 #>         [,1]    [,2]
-#> [1,] 0.03198 0.00000
+#> [1,] 0.03196 0.00000
 #> [2,] 0.00000 0.02949
 #> 
 #> ── Transition Probabilities Matrix ──
 #> 
 #>       From R1 From R2
-#> To R1  0.9276   0.105
-#> To R2  0.0724   0.895
+#> To R1   0.932  0.1088
+#> To R2   0.068  0.8912
+#> Standard errors of P:
+#>       From R1 From R2
+#> To R1  0.0286   0.041
+#> To R2  0.0286   0.041
 #> 
 #> ── Expected Regime Durations ──
 #> 
-#> • Regime 1: 13.80 periods
-#> • Regime 2: 9.53 periods
+#> • Regime 1: 14.72 periods
+#> • Regime 2: 9.19 periods
 ```

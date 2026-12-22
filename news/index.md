@@ -1,33 +1,130 @@
 # Changelog
 
+## fMarkovSwitching 2.1.0
+
+### New Features
+
+- **Out-of-Sample Real-Time Filtering
+  ([`ms_filter()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_filter.md))**:
+  Run the C Hamilton filter, backward Kim smoother, and Viterbi decoder
+  on new observations while holding estimated parameters fixed
+  (supporting both `MS_Model` and `MS_MV_Model`).
+- **Viterbi Decoding
+  ([`ms_viterbi()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_viterbi.md))**:
+  Added C-accelerated log-space Viterbi dynamic programming
+  (`src/hamilton_filter.c`) to recover the globally most likely state
+  path for constant-transition, TVTP, and multivariate models.
+- **Native Missing-Data (`NA`) Support**: Updated the C Hamilton filter,
+  Viterbi decoder, and EM algorithm to handle `NA` observations in `dep`
+  natively by skipping observation likelihood updates while propagating
+  state probabilities through `P`.
+- **Automated Model Selection
+  ([`ms_select()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_select.md))**:
+  Grid search across `k` (including the `k = 1` single-regime baseline)
+  and distributions (`"Normal"`, `"t"`, `"GED"`), ranking candidates by
+  AIC, BIC, HQIC, and Integrated Completed Likelihood (ICL).
+- **Density Calibration & Specification Tests
+  ([`ms_pit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_pit.md),
+  [`ms_spec_tests()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_spec_tests.md))**:
+  Added 1-step-ahead Probability Integral Transform (PIT) calibration
+  diagnostics (KS uniformity and Ljung-Box quantile-residual tests) and
+  Hamilton (1996) / Ljung-Box specification tests (autocorrelation,
+  ARCH, and Markov property).
+- **Mixture Quantiles, Tail Risk & Out-of-Sample Scoring
+  ([`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md),
+  [`ms_score()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_score.md))**:
+  Extended
+  [`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md)
+  with exact predictive mixture `quantiles`, Value-at-Risk (`VaR`), and
+  Expected Shortfall (`ES`), and added
+  [`ms_score()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_score.md)
+  for out-of-sample Mean Log Predictive Score, CRPS (exact for Normal
+  mixtures), RMSE, and MAE.
+- **QML Sandwich SEs & Standard Generics**: Added Huber-White sandwich
+  standard errors (`std_method = "sandwich"`), plus
+  [`confint()`](https://rdrr.io/r/stats/confint.html) and
+  [`nobs()`](https://rdrr.io/r/stats/nobs.html) S7 methods for
+  `MS_Model` and `MS_MV_Model`.
+- **Time-Index Preservation & Regime Shading Plots**: Automatically
+  preserves `Date`/`POSIXt` columns and `ts`/`zoo`/`xts` indices in
+  `@time_index` for
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html), `augment()`,
+  and
+  [`ggplot2::autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html),
+  and adds NBER-style recession/regime shading via
+  `autoplot(..., type = "regimes")`.
+
+### Performance & Documentation
+
+- **C-Accelerated Density Evaluation**: Moved univariate Normal,
+  Student-t, and GED log-density evaluations into pure C
+  (`univariate_log_densities_c` in `src/hamilton_filter.c`).
+- **New Vignettes & Package Comparison**: Added
+  `vignettes/diagnostics-and-selection.Rmd` and
+  `vignettes/filtering-risk-and-visualization.Rmd`, and expanded
+  `README.md` with a feature comparison against `MSwM`, `MSGARCH`,
+  `depmixS4`, and `NHMSAR`.
+
 ## fMarkovSwitching 2.0.0
 
 ### New Features
 
-- **S7 Object System**: Migrated `MS_Model`, `MS_Simul`,
+- **S7 Object System & Tidy Generics**: Migrated `MS_Model`, `MS_Simul`,
   `MS_Model_Summary`, `MS_MV_Model`, and `MS_MV_Simul` to validated S7
   classes
   ([`S7::new_class()`](https://rconsortium.github.io/S7/reference/new_class.html))
-  with full `@` property compatibility.
+  with full `@` property compatibility, standard R modeling generics,
+  and
+  [`generics::tidy()`](https://generics.r-lib.org/reference/tidy.html),
+  [`generics::glance()`](https://generics.r-lib.org/reference/glance.html),
+  and
+  [`generics::augment()`](https://generics.r-lib.org/reference/augment.html).
 - **Multivariate & MS-VAR Support**: Added
   [`ms_fit_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_mv.md),
   [`ms_simulate_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_simulate_mv.md),
   [`ms_forecast_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast_mv.md)
   (with diagonal or full Cholesky-parameterized regime covariance
-  matrices), and the
+  matrices and Delta-method SEs), and the
   [`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md)
-  wrapper for MS-AR and MS-VAR models.
+  wrapper for Krolzig-style MS-AR and MS-VAR models
+  (`switching = "all"`, `"intercept"`, `"ar"`) with dynamic recursive
+  and Monte Carlo multi-step forecasting.
+- **EM Algorithm & TVTP**: Added closed-form Baum-Welch EM estimation
+  (`optimizer = "EM"`) and hybrid EM warm-start
+  (`optimizer = "EM-BFGS"`), plus Time-Varying Transition Probabilities
+  (`tvtp` formula / `tvtp_indep`) with C-accelerated filtering and
+  smoothing.
+- **Diagnostics & Regime Ordering**: Added Ang & Bekaert’s (2002) Regime
+  Classification Measure
+  ([`ms_rcm()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_rcm.md)),
+  parametric bootstrap Likelihood Ratio Test
+  ([`ms_lr_test()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_lr_test.md)),
+  and regime label ordering
+  ([`ms_order_regimes()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_order_regimes.md)
+  / `sort_regimes`).
+- **Ergodic Filter Initialization, Law of Total Variance & Delta-Method
+  SEs**: Updated the C Hamilton filter to initialize from ergodic (or
+  custom) probabilities and include \\t = 1\\ in the log-likelihood;
+  updated conditional standard deviations and covariances to include
+  between-regime variance via the Law of Total Variance; switched SE
+  calculation to unconstrained Hessian/OPG with Delta-method
+  transformation (providing SEs for all entries of `P` and
+  `MS_MV_Model`); added `type = "predicted"` / `"smoothed"` to
+  [`fitted()`](https://rdrr.io/r/stats/fitted.values.html) and
+  `type = "predicted"` / `"standardized"` to
+  [`residuals()`](https://rdrr.io/r/stats/residuals.html).
 - **GED Distribution, Optional Switching & Constraints**: Added
   Generalized Error Distribution (`dist = "GED"`), optional
   homoskedastic/non-switching variance (`switching_sigma = FALSE`) and
   distribution parameters (`switching_dist = FALSE`), fixed-parameter
   constraints (`const_coeff`), selectable optimizers (`"BFGS"`,
-  `"Nelder-Mead"`, `"nlminb"`), OPG/BHHH standard errors
-  (`std_method = "opg"`), transition probability SEs (`Coeff_Std$P`),
-  and the Hamilton (1989) `gnp_hamilton` dataset.
+  `"Nelder-Mead"`, `"nlminb"`, `"EM"`, `"EM-BFGS"`), OPG/BHHH standard
+  errors (`std_method = "opg"`), and classic macro/finance datasets
+  (`gnp_hamilton`, `fx_engel_hamilton`, `us_macro`, `sp500_monthly`).
 - **Modern Snake-Case & Formula API**: Added
   [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)
-  (supporting standard R `formula` + `data` and a `switching` formula),
+  (supporting standard R `formula` + `data`, `switching`, and `tvtp`
+  formulas),
   [`ms_fit_matrix()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_matrix.md),
   [`ms_simulate()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_simulate.md),
   [`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md),
@@ -39,33 +136,9 @@
   [`MS_Regress_For()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_For.md),
   [`MS_Regress_Lik()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_Lik.md))
   are preserved as backward-compatible wrappers.
-- **Standard Modeling Generics**: Added S7 methods for
-  [`print()`](https://rdrr.io/r/base/print.html),
-  [`summary()`](https://rdrr.io/r/base/summary.html),
-  [`dim()`](https://rdrr.io/r/base/dim.html),
-  [`coef()`](https://rdrr.io/r/stats/coef.html),
-  [`vcov()`](https://rdrr.io/r/stats/vcov.html),
-  [`fitted()`](https://rdrr.io/r/stats/fitted.values.html),
-  [`residuals()`](https://rdrr.io/r/stats/residuals.html),
-  [`logLik()`](https://rdrr.io/r/stats/logLik.html),
-  [`AIC()`](https://rdrr.io/r/stats/AIC.html),
-  [`BIC()`](https://rdrr.io/r/stats/AIC.html),
-  [`predict()`](https://rdrr.io/r/stats/predict.html),
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html), and
-  [`ggplot2::autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html).
-- **Multi-Step Forecasting**: Extended forecasting via
-  [`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md)
-  and [`predict()`](https://rdrr.io/r/stats/predict.html) to support
-  `n_ahead >= 1` horizons with both matrix and `data.frame` inputs,
-  returning `condMean`, `condStd`, and `stateProb`.
-- **Multi-Start Optimization**: Added `n_starts` to
-  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)
-  and
-  [`ms_fit_matrix()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_matrix.md)
-  to guard against local optima.
-- **CLI Formatting & Diagnostics**: Standardized all printed output and
-  validation errors on `cli` (`cli_fmt()`, `cli_h1()`, `cli_bullets()`,
-  `cli_alert_*()`, `cli_abort()`).
+- **Multi-Start Optimization**: Added `n_starts`, optional Unix
+  `parallel = TRUE`, and `cli` progress bars (`progress = TRUE`) to
+  guard against local optima.
 
 ### Performance & Numerical Stability
 

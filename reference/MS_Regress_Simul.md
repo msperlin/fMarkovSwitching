@@ -26,7 +26,7 @@ MS_Regress_Simul(nr, Coeff, k, distrib = "Normal")
 
 - distrib:
 
-  Error distribution: `"Normal"` or `"t"`.
+  Error distribution: `"Normal"`, `"t"`, or `"GED"`.
 
 ## Value
 

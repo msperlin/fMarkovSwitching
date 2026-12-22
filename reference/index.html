@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,6 +28,8 @@
     <li><a class="dropdown-item" href="../articles/estimation-and-forecasting.html">Estimation and Forecasting with Normal and Student-t Regimes</a></li>
     <li><a class="dropdown-item" href="../articles/simulation-and-regimes.html">Simulating and Recovering Multi-Regime Processes</a></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/diagnostics-and-selection.html">Model Selection, Diagnostics, and Robust Inference</a></li>
+    <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -74,7 +76,79 @@
           <code><a href="ms_forecast.html">ms_forecast()</a></code>
 
         </dt>
-        <dd>Forecast Conditional Mean and Volatility from a Fitted <code>MS_Model</code></dd>
+        <dd>Forecast Conditional Mean, Volatility, Quantiles &amp; Tail Risk from <code>MS_Model</code></dd>
+
+        <dt>
+
+          <code><a href="ms_filter.html">ms_filter()</a></code>
+
+        </dt>
+        <dd>Filter New Observations Using a Frozen Markov Switching Model</dd>
+
+        <dt>
+
+          <code><a href="ms_score.html">ms_score()</a></code>
+
+        </dt>
+        <dd>Out-of-Sample Predictive Density and Point Forecast Evaluation</dd>
+      </dl></div><div class="section level2">
+      <h2 id="diagnostics-model-selection">Diagnostics &amp; Model Selection<a class="anchor" aria-label="anchor" href="#diagnostics-model-selection"></a></h2>
+
+      <div class="section-desc"><p>Model selection grids, regime ordering, Viterbi decoding, PIT calibration, and specification tests.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="ms_select.html">ms_select()</a></code>
+
+        </dt>
+        <dd>Automated Model Selection Grid for Markov Switching Models</dd>
+
+        <dt>
+
+          <code><a href="ms_viterbi.html">ms_viterbi()</a></code>
+
+        </dt>
+        <dd>Viterbi Decoding of the Most Likely Regime Sequence</dd>
+
+        <dt>
+
+          <code><a href="ms_rcm.html">ms_rcm()</a></code>
+
+        </dt>
+        <dd>Regime Classification Measure (RCM)</dd>
+
+        <dt>
+
+          <code><a href="ms_lr_test.html">ms_lr_test()</a></code>
+
+        </dt>
+        <dd>Parametric Bootstrap Likelihood Ratio Test for Regime Switching</dd>
+
+        <dt>
+
+          <code><a href="ms_pit.html">ms_pit()</a></code>
+
+        </dt>
+        <dd>Probability Integral Transform (PIT) &amp; Density Calibration Diagnostics</dd>
+
+        <dt>
+
+          <code><a href="ms_spec_tests.html">ms_spec_tests()</a></code>
+
+        </dt>
+        <dd>Specification Tests for Markov Switching Models</dd>
+
+        <dt>
+
+          <code><a href="ms_order_regimes.html">ms_order_regimes()</a></code>
+
+        </dt>
+        <dd>Reorder Regimes of a Fitted Markov Switching Model</dd>
       </dl></div><div class="section level2">
       <h2 id="multivariate-ms-var-models">Multivariate &amp; MS-VAR Models<a class="anchor" aria-label="anchor" href="#multivariate-ms-var-models"></a></h2>
 
