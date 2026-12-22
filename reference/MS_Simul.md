@@ -1,0 +1,60 @@
+# S7 Class for Simulated Markov Switching Processes
+
+Represents the output of
+[`ms_simulate()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_simulate.md)
+or
+[`MS_Regress_Simul()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_Simul.md).
+
+## Usage
+
+``` r
+MS_Simul(
+  nr = integer(0),
+  dep = integer(0),
+  indep = integer(0),
+  Coeff = list(),
+  S = integer(0),
+  trueStates = integer(0),
+  k = integer(0),
+  distrib = character(0)
+)
+```
+
+## Arguments
+
+- nr:
+
+  Integer number of simulated observations.
+
+- dep:
+
+  Numeric matrix (`nr x 1`) of simulated dependent observations.
+
+- indep:
+
+  Numeric matrix (`nr x nIndep`) of simulated explanatory variables.
+
+- Coeff:
+
+  List of true parameters used for simulation.
+
+- S:
+
+  Numeric/integer indicator vector (`1` = switching, `0` =
+  non-switching).
+
+- trueStates:
+
+  Numeric matrix (`nr x k`) of one-hot true regime indicators.
+
+- k:
+
+  Integer number of regimes (`>= 2`).
+
+- distrib:
+
+  Character scalar error distribution (`"Normal"` or `"t"`).
+
+## Value
+
+An S7 object of class `MS_Simul`.
