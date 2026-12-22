@@ -94,9 +94,9 @@ summary(fit_2t)
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
 #> ✔ Optimization converged (code 0)
 #> • Observations: 250 | Regimes: 2 | Distribution: "t"
-#> • Parameters: 10 | Log-Likelihood: 65.4285
-#> • AIC: -110.8571 | BIC: -75.6425
-#> • Expected regime durations: R1 = 742465.34, R2 = 1.00 periods
+#> • Parameters: 10 | Log-Likelihood: 65.4282
+#> • AIC: -110.8563 | BIC: -75.6417
+#> • Expected regime durations: R1 = 545527.91, R2 = 1.00 periods
 ```
 
 ## 3. Three-State Normal Simulation and Estimation

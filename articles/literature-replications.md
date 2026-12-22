@@ -229,7 +229,7 @@ knitr::kable(data.frame(
 |:-------------|---------:|-----------:|--------:|--------:|
 | Normal       | -1336.32 |          6 | 2684.64 | 2709.67 |
 | Student-t    | -1333.55 |          8 | 2683.09 | 2716.47 |
-| GED          | -1333.27 |          8 | 2682.53 | 2715.90 |
+| GED          | -1333.38 |          8 | 2682.77 | 2716.14 |
 
 Just as Turner, Startz & Nelson (1989) and Schaller & van Norden (1997)
 found on post-war US equities, a persistent low-volatility bull regime
@@ -317,7 +317,7 @@ knitr::kable(data.frame(
 
 | Specification               |  logLik | Parameters |    AIC |    BIC |
 |:----------------------------|--------:|-----------:|-------:|-------:|
-| MSIH(2)-VAR(1) Full Cov     | -226.38 |         20 | 492.75 | 556.16 |
+| MSIH(2)-VAR(1) Full Cov     | -226.34 |         20 | 492.68 | 556.09 |
 | MSIH(2)-VAR(1) Diagonal Cov | -255.55 |         18 | 547.11 | 604.18 |
 
 The full-covariance `MSIH(2)-VAR(1)` strongly outperforms the diagonal
