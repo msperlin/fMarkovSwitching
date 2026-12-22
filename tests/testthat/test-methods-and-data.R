@@ -36,10 +36,9 @@ test_that("print, dim, and plot methods work for MS_Model objects", {
   out_only_s <- capture.output(print(m_only_s))
   expect_true(any(grepl("No non-switching parameters", out_only_s)))
 
-  out_dim <- capture.output(dim(m_norm))
-  expect_true(any(grepl("Markov Switching Model Dimensions", out_dim)))
-  expect_true(any(grepl("Observations:.*100", out_dim)))
-  expect_true(any(grepl("Regimes:.*2", out_dim)))
+  d_norm <- dim(m_norm)
+  expect_equal(d_norm, c(nr = 100, nParameter = m_norm@nParameter, k = 2))
+  expect_length(capture.output(invisible(dim(m_norm))), 0)
 
   pdf(NULL)
   on.exit(dev.off(), add = TRUE)

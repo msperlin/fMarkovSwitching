@@ -4,18 +4,40 @@
 \alias{ms_forecast}
 \title{Forecast Conditional Mean and Volatility from a Fitted \code{MS_Model}}
 \usage{
-ms_forecast(object, newdata, n_ahead = 1L)
+ms_forecast(
+  object,
+  newdata = NULL,
+  n_ahead = 1L,
+  tvtp_newdata = NULL,
+  method = c("analytic", "simulate"),
+  n_sim = 500L,
+  level = 0.95
+)
 }
 \arguments{
 \item{object}{An S7 object of class \link{MS_Model}.}
 
-\item{newdata}{Matrix of new explanatory variables (1 row for 1-step ahead,
-or \code{n_ahead} rows for multi-step ahead), or a data frame when \code{object} was
-fitted via \code{\link[=ms_fit]{ms_fit()}}.}
+\item{newdata}{Optional matrix of new explanatory variables (1 row for 1-step
+ahead, or \code{n_ahead} rows for multi-step ahead), or a data frame when
+\code{object} was fitted via \code{\link[=ms_fit]{ms_fit()}}. May be omitted (\code{NULL}) for MS-AR
+models fitted via \code{\link[=ms_var_fit]{ms_var_fit()}} to run dynamic multi-step forecasting.}
 
 \item{n_ahead}{Positive integer number of forecast horizons (default \code{1L}).
 If \code{nrow(newdata) > 1} and \code{n_ahead == 1L}, \code{n_ahead} is automatically set
 to \code{nrow(newdata)}.}
+
+\item{tvtp_newdata}{Optional matrix or data frame of new TVTP covariates for
+models fitted with time-varying transition probabilities. If omitted for a
+TVTP model, the last in-sample TVTP covariate row is held constant.}
+
+\item{method}{Forecasting method when running dynamic MS-AR forecasts:
+\code{"analytic"} (recursive conditional expectation, default) or \code{"simulate"}
+(Monte Carlo simulation returning \code{lower} and \code{upper} predictive intervals).}
+
+\item{n_sim}{Integer number of Monte Carlo paths when \code{method = "simulate"}
+(default \code{500L}).}
+
+\item{level}{Confidence level for simulation intervals (default \code{0.95}).}
 }
 \value{
 A named list with:
@@ -23,12 +45,15 @@ A named list with:
 \item \code{condMean}: \verb{n_ahead x 1} numeric matrix of forecasted conditional means
 \item \code{condStd}: \verb{n_ahead x 1} numeric matrix of forecasted conditional standard deviations
 \item \code{stateProb}: \verb{n_ahead x k} numeric matrix of forecasted regime probabilities
+\item \code{lower}, \code{upper}: \verb{n_ahead x 1} predictive interval bounds (when \code{method = "simulate"})
 }
 }
 \description{
 Computes 1-step or multi-step ahead forecasts of the conditional mean,
-conditional standard deviation, and regime probabilities from a fitted
-\link{MS_Model} object.
+conditional standard deviation (including between-regime variance via the Law
+of Total Variance), and regime probabilities from a fitted \link{MS_Model} object.
+For MS-AR models fitted with \code{\link[=ms_var_fit]{ms_var_fit()}}, omitting \code{newdata} performs
+dynamic multi-step forecasting (analytic recursive or Monte Carlo simulation).
 }
 \examples{
 data(dep)

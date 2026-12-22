@@ -13,9 +13,14 @@ ms_fit_matrix(
   switching_sigma = TRUE,
   switching_dist = TRUE,
   const_coeff = NULL,
+  tvtp_indep = NULL,
+  init_prob = "ergodic",
   std_method = c("hessian", "opg"),
-  optimizer = c("BFGS", "Nelder-Mead", "nlminb"),
+  optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
   n_starts = 1L,
+  sort_regimes = FALSE,
+  parallel = FALSE,
+  progress = FALSE,
   control = list()
 )
 }
@@ -42,13 +47,31 @@ parameter (\code{v} or \code{K}) switch across regimes? Default \code{TRUE}.}
 (\code{indep_nS}, \code{indep_S}, \code{sigma}, \code{v}, \code{K}, \code{P}) where \code{NA} entries are
 estimated and numeric entries are held fixed.}
 
+\item{tvtp_indep}{Optional numeric matrix (\verb{nr x n_z}) of covariates driving
+Time-Varying Transition Probabilities (TVTP) via a multinomial logit link.}
+
+\item{init_prob}{Initial state probability specification: \code{"ergodic"}
+(default, stationary distribution of \code{P}), \code{"uniform"}, \code{"first"}, or a
+numeric probability vector of length \code{k}.}
+
 \item{std_method}{Standard error estimator: \code{"hessian"} (second partial
 derivatives, default) or \code{"opg"} (Outer Product of Gradients / BHHH).}
 
 \item{optimizer}{Optimization algorithm: \code{"BFGS"} (default), \code{"Nelder-Mead"},
-or \code{"nlminb"}.}
+\code{"nlminb"}, \code{"EM"} (closed-form Baum-Welch for unconstrained Normal models),
+or \code{"EM-BFGS"} (EM warm-start followed by BFGS polish).}
 
 \item{n_starts}{Integer number of optimization starting points (default \code{1L}).}
+
+\item{sort_regimes}{Optional regime ordering after estimation: \code{FALSE}
+(default, keep optimizer order), or one of \code{"sigma"}, \code{"indep_S"},
+\code{"duration"} (see \code{\link[=ms_order_regimes]{ms_order_regimes()}}).}
+
+\item{parallel}{Logical; run multi-start optimization in parallel on Unix
+systems when \code{n_starts > 1}? Default \code{FALSE}.}
+
+\item{progress}{Logical; display a \code{cli} progress bar during multi-start
+optimization? Default \code{FALSE}.}
 
 \item{control}{Optional list of control parameters passed to the optimizer.}
 }
@@ -58,7 +81,9 @@ An S7 object of class \link{MS_Model}.
 \description{
 Estimates a univariate Markov switching regression model by maximum
 likelihood using unconstrained reparameterization, C-accelerated Hamilton
-filtering, and backward Kim smoothing.
+filtering, and backward Kim smoothing. Supports constant or Time-Varying
+Transition Probabilities (TVTP), EM warm-starts, multi-start optimization,
+and Delta-method standard errors.
 }
 \examples{
 data(dep)

@@ -4,10 +4,13 @@
 #'
 #' @param filtProb Numeric matrix (`nr x k`) of filtered state probabilities.
 #' @param smoothProb Numeric matrix (`nr x k`) of Kim-smoothed state probabilities.
+#' @param predProb Optional numeric matrix (`nr x k`) of 1-step-ahead predicted
+#'   state probabilities.
 #' @param Coeff List of estimated model parameters (`sigma`, `indep_nS`, `indep_S`,
-#'   `P`, and `v` for Student-t models).
+#'   `P`, optionally `v` for Student-t, `K` for GED, and `tvtp` / `P_t` for TVTP).
 #' @param condMean Numeric matrix (`nr x 1`) of fitted conditional means.
-#' @param condStd Numeric matrix (`nr x 1`) of fitted conditional standard deviations.
+#' @param condStd Numeric matrix (`nr x 1`) of fitted conditional standard
+#'   deviations (including between-regime variance via the Law of Total Variance).
 #' @param Coeff_Std List of parameter standard errors matching `Coeff`.
 #' @param LL Numeric scalar with the maximized log-likelihood.
 #' @param k Integer number of regimes (`>= 2`).
@@ -16,15 +19,20 @@
 #' @param nParameter Integer total number of estimated parameters.
 #' @param sizeModel List describing model dimensions (`n_nS`, `n_S`, `nr`,
 #'   `nIndep`, `S_S`, `S_nS`, `S`).
-#' @param distrib Character scalar error distribution (`"Normal"` or `"t"`).
+#' @param distrib Character scalar error distribution (`"Normal"`, `"t"`, or `"GED"`).
 #' @param dep Optional numeric matrix (`nr x 1`) of dependent observations.
 #' @param indep Optional numeric matrix (`nr x nIndep`) of independent variables.
-#' @param vcov Optional numeric variance-covariance matrix of raw parameters.
+#' @param vcov Optional numeric variance-covariance matrix of free parameters.
 #' @param convergence Integer optimizer convergence code (`0L` indicates convergence).
 #' @param std_method Character standard error estimator (`"hessian"` or `"opg"`).
-#' @param optimizer Character optimization algorithm used (`"BFGS"`, `"Nelder-Mead"`, or `"nlminb"`).
+#' @param optimizer Character optimization algorithm used (`"BFGS"`, `"Nelder-Mead"`,
+#'   `"nlminb"`, `"EM"`, or `"EM-BFGS"`).
+#' @param init_prob Initial state probability specification (`"ergodic"`, `"uniform"`,
+#'   `"first"`, or numeric vector).
 #' @param formula Optional model formula (when fitted via [ms_fit()]).
 #' @param switching_formula Optional switching formula (when fitted via [ms_fit()]).
+#' @param tvtp_formula Optional TVTP formula (when fitted via [ms_fit()]).
+#' @param tvtp_indep Optional numeric matrix of TVTP covariates.
 #'
 #' @return An S7 object of class `MS_Model`.
 #' @export
@@ -51,7 +59,11 @@ MS_Model <- S7::new_class(
     std_method = S7::new_property(S7::class_character, default = "hessian"),
     optimizer = S7::new_property(S7::class_character, default = "BFGS"),
     formula = S7::new_property(S7::class_any, default = NULL),
-    switching_formula = S7::new_property(S7::class_any, default = NULL)
+    switching_formula = S7::new_property(S7::class_any, default = NULL),
+    predProb = S7::new_property(S7::class_any, default = NULL),
+    init_prob = S7::new_property(S7::class_any, default = "ergodic"),
+    tvtp_formula = S7::new_property(S7::class_any, default = NULL),
+    tvtp_indep = S7::new_property(S7::class_any, default = NULL)
   ),
   validator = function(self) {
     if (length(self@k) != 1L || self@k < 2) {
@@ -81,7 +93,7 @@ MS_Model <- S7::new_class(
 #' @param S Numeric/integer indicator vector (`1` = switching, `0` = non-switching).
 #' @param trueStates Numeric matrix (`nr x k`) of one-hot true regime indicators.
 #' @param k Integer number of regimes (`>= 2`).
-#' @param distrib Character scalar error distribution (`"Normal"` or `"t"`).
+#' @param distrib Character scalar error distribution (`"Normal"`, `"t"`, or `"GED"`).
 #'
 #' @return An S7 object of class `MS_Simul`.
 #' @export
@@ -113,7 +125,7 @@ MS_Simul <- S7::new_class(
 
 #' S7 Class for `MS_Model` Summaries
 #'
-#' Returned by `summary()` on an [MS_Model] object.
+#' Returned by `summary()` on an [MS_Model] or [MS_MV_Model] object.
 #'
 #' @param logLik Numeric scalar log-likelihood.
 #' @param AIC Numeric scalar Akaike Information Criterion.
@@ -152,10 +164,14 @@ MS_Model_Summary <- S7::new_class(
 #'
 #' @param filtProb Numeric matrix (`nr x k`) of filtered state probabilities.
 #' @param smoothProb Numeric matrix (`nr x k`) of Kim-smoothed state probabilities.
+#' @param predProb Optional numeric matrix (`nr x k`) of 1-step-ahead predicted
+#'   state probabilities.
 #' @param Coeff List of estimated parameters (`indep_nS` list, `indep_S` list,
 #'   `covMat` list of `k` covariance matrices, and `P`).
+#' @param Coeff_Std List of Delta-method parameter standard errors matching `Coeff`.
 #' @param condMean Numeric matrix (`nr x nEq`) of fitted conditional means.
-#' @param condStd Numeric matrix (`nr x nEq`) of fitted conditional standard deviations.
+#' @param condStd Numeric matrix (`nr x nEq`) of fitted conditional standard
+#'   deviations (including between-regime variance).
 #' @param LL Numeric scalar maximized log-likelihood.
 #' @param k Integer number of regimes (`>= 2`).
 #' @param nEq Integer number of dependent equations (`>= 2`).
@@ -165,11 +181,12 @@ MS_Model_Summary <- S7::new_class(
 #' @param sizeModel List of model dimensions and metadata.
 #' @param dep Numeric matrix (`nr x nEq`) of dependent observations.
 #' @param indep List of `nEq` regressor matrices.
-#' @param vcov Optional variance-covariance matrix of free parameters.
+#' @param vcov Optional variance-covariance matrix of free unconstrained parameters.
 #' @param convergence Integer optimizer convergence code.
 #' @param diag_cov Logical indicating diagonal (`TRUE`) or full (`FALSE`) regime covariances.
 #' @param std_method Character SE method (`"hessian"` or `"opg"`).
 #' @param optimizer Character optimizer name.
+#' @param init_prob Initial state probability specification.
 #'
 #' @return An S7 object of class `MS_MV_Model`.
 #' @export
@@ -194,7 +211,10 @@ MS_MV_Model <- S7::new_class(
     convergence = S7::new_property(S7::class_numeric, default = 0),
     diag_cov = S7::new_property(S7::class_logical, default = TRUE),
     std_method = S7::new_property(S7::class_character, default = "hessian"),
-    optimizer = S7::new_property(S7::class_character, default = "BFGS")
+    optimizer = S7::new_property(S7::class_character, default = "BFGS"),
+    predProb = S7::new_property(S7::class_any, default = NULL),
+    Coeff_Std = S7::new_property(S7::class_list, default = list()),
+    init_prob = S7::new_property(S7::class_any, default = "ergodic")
   ),
   validator = function(self) {
     if (length(self@k) != 1L || self@k < 2) {

@@ -4,23 +4,44 @@
 \alias{ms_forecast_mv}
 \title{Forecast from a Fitted Multivariate \code{MS_MV_Model}}
 \usage{
-ms_forecast_mv(object, newdata, n_ahead = 1L)
+ms_forecast_mv(
+  object,
+  newdata = NULL,
+  n_ahead = 1L,
+  method = c("analytic", "simulate"),
+  n_sim = 500L,
+  level = 0.95
+)
 }
 \arguments{
 \item{object}{An S7 object of class \link{MS_MV_Model}.}
 
-\item{newdata}{A list of \code{nEq} matrices (or a single matrix shared across
-equations) with either 1 row or \code{n_ahead} rows.}
+\item{newdata}{Optional list of \code{nEq} matrices (or a single matrix shared
+across equations) with either 1 row or \code{n_ahead} rows. May be omitted
+(\code{NULL}) for MS-VAR models fitted via \code{\link[=ms_var_fit]{ms_var_fit()}} to run dynamic
+multi-step forecasting.}
 
 \item{n_ahead}{Positive integer forecast horizon (default \code{1L}).}
+
+\item{method}{Forecasting method when running dynamic MS-VAR forecasts:
+\code{"analytic"} (recursive conditional expectation, default) or \code{"simulate"}
+(Monte Carlo simulation with predictive intervals).}
+
+\item{n_sim}{Integer number of Monte Carlo paths when \code{method = "simulate"}
+(default \code{500L}).}
+
+\item{level}{Confidence level for simulation intervals (default \code{0.95}).}
 }
 \value{
 A named list with \code{condMean} (\verb{n_ahead x nEq}), \code{condStd}
 (\verb{n_ahead x nEq}), \code{condCov} (list of \code{n_ahead} covariance matrices), and
-\code{stateProb} (\verb{n_ahead x k}).
+\code{stateProb} (\verb{n_ahead x k}), plus \code{lower} and \code{upper} when
+\code{method = "simulate"}.
 }
 \description{
 Computes 1-step or multi-step ahead forecasts of conditional means,
-conditional standard deviations, regime covariance matrices, and state
-probabilities.
+conditional standard deviations, regime covariance matrices (including
+between-regime variance via the Law of Total Variance), and state
+probabilities. For MS-VAR models fitted with \code{\link[=ms_var_fit]{ms_var_fit()}}, omitting
+\code{newdata} performs dynamic multi-step forecasting.
 }

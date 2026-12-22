@@ -6,11 +6,16 @@
 \arguments{
 \item{x, object}{An \link{MS_MV_Model} or \link{MS_MV_Simul} object.}
 
-\item{newdata}{List of matrices (or single matrix) of new explanatory variables.}
+\item{newdata}{Optional list of matrices (or single matrix) of new explanatory
+variables. May be omitted for MS-VAR models fitted with \code{\link[=ms_var_fit]{ms_var_fit()}}.}
 
 \item{n_ahead}{Integer forecast horizon (default \code{1L}).}
 
-\item{...}{Additional arguments.}
+\item{type}{For \code{fitted()}: \code{"filtered"}, \code{"predicted"}, or \code{"smoothed"}.
+For \code{residuals()}: \code{"response"}, \code{"predicted"}, or \code{"standardized"}.
+For \code{autoplot()}: \code{"smooth"} or \code{"filtered"}.}
+
+\item{...}{Additional arguments passed to underlying methods.}
 }
 \description{
 Standard S7 methods for multivariate Markov switching models and simulations.

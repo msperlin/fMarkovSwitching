@@ -23,7 +23,10 @@ MS_MV_Model(
   convergence = 0,
   diag_cov = TRUE,
   std_method = "hessian",
-  optimizer = "BFGS"
+  optimizer = "BFGS",
+  predProb = NULL,
+  Coeff_Std = list(),
+  init_prob = "ergodic"
 )
 }
 \arguments{
@@ -36,7 +39,8 @@ MS_MV_Model(
 
 \item{condMean}{Numeric matrix (\verb{nr x nEq}) of fitted conditional means.}
 
-\item{condStd}{Numeric matrix (\verb{nr x nEq}) of fitted conditional standard deviations.}
+\item{condStd}{Numeric matrix (\verb{nr x nEq}) of fitted conditional standard
+deviations (including between-regime variance).}
 
 \item{LL}{Numeric scalar maximized log-likelihood.}
 
@@ -56,7 +60,7 @@ MS_MV_Model(
 
 \item{indep}{List of \code{nEq} regressor matrices.}
 
-\item{vcov}{Optional variance-covariance matrix of free parameters.}
+\item{vcov}{Optional variance-covariance matrix of free unconstrained parameters.}
 
 \item{convergence}{Integer optimizer convergence code.}
 
@@ -65,6 +69,13 @@ MS_MV_Model(
 \item{std_method}{Character SE method (\code{"hessian"} or \code{"opg"}).}
 
 \item{optimizer}{Character optimizer name.}
+
+\item{predProb}{Optional numeric matrix (\verb{nr x k}) of 1-step-ahead predicted
+state probabilities.}
+
+\item{Coeff_Std}{List of Delta-method parameter standard errors matching \code{Coeff}.}
+
+\item{init_prob}{Initial state probability specification.}
 }
 \value{
 An S7 object of class \code{MS_MV_Model}.

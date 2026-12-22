@@ -4,7 +4,7 @@
 \alias{ms_simulate_mv}
 \title{Simulate a Multivariate Markov Switching Process}
 \usage{
-ms_simulate_mv(nr, coeff, k = 2L)
+ms_simulate_mv(nr, coeff, k = 2L, init_prob = "ergodic")
 }
 \arguments{
 \item{nr}{Positive integer number of observations.}
@@ -15,6 +15,9 @@ ms_simulate_mv(nr, coeff, k = 2L)
 positive-definite \verb{nEq x nEq} covariance matrices).}
 
 \item{k}{Integer number of regimes (\verb{>= 2}).}
+
+\item{init_prob}{Initial state distribution: \code{"ergodic"} (default), \code{"uniform"},
+\code{"first"}, or numeric probability vector of length \code{k}.}
 }
 \value{
 An S7 object of class \link{MS_MV_Simul}.

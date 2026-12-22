@@ -14,15 +14,17 @@ test_that("MS_Regress_For computes 1-step-ahead conditional mean and std accurat
   expect_true(is.finite(fc$condMean))
   expect_true(is.finite(fc$condStd) && fc$condStd > 0)
 
-  # Verify exact forecast equations
-  expected_prob <- m@Coeff$P %*% m@filtProb[nr, ]
-  expected_std <- m@Coeff$sigma %*% expected_prob
+  # Verify exact forecast equations (including Law of Total Variance)
+  expected_prob <- as.numeric(m@Coeff$P %*% m@filtProb[nr, ])
   state_means <- numeric(m@k)
   for (j in seq_len(m@k)) {
     state_means[j] <- new_x[, 2:3, drop = FALSE] %*% m@Coeff$indep_nS +
       new_x[, 1, drop = FALSE] %*% m@Coeff$indep_S[, j]
   }
-  expected_mean <- matrix(state_means, nrow = 1) %*% expected_prob
+  expected_mean <- matrix(sum(state_means * expected_prob), nrow = 1, ncol = 1)
+  within_var <- sum((as.numeric(m@Coeff$sigma)^2) * expected_prob)
+  between_var <- sum(expected_prob * (state_means - expected_mean[1, 1])^2)
+  expected_std <- matrix(sqrt(within_var + between_var), nrow = 1, ncol = 1)
 
   expect_equal(fc$condStd, expected_std, tolerance = 1e-12)
   expect_equal(fc$condMean, expected_mean, tolerance = 1e-12)

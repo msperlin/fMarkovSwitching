@@ -13,7 +13,7 @@ MS_Regress_Simul(nr, Coeff, k, distrib = "Normal")
 
 \item{k}{Integer number of regimes (\verb{>= 2}).}
 
-\item{distrib}{Error distribution: \code{"Normal"} or \code{"t"}.}
+\item{distrib}{Error distribution: \code{"Normal"}, \code{"t"}, or \code{"GED"}.}
 }
 \value{
 An S7 object of class \link{MS_Simul}.

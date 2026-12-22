@@ -4,7 +4,7 @@
 \alias{ms_simulate}
 \title{Simulate a Markov Switching Regression Process}
 \usage{
-ms_simulate(nr, coeff, k = 2L, dist = "Normal")
+ms_simulate(nr, coeff, k = 2L, dist = "Normal", init_prob = "ergodic")
 }
 \arguments{
 \item{nr}{Positive integer number of observations to simulate.}
@@ -15,20 +15,25 @@ ms_simulate(nr, coeff, k = 2L, dist = "Normal")
 \item \code{S}: indicator vector (\code{1} = switching, \code{0} = non-switching)
 \item \code{nS_param}: \verb{n_nS x 1} matrix of non-switching coefficients
 \item \code{S_param}: \verb{n_S x k} matrix of switching coefficients
-\item \code{sigma}: \verb{1 x k} matrix of regime standard deviations
+\item \code{sigma}: \verb{1 x k} matrix of regime scale/standard deviation parameters
 \item \code{v}: \verb{1 x k} matrix of degrees of freedom (required when \code{dist = "t"})
+\item \code{K}: \verb{1 x k} matrix of GED shape parameters (required when \code{dist = "GED"})
 }}
 
 \item{k}{Integer number of regimes (\verb{>= 2}).}
 
 \item{dist}{Error distribution: \code{"Normal"}, \code{"t"}, or \code{"GED"}.}
+
+\item{init_prob}{Initial state distribution: \code{"ergodic"} (default, stationary
+distribution of \code{P}), \code{"uniform"}, \code{"first"} (always start in regime 1), or
+a numeric probability vector of length \code{k}.}
 }
 \value{
 An S7 object of class \link{MS_Simul}.
 }
 \description{
 Simulates a univariate Markov switching regression time series with \code{k}
-regimes and either Normal or Student-t innovations.
+regimes and Normal, Student-t, or GED innovations.
 }
 \examples{
 set.seed(123)

@@ -25,7 +25,11 @@ MS_Model(
   std_method = "hessian",
   optimizer = "BFGS",
   formula = NULL,
-  switching_formula = NULL
+  switching_formula = NULL,
+  predProb = NULL,
+  init_prob = "ergodic",
+  tvtp_formula = NULL,
+  tvtp_indep = NULL
 )
 }
 \arguments{
@@ -34,11 +38,12 @@ MS_Model(
 \item{smoothProb}{Numeric matrix (\verb{nr x k}) of Kim-smoothed state probabilities.}
 
 \item{Coeff}{List of estimated model parameters (\code{sigma}, \code{indep_nS}, \code{indep_S},
-\code{P}, and \code{v} for Student-t models).}
+\code{P}, optionally \code{v} for Student-t, \code{K} for GED, and \code{tvtp} / \code{P_t} for TVTP).}
 
 \item{condMean}{Numeric matrix (\verb{nr x 1}) of fitted conditional means.}
 
-\item{condStd}{Numeric matrix (\verb{nr x 1}) of fitted conditional standard deviations.}
+\item{condStd}{Numeric matrix (\verb{nr x 1}) of fitted conditional standard
+deviations (including between-regime variance via the Law of Total Variance).}
 
 \item{Coeff_Std}{List of parameter standard errors matching \code{Coeff}.}
 
@@ -55,23 +60,34 @@ MS_Model(
 \item{sizeModel}{List describing model dimensions (\code{n_nS}, \code{n_S}, \code{nr},
 \code{nIndep}, \code{S_S}, \code{S_nS}, \code{S}).}
 
-\item{distrib}{Character scalar error distribution (\code{"Normal"} or \code{"t"}).}
+\item{distrib}{Character scalar error distribution (\code{"Normal"}, \code{"t"}, or \code{"GED"}).}
 
 \item{dep}{Optional numeric matrix (\verb{nr x 1}) of dependent observations.}
 
 \item{indep}{Optional numeric matrix (\verb{nr x nIndep}) of independent variables.}
 
-\item{vcov}{Optional numeric variance-covariance matrix of raw parameters.}
+\item{vcov}{Optional numeric variance-covariance matrix of free parameters.}
 
 \item{convergence}{Integer optimizer convergence code (\code{0L} indicates convergence).}
 
 \item{std_method}{Character standard error estimator (\code{"hessian"} or \code{"opg"}).}
 
-\item{optimizer}{Character optimization algorithm used (\code{"BFGS"}, \code{"Nelder-Mead"}, or \code{"nlminb"}).}
+\item{optimizer}{Character optimization algorithm used (\code{"BFGS"}, \code{"Nelder-Mead"},
+\code{"nlminb"}, \code{"EM"}, or \code{"EM-BFGS"}).}
 
 \item{formula}{Optional model formula (when fitted via \code{\link[=ms_fit]{ms_fit()}}).}
 
 \item{switching_formula}{Optional switching formula (when fitted via \code{\link[=ms_fit]{ms_fit()}}).}
+
+\item{predProb}{Optional numeric matrix (\verb{nr x k}) of 1-step-ahead predicted
+state probabilities.}
+
+\item{init_prob}{Initial state probability specification (\code{"ergodic"}, \code{"uniform"},
+\code{"first"}, or numeric vector).}
+
+\item{tvtp_formula}{Optional TVTP formula (when fitted via \code{\link[=ms_fit]{ms_fit()}}).}
+
+\item{tvtp_indep}{Optional numeric matrix of TVTP covariates.}
 }
 \value{
 An S7 object of class \code{MS_Model}.

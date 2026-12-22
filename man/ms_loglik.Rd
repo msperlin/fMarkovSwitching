@@ -12,14 +12,17 @@ ms_loglik(
   k,
   S,
   dist = c("Normal", "t", "GED"),
-  type = c("optim", "filtering")
+  type = c("optim", "filtering"),
+  init_prob = "ergodic",
+  tvtp_indep = NULL
 )
 }
 \arguments{
 \item{param}{Numeric vector of raw model parameters: \code{sigma} (\code{k}),
 \code{indep_nS} (\code{n_nS}), \code{indep_S} (\code{n_S * k}), optionally \code{v} (\code{k} for
 Student-t) or \code{K} (\code{k} for GED), and the \code{k * (k - 1)} free transition
-probabilities.}
+probabilities (or \code{n_z * (k - 1) * k} TVTP logistic parameters when
+\code{tvtp_indep} is supplied).}
 
 \item{dep}{Numeric vector or 1-column matrix of dependent observations.}
 
@@ -35,7 +38,14 @@ probabilities.}
 
 \item{type}{Return type: \code{"optim"} returns the scalar log-likelihood;
 \code{"filtering"} returns a list with \code{LL}, \code{log_ft}, \code{filtProb}, \code{predProb},
-\code{condMean}, \code{Coeff}, and \code{condStd}.}
+\code{condMean}, \code{Coeff}, \code{condStd}, \code{predMean}, \code{predStd}, and \code{stateMean}.}
+
+\item{init_prob}{Initial state probability specification: \code{"ergodic"}
+(default, stationary distribution of \code{P}), \code{"uniform"}, \code{"first"}, or a
+numeric probability vector of length \code{k}.}
+
+\item{tvtp_indep}{Optional numeric matrix (\verb{nr x n_z}) of covariates for
+Time-Varying Transition Probabilities (TVTP).}
 }
 \value{
 A numeric scalar (when \code{type = "optim"}) or a named list (when

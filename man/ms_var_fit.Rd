@@ -9,11 +9,17 @@ ms_var_fit(
   n_lag = 1L,
   k = 2L,
   intercept = TRUE,
+  switching = "all",
+  switching_sigma = TRUE,
   diag_cov = FALSE,
   dist = c("Normal", "t", "GED"),
+  init_prob = "ergodic",
   std_method = c("hessian", "opg"),
-  optimizer = c("BFGS", "Nelder-Mead", "nlminb"),
+  optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
   n_starts = 1L,
+  sort_regimes = FALSE,
+  parallel = FALSE,
+  progress = FALSE,
   control = list()
 )
 }
@@ -24,8 +30,16 @@ ms_var_fit(
 
 \item{k}{Integer number of regimes (\verb{>= 2}).}
 
-\item{intercept}{Logical; include a switching intercept in each equation?
-Default \code{TRUE}.}
+\item{intercept}{Logical; include an intercept in each equation? Default \code{TRUE}.}
+
+\item{switching}{Character specifying which mean coefficients switch across
+regimes: \code{"all"} (default, intercept and AR lags switch), \code{"intercept"}
+(MSI-AR / MSI-VAR: only intercept switches), \code{"ar"} (MSA-AR / MSA-VAR:
+only AR lags switch), or a custom \code{0}/\code{1} numeric vector of length
+\code{intercept + n_lag * ncol(dep)}.}
+
+\item{switching_sigma}{Logical; for univariate MS-AR, should error variance
+switch across regimes? Default \code{TRUE}.}
 
 \item{diag_cov}{Logical; for MS-VAR (\code{nEq >= 2}), estimate diagonal (\code{TRUE})
 or full (\code{FALSE}) regime covariance matrices.}
@@ -33,11 +47,22 @@ or full (\code{FALSE}) regime covariance matrices.}
 \item{dist}{Error distribution for univariate MS-AR (\code{"Normal"}, \code{"t"}, or
 \code{"GED"}). Multivariate MS-VAR uses \code{"Normal"}.}
 
+\item{init_prob}{Initial state probability specification (\code{"ergodic"},
+\code{"uniform"}, \code{"first"}, or numeric vector of length \code{k}).}
+
 \item{std_method}{Standard error estimator: \code{"hessian"} or \code{"opg"}.}
 
-\item{optimizer}{Optimization algorithm: \code{"BFGS"}, \code{"Nelder-Mead"}, or \code{"nlminb"}.}
+\item{optimizer}{Optimization algorithm: \code{"BFGS"}, \code{"Nelder-Mead"},
+\code{"nlminb"}, \code{"EM"}, or \code{"EM-BFGS"}.}
 
 \item{n_starts}{Integer number of optimization starting points (default \code{1L}).}
+
+\item{sort_regimes}{Optional regime ordering (\code{FALSE}, \code{TRUE}, \code{"sigma"},
+\code{"indep_S"}, or \code{"duration"}).}
+
+\item{parallel}{Logical; parallelize multi-start optimization on Unix?}
+
+\item{progress}{Logical; show \code{cli} progress bar during multi-start?}
 
 \item{control}{Optional list of optimizer control parameters.}
 }
@@ -49,7 +74,10 @@ An \link{MS_Model} (when \code{dep} is univariate) or an \link{MS_MV_Model} (whe
 Convenience wrapper that constructs lagged design matrices for a univariate
 Markov switching autoregressive model (MS-AR, when \code{dep} has 1 column) or a
 multivariate Markov switching vector autoregression (MS-VAR, when \code{dep} has
-2 or more columns).
+2 or more columns). Supports Krolzig-style switching specifications
+(intercept-only MSI, autoregressive-only MSA, or all coefficients switching),
+homoskedastic or heteroskedastic regimes, and dynamic multi-step forecasting
+via \code{\link[=ms_forecast]{ms_forecast()}} / \code{\link[=ms_forecast_mv]{ms_forecast_mv()}} / \code{predict()}.
 }
 \examples{
 data(gnp_hamilton)

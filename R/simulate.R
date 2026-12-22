@@ -1,7 +1,7 @@
 #' Simulate a Markov Switching Regression Process
 #'
 #' Simulates a univariate Markov switching regression time series with `k`
-#' regimes and either Normal or Student-t innovations.
+#' regimes and Normal, Student-t, or GED innovations.
 #'
 #' @param nr Positive integer number of observations to simulate.
 #' @param coeff Named list of true model parameters containing:
@@ -9,10 +9,14 @@
 #'   - `S`: indicator vector (`1` = switching, `0` = non-switching)
 #'   - `nS_param`: `n_nS x 1` matrix of non-switching coefficients
 #'   - `S_param`: `n_S x k` matrix of switching coefficients
-#'   - `sigma`: `1 x k` matrix of regime standard deviations
+#'   - `sigma`: `1 x k` matrix of regime scale/standard deviation parameters
 #'   - `v`: `1 x k` matrix of degrees of freedom (required when `dist = "t"`)
+#'   - `K`: `1 x k` matrix of GED shape parameters (required when `dist = "GED"`)
 #' @param k Integer number of regimes (`>= 2`).
 #' @param dist Error distribution: `"Normal"`, `"t"`, or `"GED"`.
+#' @param init_prob Initial state distribution: `"ergodic"` (default, stationary
+#'   distribution of `P`), `"uniform"`, `"first"` (always start in regime 1), or
+#'   a numeric probability vector of length `k`.
 #'
 #' @return An S7 object of class [MS_Simul].
 #' @export
@@ -28,7 +32,7 @@
 #' )
 #' sim <- ms_simulate(nr = 200, coeff = coeff, k = 2, dist = "Normal")
 #' print(sim)
-ms_simulate <- function(nr, coeff, k = 2L, dist = "Normal") {
+ms_simulate <- function(nr, coeff, k = 2L, dist = "Normal", init_prob = "ergodic") {
   if (!is.character(dist) || length(dist) != 1L || !(dist %in% c("Normal", "t", "GED"))) {
     cli::cli_abort("`dist` must be {.val Normal}, {.val t}, or {.val GED}.")
   }
@@ -74,7 +78,7 @@ ms_simulate <- function(nr, coeff, k = 2L, dist = "Normal") {
   k <- as.integer(k)
 
   u <- stats::runif(nr)
-  States <- simulate_states_cpp(nr, coeff$P, u)
+  States <- simulate_states_cpp(nr, coeff$P, u, init_prob = init_prob)
 
   nIndep <- length(coeff$S)
   S_S <- which(coeff$S == 1)
@@ -120,10 +124,10 @@ ms_simulate <- function(nr, coeff, k = 2L, dist = "Normal") {
 #' @param nr Positive integer number of observations.
 #' @param Coeff List of true parameters (see [ms_simulate()]).
 #' @param k Integer number of regimes (`>= 2`).
-#' @param distrib Error distribution: `"Normal"` or `"t"`.
+#' @param distrib Error distribution: `"Normal"`, `"t"`, or `"GED"`.
 #'
 #' @return An S7 object of class [MS_Simul].
 #' @export
 MS_Regress_Simul <- function(nr, Coeff, k, distrib = "Normal") {
-  ms_simulate(nr = nr, coeff = Coeff, k = k, dist = distrib)
+  ms_simulate(nr = nr, coeff = Coeff, k = k, dist = distrib, init_prob = "first")
 }

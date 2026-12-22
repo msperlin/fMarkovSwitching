@@ -30,7 +30,7 @@ MS_Simul(
 
 \item{k}{Integer number of regimes (\verb{>= 2}).}
 
-\item{distrib}{Character scalar error distribution (\code{"Normal"} or \code{"t"}).}
+\item{distrib}{Character scalar error distribution (\code{"Normal"}, \code{"t"}, or \code{"GED"}).}
 }
 \value{
 An S7 object of class \code{MS_Simul}.

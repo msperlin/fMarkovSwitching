@@ -1,17 +1,17 @@
 # fMarkovSwitching
 
-`fMarkovSwitching` provides maximum likelihood estimation, simulation, and forecasting for univariate Markov switching regression models in R.
+`fMarkovSwitching` provides maximum likelihood and EM estimation, simulation, diagnostics, and forecasting for univariate, multivariate, and autoregressive (MS-AR / MS-VAR) Markov switching regression models in R.
 
 Originally written by Marcelo Perlin as an R translation of the MATLAB [`MS_Regress`](http://www.mathworks.com/matlabcentral/fileexchange/15789) package, version 2.0.0 modernizes the package with S7 classes, a formula interface, C-accelerated Hamilton filtering and Kim smoothing, unconstrained optimization, multi-step forecasting, and `cli`-formatted diagnostics.
 
 ## Features
 
-- **Modern S7 OOP**: `MS_Model`, `MS_Simul`, `MS_Model_Summary`, `MS_MV_Model`, and `MS_MV_Simul` S7 classes with property validation and standard R generics (`print()`, `summary()`, `dim()`, `coef()`, `vcov()`, `fitted()`, `residuals()`, `logLik()`, `AIC()`, `BIC()`, `predict()`, `plot()`, and `ggplot2::autoplot()`).
-- **Univariate, Multivariate & MS-VAR Models**: Fit univariate models with `ms_fit()` / `ms_fit_matrix()`, multivariate systems with full or diagonal regime covariance matrices via `ms_fit_mv()`, and MS-AR / MS-VAR systems via `ms_var_fit()`, plus full backward compatibility for `MS_Regress_Fit()`, `MS_Regress_Simul()`, `MS_Regress_For()`, and `MS_Regress_Lik()`.
-- **Flexible Distributions & Constraints**: Supports `"Normal"`, `"t"`, and `"GED"` (Generalized Error Distribution) innovations, optional non-switching variance (`switching_sigma = FALSE`) and tail parameters (`switching_dist = FALSE`), fixed-parameter constraints (`const_coeff`), selectable optimizers (`"BFGS"`, `"Nelder-Mead"`, `"nlminb"`), and both Hessian and OPG/BHHH standard errors (`std_method = "hessian"` or `"opg"`).
-- **C Acceleration**: Numerically stable log-space Hamilton filter (log-sum-exp), backward Kim (1994) smoother, and Markov state simulator implemented in C (`src/hamilton_filter.c`) with zero external build dependencies.
-- **Unconstrained Reparameterization & Multi-Start Optimization**: Smooth log/softmax/Cholesky reparameterization for variances, covariance matrices, tail parameters, and transition probabilities, with optional multi-start estimation (`n_starts`).
-- **Multi-Step Forecasting**: 1-step and *h*-step ahead conditional mean, volatility, covariance, and regime probability forecasts via `ms_forecast()`, `ms_forecast_mv()`, and `predict()`.
+- **Modern S7 OOP & Tidy Ecosystem**: `MS_Model`, `MS_Simul`, `MS_Model_Summary`, `MS_MV_Model`, and `MS_MV_Simul` S7 classes with property validation, standard R generics (`print()`, `summary()`, `dim()`, `coef()`, `vcov()`, `fitted()`, `residuals()`, `logLik()`, `AIC()`, `BIC()`, `predict()`, `plot()`, `ggplot2::autoplot()`), and `generics` methods (`tidy()`, `glance()`, `augment()`).
+- **Univariate, Multivariate & MS-VAR Models**: Fit univariate models with `ms_fit()` / `ms_fit_matrix()`, multivariate systems with full or diagonal regime covariance matrices via `ms_fit_mv()`, and Krolzig-style MS-AR / MS-VAR systems (`switching = "all"`, `"intercept"`, `"ar"`) via `ms_var_fit()`, plus full backward compatibility for `MS_Regress_Fit()`, `MS_Regress_Simul()`, `MS_Regress_For()`, and `MS_Regress_Lik()`.
+- **Flexible Distributions, TVTP & Constraints**: Supports `"Normal"`, `"t"`, and `"GED"` (Generalized Error Distribution) innovations, Time-Varying Transition Probabilities (`tvtp = ~ z1 + z2`), optional non-switching variance (`switching_sigma = FALSE`) and tail parameters (`switching_dist = FALSE`), fixed-parameter constraints (`const_coeff`), selectable optimizers (`"BFGS"`, `"Nelder-Mead"`, `"nlminb"`, `"EM"`, `"EM-BFGS"`), and Delta-method Hessian or OPG/BHHH standard errors (`std_method = "hessian"` or `"opg"`).
+- **C Acceleration**: Numerically stable log-space Hamilton filter (with ergodic initialization and full $t = 1 \dots T$ likelihood), backward Kim (1994) smoother, TVTP filter/smoother, MVN log-density, and Markov state simulator implemented in pure C (`src/hamilton_filter.c`) with zero external build dependencies.
+- **Diagnostics & Regime Ordering**: Includes Ang & Bekaert's (2002) Regime Classification Measure (`ms_rcm()`), parametric bootstrap Likelihood Ratio Test (`ms_lr_test()`), regime label ordering (`ms_order_regimes()`), and optional parallel multi-start estimation (`n_starts`, `parallel = TRUE`).
+- **Dynamic & Multi-Step Forecasting**: 1-step and *h*-step ahead conditional mean, Law-of-Total-Variance volatility/covariance, and regime probability forecasts via `ms_forecast()`, `ms_forecast_mv()`, and `predict()`, including recursive analytic and Monte Carlo dynamic forecasting for MS-AR and MS-VAR models.
 
 ## Model Specification
 
@@ -37,9 +37,9 @@ For example, with two explanatory variables $(x_{1,t}, x_{2,t})$:
 
 where:
 - $S_t \in \{1, \dots, k\}$ is the unobserved regime at time $t$,
-- $\sigma_{S_t}$ is the regime-dependent error standard deviation (which always switches across regimes),
+- $\sigma_{S_t}$ is the regime-dependent error scale / standard deviation (which switches across regimes by default, or can be held constant via `switching_sigma = FALSE`),
 - $\beta_{i, S_t}$ is the coefficient on explanatory variable $i$ in regime $S_t$,
-- $\varepsilon_t$ is a zero-mean, unit-variance innovation following either a Normal (`"Normal"`) or Student-*t* (`"t"`) distribution.
+- $\varepsilon_t$ is a zero-mean innovation following a Normal (`"Normal"`), Student-*t* (`"t"`, with scale $\sigma_{S_t}$ and degrees of freedom $v_{S_t}$), or Generalized Error Distribution (`"GED"`, with scale $\sigma_{S_t}$ and shape $K_{S_t}$).
 
 For the bundled example with `S = c(1, 0, 0)` and $k = 2$, the model estimates:
 
@@ -53,7 +53,7 @@ $$P = \begin{bmatrix} p_{11} & p_{12} & \cdots & p_{1k} \\ p_{21} & p_{22} & \cd
 
 where $p_{ij} = \Pr(S_t = i \mid S_{t-1} = j)$ is the probability of switching **from** regime $j$ (column $j$) **to** regime $i$ (row $i$), so each column sums to 1.
 
-Because each column sums to 1, only $k(k - 1)$ free transition probabilities are estimated directly; the last row is determined by $p_{kj} = 1 - \sum_{i=1}^{k-1} p_{ij}$. Consequently, standard errors are not printed for the transition matrix.
+Because each column sums to 1, only $k(k - 1)$ free transition probabilities are estimated directly; the last row is determined by $p_{kj} = 1 - \sum_{i=1}^{k-1} p_{ij}$. Standard errors for all entries of $P$ (including the last row) are computed via the Delta method from the unconstrained parameter covariance matrix.
 
 The expected duration of regime $i$ is:
 

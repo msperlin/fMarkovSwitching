@@ -8,14 +8,19 @@ ms_fit(
   formula,
   data,
   switching = NULL,
+  tvtp = NULL,
   k = 2L,
   dist = c("Normal", "t", "GED"),
   switching_sigma = TRUE,
   switching_dist = TRUE,
   const_coeff = NULL,
+  init_prob = "ergodic",
   std_method = c("hessian", "opg"),
-  optimizer = c("BFGS", "Nelder-Mead", "nlminb"),
+  optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
   n_starts = 1L,
+  sort_regimes = FALSE,
+  parallel = FALSE,
+  progress = FALSE,
   control = list()
 )
 }
@@ -29,6 +34,9 @@ regimes. May be \code{NULL} (all predictors switch), a one-sided formula such as
 \code{~ 1} or \code{~ x1}, or a numeric/logical \code{0}/\code{1} vector matching
 \code{ncol(model.matrix(formula))}.}
 
+\item{tvtp}{Optional one-sided formula (e.g., \code{~ z1 + z2}) specifying
+covariates for Time-Varying Transition Probabilities (TVTP).}
+
 \item{k}{Integer number of regimes (\verb{>= 2}).}
 
 \item{dist}{Error distribution: \code{"Normal"}, \code{"t"}, or \code{"GED"}.}
@@ -39,11 +47,22 @@ regimes. May be \code{NULL} (all predictors switch), a one-sided formula such as
 
 \item{const_coeff}{Optional named list of fixed parameter constraints (see \code{\link[=ms_fit_matrix]{ms_fit_matrix()}}).}
 
+\item{init_prob}{Initial state probability specification (\code{"ergodic"}, \code{"uniform"},
+\code{"first"}, or numeric vector of length \code{k}).}
+
 \item{std_method}{Standard error estimator: \code{"hessian"} or \code{"opg"}.}
 
-\item{optimizer}{Optimization algorithm: \code{"BFGS"}, \code{"Nelder-Mead"}, or \code{"nlminb"}.}
+\item{optimizer}{Optimization algorithm: \code{"BFGS"}, \code{"Nelder-Mead"}, \code{"nlminb"},
+\code{"EM"}, or \code{"EM-BFGS"}.}
 
 \item{n_starts}{Integer number of optimization starting points (default \code{1L}).}
+
+\item{sort_regimes}{Optional regime ordering (\code{FALSE}, \code{TRUE}, \code{"sigma"},
+\code{"indep_S"}, or \code{"duration"}).}
+
+\item{parallel}{Logical; parallelize multi-start optimization on Unix?}
+
+\item{progress}{Logical; show \code{cli} progress bar for multi-start optimization?}
 
 \item{control}{Optional list of control parameters passed to the optimizer.}
 }

@@ -10,9 +10,13 @@ ms_fit_mv(
   S,
   k = 2L,
   diag_cov = TRUE,
+  init_prob = "ergodic",
   std_method = c("hessian", "opg"),
-  optimizer = c("BFGS", "Nelder-Mead", "nlminb"),
+  optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
   n_starts = 1L,
+  sort_regimes = FALSE,
+  parallel = FALSE,
+  progress = FALSE,
   control = list()
 )
 }
@@ -31,11 +35,22 @@ vector shared across all equations.}
 covariance matrices; if \code{FALSE}, estimate full symmetric positive-definite
 covariance matrices via unconstrained Cholesky factors.}
 
+\item{init_prob}{Initial state probability specification (\code{"ergodic"}, \code{"uniform"},
+\code{"first"}, or numeric vector of length \code{k}).}
+
 \item{std_method}{Standard error estimator: \code{"hessian"} or \code{"opg"}.}
 
-\item{optimizer}{Optimization algorithm: \code{"BFGS"}, \code{"Nelder-Mead"}, or \code{"nlminb"}.}
+\item{optimizer}{Optimization algorithm: \code{"BFGS"}, \code{"Nelder-Mead"}, \code{"nlminb"},
+\code{"EM"}, or \code{"EM-BFGS"}.}
 
 \item{n_starts}{Integer number of optimization starting points (default \code{1L}).}
+
+\item{sort_regimes}{Optional regime ordering (\code{FALSE}, \code{TRUE}, \code{"sigma"},
+\code{"indep_S"}, or \code{"duration"}).}
+
+\item{parallel}{Logical; run multi-start optimization in parallel on Unix?}
+
+\item{progress}{Logical; show \code{cli} progress bar during multi-start?}
 
 \item{control}{Optional list of optimizer control parameters.}
 }

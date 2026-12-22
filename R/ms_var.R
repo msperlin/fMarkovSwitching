@@ -3,20 +3,36 @@
 #' Convenience wrapper that constructs lagged design matrices for a univariate
 #' Markov switching autoregressive model (MS-AR, when `dep` has 1 column) or a
 #' multivariate Markov switching vector autoregression (MS-VAR, when `dep` has
-#' 2 or more columns).
+#' 2 or more columns). Supports Krolzig-style switching specifications
+#' (intercept-only MSI, autoregressive-only MSA, or all coefficients switching),
+#' homoskedastic or heteroskedastic regimes, and dynamic multi-step forecasting
+#' via [ms_forecast()] / [ms_forecast_mv()] / `predict()`.
 #'
 #' @param dep Numeric vector or matrix (`nr x nEq`) of endogenous time series.
 #' @param n_lag Positive integer number of autoregressive lags (`>= 1`).
 #' @param k Integer number of regimes (`>= 2`).
-#' @param intercept Logical; include a switching intercept in each equation?
-#'   Default `TRUE`.
+#' @param intercept Logical; include an intercept in each equation? Default `TRUE`.
+#' @param switching Character specifying which mean coefficients switch across
+#'   regimes: `"all"` (default, intercept and AR lags switch), `"intercept"`
+#'   (MSI-AR / MSI-VAR: only intercept switches), `"ar"` (MSA-AR / MSA-VAR:
+#'   only AR lags switch), or a custom `0`/`1` numeric vector of length
+#'   `intercept + n_lag * ncol(dep)`.
+#' @param switching_sigma Logical; for univariate MS-AR, should error variance
+#'   switch across regimes? Default `TRUE`.
 #' @param diag_cov Logical; for MS-VAR (`nEq >= 2`), estimate diagonal (`TRUE`)
 #'   or full (`FALSE`) regime covariance matrices.
 #' @param dist Error distribution for univariate MS-AR (`"Normal"`, `"t"`, or
 #'   `"GED"`). Multivariate MS-VAR uses `"Normal"`.
+#' @param init_prob Initial state probability specification (`"ergodic"`,
+#'   `"uniform"`, `"first"`, or numeric vector of length `k`).
 #' @param std_method Standard error estimator: `"hessian"` or `"opg"`.
-#' @param optimizer Optimization algorithm: `"BFGS"`, `"Nelder-Mead"`, or `"nlminb"`.
+#' @param optimizer Optimization algorithm: `"BFGS"`, `"Nelder-Mead"`,
+#'   `"nlminb"`, `"EM"`, or `"EM-BFGS"`.
 #' @param n_starts Integer number of optimization starting points (default `1L`).
+#' @param sort_regimes Optional regime ordering (`FALSE`, `TRUE`, `"sigma"`,
+#'   `"indep_S"`, or `"duration"`).
+#' @param parallel Logical; parallelize multi-start optimization on Unix?
+#' @param progress Logical; show `cli` progress bar during multi-start?
 #' @param control Optional list of optimizer control parameters.
 #'
 #' @return An [MS_Model] (when `dep` is univariate) or an [MS_MV_Model] (when
@@ -28,17 +44,24 @@
 #' fit_ar <- ms_var_fit(gnp_growth, n_lag = 1, k = 2, intercept = TRUE)
 #' summary(fit_ar)
 ms_var_fit <- function(dep, n_lag = 1L, k = 2L, intercept = TRUE,
+                       switching = "all",
+                       switching_sigma = TRUE,
                        diag_cov = FALSE,
                        dist = c("Normal", "t", "GED"),
+                       init_prob = "ergodic",
                        std_method = c("hessian", "opg"),
-                       optimizer = c("BFGS", "Nelder-Mead", "nlminb"),
+                       optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
                        n_starts = 1L,
+                       sort_regimes = FALSE,
+                       parallel = FALSE,
+                       progress = FALSE,
                        control = list()) {
   dep <- as.matrix(dep)
   dist <- match.arg(dist)
   std_method <- match.arg(std_method)
   optimizer <- match.arg(optimizer)
 
+  validate_finite_numeric(dep, "dep")
   if (!is.numeric(n_lag) || length(n_lag) != 1L || n_lag < 1) {
     cli::cli_abort("`n_lag` must be a positive integer >= 1.")
   }
@@ -68,7 +91,32 @@ ms_var_fit <- function(dep, n_lag = 1L, k = 2L, intercept = TRUE,
     X <- X_lags
   }
 
-  S_vec <- rep(1L, ncol(X))
+  n_cols <- ncol(X)
+  if (is.character(switching) && length(switching) == 1L) {
+    switching <- match.arg(switching, c("all", "intercept", "ar"))
+    if (switching == "all") {
+      S_vec <- rep(1L, n_cols)
+    } else if (switching == "intercept") {
+      if (!isTRUE(intercept)) {
+        cli::cli_abort("`switching = 'intercept'` requires `intercept = TRUE`.")
+      }
+      S_vec <- c(1L, rep(0L, n_cols - 1L))
+    } else {
+      # "ar"
+      if (isTRUE(intercept)) {
+        S_vec <- c(0L, rep(1L, n_cols - 1L))
+      } else {
+        S_vec <- rep(1L, n_cols)
+      }
+    }
+  } else if (is.numeric(switching)) {
+    if (length(switching) != n_cols) {
+      cli::cli_abort("Numeric `switching` vector must have length {n_cols}.")
+    }
+    S_vec <- as.integer(switching)
+  } else {
+    cli::cli_abort("`switching` must be {.val all}, {.val intercept}, {.val ar}, or a `0`/`1` vector.")
+  }
 
   if (nEq == 1L) {
     fit <- ms_fit_matrix(
@@ -77,13 +125,19 @@ ms_var_fit <- function(dep, n_lag = 1L, k = 2L, intercept = TRUE,
       S = S_vec,
       k = k,
       dist = dist,
+      switching_sigma = switching_sigma,
+      init_prob = init_prob,
       std_method = std_method,
       optimizer = optimizer,
       n_starts = n_starts,
+      sort_regimes = sort_regimes,
+      parallel = parallel,
+      progress = progress,
       control = control
     )
     fit@sizeModel$n_lag <- n_lag
     fit@sizeModel$is_var <- TRUE
+    fit@sizeModel$intercept <- isTRUE(intercept)
     return(fit)
   }
 
@@ -97,12 +151,17 @@ ms_var_fit <- function(dep, n_lag = 1L, k = 2L, intercept = TRUE,
     S = S_vec,
     k = k,
     diag_cov = diag_cov,
+    init_prob = init_prob,
     std_method = std_method,
     optimizer = optimizer,
     n_starts = n_starts,
+    sort_regimes = sort_regimes,
+    parallel = parallel,
+    progress = progress,
     control = control
   )
   fit@sizeModel$n_lag <- n_lag
   fit@sizeModel$is_var <- TRUE
+  fit@sizeModel$intercept <- isTRUE(intercept)
   fit
 }

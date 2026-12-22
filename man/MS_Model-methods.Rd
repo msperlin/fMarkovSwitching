@@ -6,13 +6,19 @@
 \arguments{
 \item{x, object}{An \link{MS_Model} object.}
 
-\item{newdata}{Matrix or data frame of new explanatory variables for \code{predict()}.}
+\item{newdata}{Optional matrix or data frame of new explanatory variables for
+\code{predict()}. May be omitted for MS-AR models fitted with \code{\link[=ms_var_fit]{ms_var_fit()}}.}
 
 \item{n_ahead}{Integer number of forecast steps ahead (default \code{1L}).}
 
-\item{...}{Additional arguments (currently unused).}
+\item{type}{For \code{fitted()}: \code{"filtered"} (default), \code{"predicted"} (1-step-ahead),
+or \code{"smoothed"}. For \code{residuals()}: \code{"response"} (default), \code{"predicted"},
+or \code{"standardized"}. For \code{autoplot()}: \code{"smooth"} or \code{"filtered"}.}
+
+\item{...}{Additional arguments passed to underlying methods (e.g.
+\code{\link[=ms_forecast]{ms_forecast()}}).}
 }
 \description{
 Standard S7 methods for printing, summarizing, extracting model quantities,
-predicting, and plotting fitted \link{MS_Model} objects.
+predicting, plotting, and tidying fitted \link{MS_Model} objects.
 }

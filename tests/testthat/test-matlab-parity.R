@@ -65,7 +65,9 @@ test_that("Homoskedastic regimes (switching_sigma = FALSE), OPG SEs, and Hamilto
   expect_equal(fit_ham@Coeff$sigma[1, 1], fit_ham@Coeff$sigma[1, 2])
   expect_true(is.matrix(fit_ham@Coeff_Std$P))
   expect_equal(dim(fit_ham@Coeff_Std$P), c(2, 2))
-  expect_true(all(is.na(fit_ham@Coeff_Std$P[2, ])))
+  expect_true(all(is.finite(fit_ham@Coeff_Std$P) & fit_ham@Coeff_Std$P > 0))
+  # For 2-regime column-stochastic P, SE(p_{2j}) == SE(p_{1j}) by Delta method
+  expect_equal(fit_ham@Coeff_Std$P[1, ], fit_ham@Coeff_Std$P[2, ], tolerance = 1e-6)
 })
 
 test_that("Constrained estimation (const_coeff) holds fixed parameters exact", {
