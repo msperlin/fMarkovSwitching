@@ -1,0 +1,17 @@
+Package: fMarkovSwitching
+Type: Package
+Title: R Package for Estimation, Simulation and Forecasting of a
+        Univariate Markov Switching Model
+Version: 1.0
+Date: 2008-10-27
+Author: Marcelo Perlin / ICMA - Reading/Uk
+Maintainer: Marcelo Perlin <marceloperlin@gmail.com>
+Description: This package provides functions for estimation, simulation and forecasting of a general markov switching regression. The code is flexible enought to handle any number of independents variables, any number of states and any setup for the model iself (see example files)
+License: GPL (>=2)
+Depends: methods,Rdonlp2
+Repository: R-Forge
+Repository/R-Forge/Project: rmetrics
+Repository/R-Forge/Revision: 5838
+Repository/R-Forge/DateTimeStamp: 2014-04-22 13:34:21
+Date/Publication: 2014-04-22 13:34:21
+Packaged: 2014-04-22 19:37:11 UTC; rforge
