@@ -11,14 +11,15 @@ ms_loglik(
   indep_nS,
   k,
   S,
-  dist = c("Normal", "t"),
+  dist = c("Normal", "t", "GED"),
   type = c("optim", "filtering")
 )
 }
 \arguments{
 \item{param}{Numeric vector of raw model parameters: \code{sigma} (\code{k}),
 \code{indep_nS} (\code{n_nS}), \code{indep_S} (\code{n_S * k}), optionally \code{v} (\code{k} for
-Student-t), and the \code{k * (k - 1)} free transition probabilities.}
+Student-t) or \code{K} (\code{k} for GED), and the \code{k * (k - 1)} free transition
+probabilities.}
 
 \item{dep}{Numeric vector or 1-column matrix of dependent observations.}
 
@@ -30,11 +31,11 @@ Student-t), and the \code{k * (k - 1)} free transition probabilities.}
 
 \item{S}{Numeric/integer indicator vector (\code{1} = switching, \code{0} = non-switching).}
 
-\item{dist}{Error distribution: \code{"Normal"} or \code{"t"}.}
+\item{dist}{Error distribution: \code{"Normal"}, \code{"t"}, or \code{"GED"}.}
 
 \item{type}{Return type: \code{"optim"} returns the scalar log-likelihood;
-\code{"filtering"} returns a list with \code{LL}, \code{filtProb}, \code{predProb}, \code{condMean},
-\code{Coeff}, and \code{condStd}.}
+\code{"filtering"} returns a list with \code{LL}, \code{log_ft}, \code{filtProb}, \code{predProb},
+\code{condMean}, \code{Coeff}, and \code{condStd}.}
 }
 \value{
 A numeric scalar (when \code{type = "optim"}) or a named list (when
@@ -42,5 +43,5 @@ A numeric scalar (when \code{type = "optim"}) or a named list (when
 }
 \description{
 Evaluates the log-likelihood of a univariate Markov switching regression model
-using a numerically stable log-space Hamilton filter implemented in C++.
+using a numerically stable log-space Hamilton filter implemented in C.
 }

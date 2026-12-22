@@ -16,10 +16,13 @@ SEXP hamilton_filter_c(SEXP log_lik_sexp, SEXP P_sexp) {
 
   SEXP filt_sexp = PROTECT(allocMatrix(REALSXP, nr, k));
   SEXP pred_sexp = PROTECT(allocMatrix(REALSXP, nr, k));
+  SEXP log_ft_sexp = PROTECT(allocVector(REALSXP, nr));
   double *filt = REAL(filt_sexp);
   double *pred = REAL(pred_sexp);
+  double *log_ft_vec = REAL(log_ft_sexp);
 
   const double init_p = 1.0 / (double)k;
+  log_ft_vec[0] = 0.0;
   for (int j = 0; j < k; ++j) {
     MAT(filt, 0, j, nr) = init_p;
     MAT(pred, 0, j, nr) = init_p;
@@ -60,6 +63,7 @@ SEXP hamilton_filter_c(SEXP log_lik_sexp, SEXP P_sexp) {
     }
 
     const double log_ft = max_lw + log(sum_exp);
+    log_ft_vec[t] = log_ft;
     ll += log_ft;
 
     for (int j = 0; j < k; ++j) {
@@ -72,18 +76,20 @@ SEXP hamilton_filter_c(SEXP log_lik_sexp, SEXP P_sexp) {
   }
 
   SEXP ll_sexp = PROTECT(ScalarReal(ll));
-  SEXP out = PROTECT(allocVector(VECSXP, 3));
+  SEXP out = PROTECT(allocVector(VECSXP, 4));
   SET_VECTOR_ELT(out, 0, ll_sexp);
   SET_VECTOR_ELT(out, 1, filt_sexp);
   SET_VECTOR_ELT(out, 2, pred_sexp);
+  SET_VECTOR_ELT(out, 3, log_ft_sexp);
 
-  SEXP nms = PROTECT(allocVector(STRSXP, 3));
+  SEXP nms = PROTECT(allocVector(STRSXP, 4));
   SET_STRING_ELT(nms, 0, mkChar("ll"));
   SET_STRING_ELT(nms, 1, mkChar("filt_prob"));
   SET_STRING_ELT(nms, 2, mkChar("pred_prob"));
+  SET_STRING_ELT(nms, 3, mkChar("log_ft"));
   setAttrib(out, R_NamesSymbol, nms);
 
-  UNPROTECT(5);
+  UNPROTECT(6);
   return out;
 }
 

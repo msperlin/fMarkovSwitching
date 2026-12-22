@@ -1,7 +1,70 @@
+# Internal helper for computing parameter covariance via Hessian or OPG (BHHH)
+compute_param_vcov <- function(free_raw_hat, raw_ll_fn, raw_log_ft_fn,
+                               std_method = c("hessian", "opg")) {
+  std_method <- match.arg(std_method)
+  n_free <- length(free_raw_hat)
+
+  if (std_method == "hessian") {
+    hess <- tryCatch(stats::optimHess(free_raw_hat, raw_ll_fn), error = function(e) NULL)
+    if (!is.null(hess)) {
+      inv_res <- try(solve(-hess), silent = TRUE)
+      if (!inherits(inv_res, "try-error")) {
+        return(inv_res)
+      }
+    }
+    return(NULL)
+  }
+
+  # Outer Product of Gradients (OPG / BHHH)
+  eps <- 1e-5
+  base_ft <- raw_log_ft_fn(free_raw_hat)
+  nr_eff <- length(base_ft)
+  G <- matrix(0, nrow = nr_eff, ncol = n_free)
+  for (j in seq_len(n_free)) {
+    h <- max(abs(free_raw_hat[j]) * eps, eps)
+    p_plus <- free_raw_hat
+    p_minus <- free_raw_hat
+    p_plus[j] <- p_plus[j] + h
+    p_minus[j] <- p_minus[j] - h
+    ft_plus <- raw_log_ft_fn(p_plus)
+    ft_minus <- raw_log_ft_fn(p_minus)
+    G[, j] <- (ft_plus - ft_minus) / (2 * h)
+  }
+
+  opg <- crossprod(G)
+  inv_res <- try(solve(opg), silent = TRUE)
+  if (!inherits(inv_res, "try-error")) {
+    return(inv_res)
+  }
+  NULL
+}
+
+# Internal helper to run chosen optimizer
+run_optimizer <- function(theta0, fn, optimizer = c("BFGS", "Nelder-Mead", "nlminb"),
+                          control = list()) {
+  optimizer <- match.arg(optimizer)
+  if (optimizer == "nlminb") {
+    ctrl <- utils::modifyList(list(iter.max = 1000L, eval.max = 2000L), control)
+    res <- stats::nlminb(start = theta0, objective = fn, control = ctrl)
+    return(list(par = res$par, value = res$objective, convergence = res$convergence))
+  }
+
+  opt_ctrl <- utils::modifyList(list(maxit = 2000L, reltol = 1e-8), control)
+  res <- stats::optim(par = theta0, fn = fn, method = optimizer, control = opt_ctrl)
+  if (optimizer == "BFGS" && res$convergence != 0L) {
+    res2 <- stats::optim(par = res$par, fn = fn, method = "Nelder-Mead",
+                         control = list(maxit = 2000L))
+    if (res2$value < res$value) {
+      res <- res2
+    }
+  }
+  list(par = res$par, value = res$value, convergence = res$convergence)
+}
+
 #' Fit a Markov Switching Regression Model (Matrix Interface)
 #'
 #' Estimates a univariate Markov switching regression model by maximum
-#' likelihood using unconstrained reparameterization, C++-accelerated Hamilton
+#' likelihood using unconstrained reparameterization, C-accelerated Hamilton
 #' filtering, and backward Kim smoothing.
 #'
 #' @param dep Numeric vector or 1-column matrix of dependent observations.
@@ -9,11 +72,21 @@
 #' @param S Numeric/integer indicator vector of length `ncol(indep)` with `1`
 #'   for switching variables and `0` for non-switching variables.
 #' @param k Integer number of regimes (`>= 2`).
-#' @param dist Error distribution: `"Normal"` or `"t"`.
+#' @param dist Error distribution: `"Normal"`, `"t"`, or `"GED"`.
+#' @param switching_sigma Logical; should the error standard deviation `sigma`
+#'   switch across regimes? Default `TRUE`. Set to `FALSE` for homoskedastic
+#'   regimes (e.g., Hamilton 1989).
+#' @param switching_dist Logical; for `"t"` and `"GED"`, should the tail/shape
+#'   parameter (`v` or `K`) switch across regimes? Default `TRUE`.
+#' @param const_coeff Optional named list of fixed parameter constraints
+#'   (`indep_nS`, `indep_S`, `sigma`, `v`, `K`, `P`) where `NA` entries are
+#'   estimated and numeric entries are held fixed.
+#' @param std_method Standard error estimator: `"hessian"` (second partial
+#'   derivatives, default) or `"opg"` (Outer Product of Gradients / BHHH).
+#' @param optimizer Optimization algorithm: `"BFGS"` (default), `"Nelder-Mead"`,
+#'   or `"nlminb"`.
 #' @param n_starts Integer number of optimization starting points (default `1L`).
-#'   Values `> 1` add random perturbations around the OLS-based start to guard
-#'   against local optima.
-#' @param control Optional list of control parameters passed to [stats::optim()].
+#' @param control Optional list of control parameters passed to the optimizer.
 #'
 #' @return An S7 object of class [MS_Model].
 #' @export
@@ -23,12 +96,20 @@
 #' fit <- ms_fit_matrix(dep[1:200], indep[1:200, ], S = c(1, 0, 0), k = 2)
 #' summary(fit)
 ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
-                          n_starts = 1L, control = list()) {
+                          switching_sigma = TRUE,
+                          switching_dist = TRUE,
+                          const_coeff = NULL,
+                          std_method = c("hessian", "opg"),
+                          optimizer = c("BFGS", "Nelder-Mead", "nlminb"),
+                          n_starts = 1L,
+                          control = list()) {
   dep <- as.matrix(dep)
   indep <- as.matrix(indep)
+  std_method <- match.arg(std_method)
+  optimizer <- match.arg(optimizer)
 
-  if (!is.character(dist) || length(dist) != 1L || !(dist %in% c("Normal", "t"))) {
-    cli::cli_abort("`dist` must be either {.val Normal} or {.val t}.")
+  if (!is.character(dist) || length(dist) != 1L || !(dist %in% c("Normal", "t", "GED"))) {
+    cli::cli_abort("`dist` must be {.val Normal}, {.val t}, or {.val GED}.")
   }
   if (ncol(dep) > 1L) {
     cli::cli_abort("`dep` must be a vector or single-column matrix, not a {ncol(dep)}-column matrix.")
@@ -62,6 +143,13 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
   indep_nS <- indep[, S_nS, drop = FALSE]
   only_S <- (n_nS == 0L)
 
+  spec <- build_param_spec(
+    k = k, n_S = n_S, n_nS = n_nS, dist = dist,
+    switching_sigma = switching_sigma,
+    switching_dist = switching_dist,
+    const_coeff = const_coeff
+  )
+
   OLS_indep_nS <- if (!only_S) {
     unname(stats::lm(dep ~ indep_nS - 1)$coefficients)
   } else {
@@ -83,48 +171,37 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
   param0_P[my_seq] <- initial_pii
 
   sd_dep <- max(stats::sd(dep), 1e-4)
-  sigma0 <- sd_dep * seq(1.2, 0.8, length.out = k)
+  sigma0 <- if (switching_sigma) sd_dep * seq(1.2, 0.8, length.out = k) else rep(sd_dep, k)
 
   if (dist == "Normal") {
     param0 <- c(sigma0, OLS_indep_nS, param0_indep_S, param0_P)
-  } else {
+  } else if (dist == "t") {
     param0 <- c(sigma0, OLS_indep_nS, param0_indep_S, rep(10, k), param0_P)
+  } else {
+    param0 <- c(sigma0, OLS_indep_nS, param0_indep_S, rep(0.5, k), param0_P)
   }
 
-  theta0 <- pack_unconstrained(param0, k = k, n_S = n_S, n_nS = n_nS, dist = dist)
+  theta0 <- pack_free_unconstrained(param0, spec)
 
-  neg_ll_unc <- function(theta) {
-    raw_p <- unpack_unconstrained(theta, k = k, n_S = n_S, n_nS = n_nS, dist = dist)
+  neg_ll_unc <- function(theta_free) {
+    raw_p <- unpack_free_unconstrained(theta_free, spec)
     -ms_loglik(raw_p, dep = dep, indep_S = indep_S, indep_nS = indep_nS,
                k = k, S = S, dist = dist, type = "optim")
   }
 
-  opt_ctrl <- utils::modifyList(list(maxit = 2000L, reltol = 1e-8), control)
-
-  run_one_start <- function(th) {
-    res <- stats::optim(par = th, fn = neg_ll_unc, method = "BFGS", control = opt_ctrl)
-    if (res$convergence != 0L) {
-      res2 <- stats::optim(par = res$par, fn = neg_ll_unc, method = "Nelder-Mead",
-                           control = list(maxit = 2000L))
-      if (res2$value < res$value) {
-        res <- res2
-      }
-    }
-    res
-  }
-
-  best_opt <- run_one_start(theta0)
+  best_opt <- run_optimizer(theta0, neg_ll_unc, optimizer = optimizer, control = control)
   if (n_starts > 1L) {
     for (s_idx in 2:n_starts) {
       th_try <- theta0 + stats::rnorm(length(theta0), mean = 0, sd = 0.25)
-      cand <- tryCatch(run_one_start(th_try), error = function(e) NULL)
+      cand <- tryCatch(run_optimizer(th_try, neg_ll_unc, optimizer = optimizer, control = control),
+                       error = function(e) NULL)
       if (!is.null(cand) && is.finite(cand$value) && cand$value < best_opt$value) {
         best_opt <- cand
       }
     }
   }
 
-  param_hat <- unpack_unconstrained(best_opt$par, k = k, n_S = n_S, n_nS = n_nS, dist = dist)
+  param_hat <- unpack_free_unconstrained(best_opt$par, spec)
   ll_hat <- -best_opt$value
 
   specOut <- ms_loglik(
@@ -138,41 +215,27 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
     type = "filtering"
   )
 
-  # Raw-parameter Hessian and variance-covariance matrix
-  raw_ll_fn <- function(par) {
-    ms_loglik(par, dep = dep, indep_S = indep_S, indep_nS = indep_nS,
+  # Standard errors over free raw parameters (Hessian or OPG)
+  free_raw_hat <- pack_free_raw(param_hat, spec)
+  raw_ll_fn <- function(free_r) {
+    full_p <- unpack_free_raw(free_r, spec)
+    ms_loglik(full_p, dep = dep, indep_S = indep_S, indep_nS = indep_nS,
               k = k, S = S, dist = dist, type = "optim")
   }
-
-  hess <- tryCatch(stats::optimHess(param_hat, raw_ll_fn), error = function(e) NULL)
-  vcov_mat <- NULL
-  stdCoeff <- rep(NaN, length(param_hat))
-
-  if (!is.null(hess)) {
-    inv_res <- try(solve(-hess), silent = TRUE)
-    if (!inherits(inv_res, "try-error")) {
-      vcov_mat <- inv_res
-      stdCoeff <- suppressWarnings(sqrt(diag(vcov_mat)))
-    }
+  raw_log_ft_fn <- function(free_r) {
+    full_p <- unpack_free_raw(free_r, spec)
+    ms_loglik(full_p, dep = dep, indep_S = indep_S, indep_nS = indep_nS,
+              k = k, S = S, dist = dist, type = "filtering")$log_ft[-1L]
   }
 
-  sigma_Std <- matrix(stdCoeff[seq_len(k)], nrow = 1L, ncol = k)
-  indep_nS_Std <- matrix(0, nrow = n_nS, ncol = 1L)
-  if (n_nS > 0L) {
-    indep_nS_Std[, 1L] <- stdCoeff[(k + 1L):(k + n_nS)]
-  }
-  indep_S_Std <- matrix(0, nrow = n_S, ncol = k)
-  for (i in 0:(k - 1L)) {
-    indep_S_Std[, i + 1L] <- stdCoeff[(1L + k + n_nS + i * n_S):(k + n_nS + n_S + n_S * i)]
-  }
-
-  if (dist == "t") {
-    idx_v_start <- k + n_nS + n_S * k + 1L
-    v_Std <- matrix(stdCoeff[idx_v_start:(idx_v_start + k - 1L)], nrow = 1L, ncol = k)
-    Coeff_Std <- list(sigma = sigma_Std, indep_nS = indep_nS_Std, indep_S = indep_S_Std, v = v_Std)
+  vcov_mat <- compute_param_vcov(free_raw_hat, raw_ll_fn, raw_log_ft_fn, std_method = std_method)
+  se_free <- if (!is.null(vcov_mat)) {
+    suppressWarnings(sqrt(diag(vcov_mat)))
   } else {
-    Coeff_Std <- list(sigma = sigma_Std, indep_nS = indep_nS_Std, indep_S = indep_S_Std)
+    rep(NaN, spec$n_free)
   }
+
+  Coeff_Std <- unpack_free_se(se_free, spec)
 
   stateDur <- 1 / (1 - diag(specOut$Coeff$P))
   smoothProb <- kim_smoother_cpp(specOut$filtProb, specOut$predProb, specOut$Coeff$P)
@@ -184,7 +247,9 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
     nIndep = nIndep,
     S_S = S_S,
     S_nS = S_nS,
-    S = as.numeric(S)
+    S = as.numeric(S),
+    switching_sigma = switching_sigma,
+    switching_dist = switching_dist
   )
 
   MS_Model(
@@ -198,13 +263,15 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
     k = k,
     paramVec = param_hat,
     stateDur = stateDur,
-    nParameter = length(param_hat),
+    nParameter = spec$n_free,
     sizeModel = sizeModel,
     distrib = dist,
     dep = dep,
     indep = indep,
     vcov = vcov_mat,
-    convergence = best_opt$convergence
+    convergence = best_opt$convergence,
+    std_method = std_method,
+    optimizer = optimizer
   )
 }
 
@@ -217,12 +284,17 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
 #' @param data A data frame containing the variables referenced in `formula`.
 #' @param switching Optional specification of which predictors switch across
 #'   regimes. May be `NULL` (all predictors switch), a one-sided formula such as
-#'   `~ 1` or `~ x1` (matched against the columns of `model.matrix(formula)`),
-#'   or a numeric/logical `0`/`1` vector matching `ncol(model.matrix(formula))`.
+#'   `~ 1` or `~ x1`, or a numeric/logical `0`/`1` vector matching
+#'   `ncol(model.matrix(formula))`.
 #' @param k Integer number of regimes (`>= 2`).
-#' @param dist Error distribution: `"Normal"` or `"t"`.
+#' @param dist Error distribution: `"Normal"`, `"t"`, or `"GED"`.
+#' @param switching_sigma Logical; should `sigma` switch across regimes? Default `TRUE`.
+#' @param switching_dist Logical; should `v` / `K` switch across regimes? Default `TRUE`.
+#' @param const_coeff Optional named list of fixed parameter constraints (see [ms_fit_matrix()]).
+#' @param std_method Standard error estimator: `"hessian"` or `"opg"`.
+#' @param optimizer Optimization algorithm: `"BFGS"`, `"Nelder-Mead"`, or `"nlminb"`.
 #' @param n_starts Integer number of optimization starting points (default `1L`).
-#' @param control Optional list of control parameters passed to [stats::optim()].
+#' @param control Optional list of control parameters passed to the optimizer.
 #'
 #' @return An S7 object of class [MS_Model].
 #' @export
@@ -233,8 +305,17 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
 #' fit <- ms_fit(y ~ x1 + x2, data = df, switching = ~ 1, k = 2)
 #' summary(fit)
 ms_fit <- function(formula, data, switching = NULL, k = 2L,
-                   dist = c("Normal", "t"), n_starts = 1L, control = list()) {
+                   dist = c("Normal", "t", "GED"),
+                   switching_sigma = TRUE,
+                   switching_dist = TRUE,
+                   const_coeff = NULL,
+                   std_method = c("hessian", "opg"),
+                   optimizer = c("BFGS", "Nelder-Mead", "nlminb"),
+                   n_starts = 1L,
+                   control = list()) {
   dist <- match.arg(dist)
+  std_method <- match.arg(std_method)
+  optimizer <- match.arg(optimizer)
   if (!inherits(formula, "formula")) {
     cli::cli_abort("`formula` must be an R {.cls formula} object.")
   }
@@ -267,6 +348,11 @@ ms_fit <- function(formula, data, switching = NULL, k = 2L,
     S = S,
     k = k,
     dist = dist,
+    switching_sigma = switching_sigma,
+    switching_dist = switching_dist,
+    const_coeff = const_coeff,
+    std_method = std_method,
+    optimizer = optimizer,
     n_starts = n_starts,
     control = control
   )
@@ -284,7 +370,7 @@ ms_fit <- function(formula, data, switching = NULL, k = 2L,
 #' @param indep Matrix of explanatory variables.
 #' @param S Switching indicator vector (`1` = switching, `0` = non-switching).
 #' @param k Integer number of states (`>= 2`).
-#' @param distIn Error distribution: `"Normal"` or `"t"`.
+#' @param distIn Error distribution: `"Normal"`, `"t"`, or `"GED"`.
 #'
 #' @return An S7 object of class [MS_Model].
 #' @export

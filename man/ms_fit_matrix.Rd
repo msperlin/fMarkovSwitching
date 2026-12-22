@@ -10,6 +10,11 @@ ms_fit_matrix(
   S,
   k = 2L,
   dist = "Normal",
+  switching_sigma = TRUE,
+  switching_dist = TRUE,
+  const_coeff = NULL,
+  std_method = c("hessian", "opg"),
+  optimizer = c("BFGS", "Nelder-Mead", "nlminb"),
   n_starts = 1L,
   control = list()
 )
@@ -24,20 +29,35 @@ for switching variables and \code{0} for non-switching variables.}
 
 \item{k}{Integer number of regimes (\verb{>= 2}).}
 
-\item{dist}{Error distribution: \code{"Normal"} or \code{"t"}.}
+\item{dist}{Error distribution: \code{"Normal"}, \code{"t"}, or \code{"GED"}.}
 
-\item{n_starts}{Integer number of optimization starting points (default \code{1L}).
-Values \verb{> 1} add random perturbations around the OLS-based start to guard
-against local optima.}
+\item{switching_sigma}{Logical; should the error standard deviation \code{sigma}
+switch across regimes? Default \code{TRUE}. Set to \code{FALSE} for homoskedastic
+regimes (e.g., Hamilton 1989).}
 
-\item{control}{Optional list of control parameters passed to \code{\link[stats:optim]{stats::optim()}}.}
+\item{switching_dist}{Logical; for \code{"t"} and \code{"GED"}, should the tail/shape
+parameter (\code{v} or \code{K}) switch across regimes? Default \code{TRUE}.}
+
+\item{const_coeff}{Optional named list of fixed parameter constraints
+(\code{indep_nS}, \code{indep_S}, \code{sigma}, \code{v}, \code{K}, \code{P}) where \code{NA} entries are
+estimated and numeric entries are held fixed.}
+
+\item{std_method}{Standard error estimator: \code{"hessian"} (second partial
+derivatives, default) or \code{"opg"} (Outer Product of Gradients / BHHH).}
+
+\item{optimizer}{Optimization algorithm: \code{"BFGS"} (default), \code{"Nelder-Mead"},
+or \code{"nlminb"}.}
+
+\item{n_starts}{Integer number of optimization starting points (default \code{1L}).}
+
+\item{control}{Optional list of control parameters passed to the optimizer.}
 }
 \value{
 An S7 object of class \link{MS_Model}.
 }
 \description{
 Estimates a univariate Markov switching regression model by maximum
-likelihood using unconstrained reparameterization, C++-accelerated Hamilton
+likelihood using unconstrained reparameterization, C-accelerated Hamilton
 filtering, and backward Kim smoothing.
 }
 \examples{

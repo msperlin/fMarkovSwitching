@@ -1,0 +1,70 @@
+url: https://msperlin.github.io/fMarkovSwitching/
+template:
+  bootstrap: 5
+  math-rendering: mathjax
+
+home:
+  title: fMarkovSwitching
+  description: Estimation, Simulation, and Forecasting of Markov Switching Models in R
+
+reference:
+  - title: Univariate Estimation & Forecasting
+    desc: Modern formula and matrix interfaces for univariate Markov switching models.
+    contents:
+      - ms_fit
+      - ms_fit_matrix
+      - ms_forecast
+
+  - title: Multivariate & MS-VAR Models
+    desc: Multivariate Markov switching regressions and autoregressive / VAR wrappers.
+    contents:
+      - ms_fit_mv
+      - ms_var_fit
+      - ms_simulate_mv
+      - ms_forecast_mv
+
+  - title: Simulation & Likelihood
+    desc: Process simulation and C-accelerated Hamilton filter log-likelihood evaluation.
+    contents:
+      - ms_simulate
+      - ms_loglik
+
+  - title: S7 Classes & Methods
+    desc: Validated S7 model/simulation objects and standard R modeling generics.
+    contents:
+      - MS_Model
+      - MS_Model_Summary
+      - MS_Simul
+      - MS_MV_Model
+      - MS_MV_Simul
+      - MS_Model-methods
+      - MS_Simul-methods
+      - MS_MV-methods
+
+  - title: Datasets
+    desc: Bundled sample and benchmark datasets.
+    contents:
+      - dep
+      - indep
+      - gnp_hamilton
+      - fx_engel_hamilton
+      - us_macro
+      - sp500_monthly
+
+  - title: Legacy 1.0 Wrappers
+    desc: Backward-compatible functions preserved from fMarkovSwitching 1.0.
+    contents:
+      - MS_Regress_Fit
+      - MS_Regress_Simul
+      - MS_Regress_For
+      - MS_Regress_Lik
+
+articles:
+  - title: Guides & Walkthroughs
+    navbar: ~
+    contents:
+      - introduction
+      - estimation-and-forecasting
+      - simulation-and-regimes
+      - advanced-models
+      - literature-replications

@@ -15,7 +15,7 @@ MS_Regress_Fit(dep, indep, S, k = 2, distIn = "Normal")
 
 \item{k}{Integer number of states (\verb{>= 2}).}
 
-\item{distIn}{Error distribution: \code{"Normal"} or \code{"t"}.}
+\item{distIn}{Error distribution: \code{"Normal"}, \code{"t"}, or \code{"GED"}.}
 }
 \value{
 An S7 object of class \link{MS_Model}.

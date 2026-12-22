@@ -19,7 +19,7 @@ MS_Regress_Lik(param, dep, indep_S, indep_nS, k, S, distIn, typeCall)
 
 \item{S}{Optional switching indicator vector (falls back to \code{.GlobalEnv}).}
 
-\item{distIn}{Optional distribution \code{"Normal"} or \code{"t"} (falls back to \code{.GlobalEnv}).}
+\item{distIn}{Optional distribution \code{"Normal"}, \code{"t"}, or \code{"GED"} (falls back to \code{.GlobalEnv}).}
 
 \item{typeCall}{Optional \code{"optim"} or \code{"filtering"} (falls back to \code{.GlobalEnv}).}
 }

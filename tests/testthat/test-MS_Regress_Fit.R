@@ -30,7 +30,7 @@ test_that("MS_Regress_Fit fits a 2-state Normal model on package data", {
   expect_equal(m@stateDur, 1 / (1 - diag(m@Coeff$P)), tolerance = 1e-10)
   expect_true(all(m@stateDur > 1))
 
-  expect_named(m@Coeff_Std, c("sigma", "indep_nS", "indep_S"))
+  expect_named(m@Coeff_Std, c("sigma", "indep_nS", "indep_S", "P"))
   expect_equal(dim(m@Coeff_Std$sigma), c(1, 2))
   expect_equal(dim(m@Coeff_Std$indep_nS), c(2, 1))
   expect_equal(dim(m@Coeff_Std$indep_S), c(1, 2))

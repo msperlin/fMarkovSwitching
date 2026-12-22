@@ -6,11 +6,12 @@ Originally written by Marcelo Perlin as an R translation of the MATLAB [`MS_Regr
 
 ## Features
 
-- **Modern S7 OOP**: `MS_Model`, `MS_Simul`, and `MS_Model_Summary` S7 classes with property validation and standard R generics (`print()`, `summary()`, `dim()`, `coef()`, `vcov()`, `fitted()`, `residuals()`, `logLik()`, `AIC()`, `BIC()`, `predict()`, `plot()`, and `ggplot2::autoplot()`).
-- **Formula & Matrix Interfaces**: Fit models with `ms_fit(y ~ x1 + x2, data = df, switching = ~ 1, k = 2)` or `ms_fit_matrix()`, plus full backward compatibility for `MS_Regress_Fit()`, `MS_Regress_Simul()`, `MS_Regress_For()`, and `MS_Regress_Lik()`.
+- **Modern S7 OOP**: `MS_Model`, `MS_Simul`, `MS_Model_Summary`, `MS_MV_Model`, and `MS_MV_Simul` S7 classes with property validation and standard R generics (`print()`, `summary()`, `dim()`, `coef()`, `vcov()`, `fitted()`, `residuals()`, `logLik()`, `AIC()`, `BIC()`, `predict()`, `plot()`, and `ggplot2::autoplot()`).
+- **Univariate, Multivariate & MS-VAR Models**: Fit univariate models with `ms_fit()` / `ms_fit_matrix()`, multivariate systems with full or diagonal regime covariance matrices via `ms_fit_mv()`, and MS-AR / MS-VAR systems via `ms_var_fit()`, plus full backward compatibility for `MS_Regress_Fit()`, `MS_Regress_Simul()`, `MS_Regress_For()`, and `MS_Regress_Lik()`.
+- **Flexible Distributions & Constraints**: Supports `"Normal"`, `"t"`, and `"GED"` (Generalized Error Distribution) innovations, optional non-switching variance (`switching_sigma = FALSE`) and tail parameters (`switching_dist = FALSE`), fixed-parameter constraints (`const_coeff`), selectable optimizers (`"BFGS"`, `"Nelder-Mead"`, `"nlminb"`), and both Hessian and OPG/BHHH standard errors (`std_method = "hessian"` or `"opg"`).
 - **C Acceleration**: Numerically stable log-space Hamilton filter (log-sum-exp), backward Kim (1994) smoother, and Markov state simulator implemented in C (`src/hamilton_filter.c`) with zero external build dependencies.
-- **Unconstrained Reparameterization & Multi-Start Optimization**: Smooth log/softmax reparameterization for variances, Student-*t* degrees of freedom, and transition probabilities, with optional multi-start estimation (`n_starts`).
-- **Multi-Step Forecasting**: 1-step and *h*-step ahead conditional mean, volatility, and regime probability forecasts via `ms_forecast()` and `predict()`.
+- **Unconstrained Reparameterization & Multi-Start Optimization**: Smooth log/softmax/Cholesky reparameterization for variances, covariance matrices, tail parameters, and transition probabilities, with optional multi-start estimation (`n_starts`).
+- **Multi-Step Forecasting**: 1-step and *h*-step ahead conditional mean, volatility, covariance, and regime probability forecasts via `ms_forecast()`, `ms_forecast_mv()`, and `predict()`.
 
 ## Model Specification
 
@@ -110,6 +111,8 @@ For fuller walkthroughs, see the package vignettes:
 - `vignette("introduction", package = "fMarkovSwitching")`
 - `vignette("estimation-and-forecasting", package = "fMarkovSwitching")`
 - `vignette("simulation-and-regimes", package = "fMarkovSwitching")`
+- `vignette("advanced-models", package = "fMarkovSwitching")`
+- `vignette("literature-replications", package = "fMarkovSwitching")`
 
 ## Practical Advice for Your Own Data
 

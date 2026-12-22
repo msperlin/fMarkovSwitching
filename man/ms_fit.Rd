@@ -9,7 +9,12 @@ ms_fit(
   data,
   switching = NULL,
   k = 2L,
-  dist = c("Normal", "t"),
+  dist = c("Normal", "t", "GED"),
+  switching_sigma = TRUE,
+  switching_dist = TRUE,
+  const_coeff = NULL,
+  std_method = c("hessian", "opg"),
+  optimizer = c("BFGS", "Nelder-Mead", "nlminb"),
   n_starts = 1L,
   control = list()
 )
@@ -21,16 +26,26 @@ ms_fit(
 
 \item{switching}{Optional specification of which predictors switch across
 regimes. May be \code{NULL} (all predictors switch), a one-sided formula such as
-\code{~ 1} or \code{~ x1} (matched against the columns of \code{model.matrix(formula)}),
-or a numeric/logical \code{0}/\code{1} vector matching \code{ncol(model.matrix(formula))}.}
+\code{~ 1} or \code{~ x1}, or a numeric/logical \code{0}/\code{1} vector matching
+\code{ncol(model.matrix(formula))}.}
 
 \item{k}{Integer number of regimes (\verb{>= 2}).}
 
-\item{dist}{Error distribution: \code{"Normal"} or \code{"t"}.}
+\item{dist}{Error distribution: \code{"Normal"}, \code{"t"}, or \code{"GED"}.}
+
+\item{switching_sigma}{Logical; should \code{sigma} switch across regimes? Default \code{TRUE}.}
+
+\item{switching_dist}{Logical; should \code{v} / \code{K} switch across regimes? Default \code{TRUE}.}
+
+\item{const_coeff}{Optional named list of fixed parameter constraints (see \code{\link[=ms_fit_matrix]{ms_fit_matrix()}}).}
+
+\item{std_method}{Standard error estimator: \code{"hessian"} or \code{"opg"}.}
+
+\item{optimizer}{Optimization algorithm: \code{"BFGS"}, \code{"Nelder-Mead"}, or \code{"nlminb"}.}
 
 \item{n_starts}{Integer number of optimization starting points (default \code{1L}).}
 
-\item{control}{Optional list of control parameters passed to \code{\link[stats:optim]{stats::optim()}}.}
+\item{control}{Optional list of control parameters passed to the optimizer.}
 }
 \value{
 An S7 object of class \link{MS_Model}.

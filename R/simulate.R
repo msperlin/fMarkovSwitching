@@ -12,7 +12,7 @@
 #'   - `sigma`: `1 x k` matrix of regime standard deviations
 #'   - `v`: `1 x k` matrix of degrees of freedom (required when `dist = "t"`)
 #' @param k Integer number of regimes (`>= 2`).
-#' @param dist Error distribution: `"Normal"` or `"t"`.
+#' @param dist Error distribution: `"Normal"`, `"t"`, or `"GED"`.
 #'
 #' @return An S7 object of class [MS_Simul].
 #' @export
@@ -29,8 +29,8 @@
 #' sim <- ms_simulate(nr = 200, coeff = coeff, k = 2, dist = "Normal")
 #' print(sim)
 ms_simulate <- function(nr, coeff, k = 2L, dist = "Normal") {
-  if (!is.character(dist) || length(dist) != 1L || !(dist %in% c("Normal", "t"))) {
-    cli::cli_abort("`dist` must be either {.val Normal} or {.val t}.")
+  if (!is.character(dist) || length(dist) != 1L || !(dist %in% c("Normal", "t", "GED"))) {
+    cli::cli_abort("`dist` must be {.val Normal}, {.val t}, or {.val GED}.")
   }
   if (!is.numeric(nr) || length(nr) != 1L || nr <= 0) {
     cli::cli_abort("`nr` must be a positive integer.")
@@ -66,6 +66,9 @@ ms_simulate <- function(nr, coeff, k = 2L, dist = "Normal") {
   if (dist == "t" && (is.null(coeff$v) || ncol(coeff$v) != k || any(coeff$v <= 0))) {
     cli::cli_abort("For `dist = 't'`, `coeff$v` must be a 1 x {k} matrix of positive degrees of freedom.")
   }
+  if (dist == "GED" && (is.null(coeff$K) || ncol(coeff$K) != k || any(coeff$K <= 0))) {
+    cli::cli_abort("For `dist = 'GED'`, `coeff$K` must be a 1 x {k} matrix of positive GED shape parameters.")
+  }
 
   nr <- as.integer(nr)
   k <- as.integer(k)
@@ -85,8 +88,12 @@ ms_simulate <- function(nr, coeff, k = 2L, dist = "Normal") {
   for (i in seq_len(k)) {
     if (dist == "Normal") {
       rndError[, i] <- coeff$sigma[1L, i] * stats::rnorm(nr)
-    } else {
+    } else if (dist == "t") {
       rndError[, i] <- coeff$sigma[1L, i] * stats::rt(nr, df = coeff$v[1L, i])
+    } else {
+      K_i <- coeff$K[1L, i]
+      signs <- ifelse(stats::runif(nr) < 0.5, -1, 1)
+      rndError[, i] <- coeff$sigma[1L, i] * signs * (stats::rgamma(nr, shape = K_i, rate = 0.5)^K_i)
     }
   }
 

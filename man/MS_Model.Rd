@@ -22,6 +22,8 @@ MS_Model(
   indep = NULL,
   vcov = NULL,
   convergence = 0,
+  std_method = "hessian",
+  optimizer = "BFGS",
   formula = NULL,
   switching_formula = NULL
 )
@@ -62,6 +64,10 @@ MS_Model(
 \item{vcov}{Optional numeric variance-covariance matrix of raw parameters.}
 
 \item{convergence}{Integer optimizer convergence code (\code{0L} indicates convergence).}
+
+\item{std_method}{Character standard error estimator (\code{"hessian"} or \code{"opg"}).}
+
+\item{optimizer}{Character optimization algorithm used (\code{"BFGS"}, \code{"Nelder-Mead"}, or \code{"nlminb"}).}
 
 \item{formula}{Optional model formula (when fitted via \code{\link[=ms_fit]{ms_fit()}}).}
 

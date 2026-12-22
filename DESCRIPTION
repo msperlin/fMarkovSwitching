@@ -15,6 +15,9 @@ Description: Provides functions for maximum likelihood estimation, simulation,
     interfaces, S7 model objects, and C++-accelerated Hamilton filtering and
     Kim smoothing.
 License: GPL (>= 2)
+URL: https://msperlin.github.io/fMarkovSwitching/,
+    https://github.com/msperlin/fMarkovSwitching
+BugReports: https://github.com/msperlin/fMarkovSwitching/issues
 Encoding: UTF-8
 LazyData: true
 Imports:

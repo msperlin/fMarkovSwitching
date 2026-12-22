@@ -2,7 +2,9 @@
 
 ## New Features
 
-* **S7 Object System**: Migrated `MS_Model`, `MS_Simul`, and `MS_Model_Summary` to validated S7 classes (`S7::new_class()`) with full `@` property compatibility.
+* **S7 Object System**: Migrated `MS_Model`, `MS_Simul`, `MS_Model_Summary`, `MS_MV_Model`, and `MS_MV_Simul` to validated S7 classes (`S7::new_class()`) with full `@` property compatibility.
+* **Multivariate & MS-VAR Support**: Added `ms_fit_mv()`, `ms_simulate_mv()`, `ms_forecast_mv()` (with diagonal or full Cholesky-parameterized regime covariance matrices), and the `ms_var_fit()` wrapper for MS-AR and MS-VAR models.
+* **GED Distribution, Optional Switching & Constraints**: Added Generalized Error Distribution (`dist = "GED"`), optional homoskedastic/non-switching variance (`switching_sigma = FALSE`) and distribution parameters (`switching_dist = FALSE`), fixed-parameter constraints (`const_coeff`), selectable optimizers (`"BFGS"`, `"Nelder-Mead"`, `"nlminb"`), OPG/BHHH standard errors (`std_method = "opg"`), transition probability SEs (`Coeff_Std$P`), and the Hamilton (1989) `gnp_hamilton` dataset.
 * **Modern Snake-Case & Formula API**: Added `ms_fit()` (supporting standard R `formula` + `data` and a `switching` formula), `ms_fit_matrix()`, `ms_simulate()`, `ms_forecast()`, and `ms_loglik()`. Legacy functions (`MS_Regress_Fit()`, `MS_Regress_Simul()`, `MS_Regress_For()`, `MS_Regress_Lik()`) are preserved as backward-compatible wrappers.
 * **Standard Modeling Generics**: Added S7 methods for `print()`, `summary()`, `dim()`, `coef()`, `vcov()`, `fitted()`, `residuals()`, `logLik()`, `AIC()`, `BIC()`, `predict()`, `plot()`, and `ggplot2::autoplot()`.
 * **Multi-Step Forecasting**: Extended forecasting via `ms_forecast()` and `predict()` to support `n_ahead >= 1` horizons with both matrix and `data.frame` inputs, returning `condMean`, `condStd`, and `stateProb`.

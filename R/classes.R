@@ -21,6 +21,8 @@
 #' @param indep Optional numeric matrix (`nr x nIndep`) of independent variables.
 #' @param vcov Optional numeric variance-covariance matrix of raw parameters.
 #' @param convergence Integer optimizer convergence code (`0L` indicates convergence).
+#' @param std_method Character standard error estimator (`"hessian"` or `"opg"`).
+#' @param optimizer Character optimization algorithm used (`"BFGS"`, `"Nelder-Mead"`, or `"nlminb"`).
 #' @param formula Optional model formula (when fitted via [ms_fit()]).
 #' @param switching_formula Optional switching formula (when fitted via [ms_fit()]).
 #'
@@ -46,6 +48,8 @@ MS_Model <- S7::new_class(
     indep = S7::new_property(S7::class_any, default = NULL),
     vcov = S7::new_property(S7::class_any, default = NULL),
     convergence = S7::new_property(S7::class_numeric, default = 0),
+    std_method = S7::new_property(S7::class_character, default = "hessian"),
+    optimizer = S7::new_property(S7::class_character, default = "BFGS"),
     formula = S7::new_property(S7::class_any, default = NULL),
     switching_formula = S7::new_property(S7::class_any, default = NULL)
   ),
@@ -53,8 +57,8 @@ MS_Model <- S7::new_class(
     if (length(self@k) != 1L || self@k < 2) {
       return("`k` must be a single integer >= 2.")
     }
-    if (length(self@distrib) != 1L || !(self@distrib %in% c("Normal", "t"))) {
-      return("`distrib` must be either 'Normal' or 't'.")
+    if (length(self@distrib) != 1L || !(self@distrib %in% c("Normal", "t", "GED"))) {
+      return("`distrib` must be 'Normal', 't', or 'GED'.")
     }
     if (!is.matrix(self@filtProb) || ncol(self@filtProb) != self@k) {
       return("`filtProb` must be a numeric matrix with `k` columns.")
@@ -97,8 +101,8 @@ MS_Simul <- S7::new_class(
     if (length(self@k) != 1L || self@k < 2) {
       return("`k` must be a single integer >= 2.")
     }
-    if (length(self@distrib) != 1L || !(self@distrib %in% c("Normal", "t"))) {
-      return("`distrib` must be either 'Normal' or 't'.")
+    if (length(self@distrib) != 1L || !(self@distrib %in% c("Normal", "t", "GED"))) {
+      return("`distrib` must be 'Normal', 't', or 'GED'.")
     }
     if (!is.matrix(self@trueStates) || ncol(self@trueStates) != self@k) {
       return("`trueStates` must be a numeric matrix with `k` columns.")
@@ -140,4 +144,106 @@ MS_Model_Summary <- S7::new_class(
     Coeff_Std = S7::class_list,
     stateDur = S7::class_numeric
   )
+)
+
+#' S7 Class for Multivariate Markov Switching Regression & MS-VAR Models
+#'
+#' Represents the output of [ms_fit_mv()] or [ms_var_fit()] (when `ncol(dep) > 1`).
+#'
+#' @param filtProb Numeric matrix (`nr x k`) of filtered state probabilities.
+#' @param smoothProb Numeric matrix (`nr x k`) of Kim-smoothed state probabilities.
+#' @param Coeff List of estimated parameters (`indep_nS` list, `indep_S` list,
+#'   `covMat` list of `k` covariance matrices, and `P`).
+#' @param condMean Numeric matrix (`nr x nEq`) of fitted conditional means.
+#' @param condStd Numeric matrix (`nr x nEq`) of fitted conditional standard deviations.
+#' @param LL Numeric scalar maximized log-likelihood.
+#' @param k Integer number of regimes (`>= 2`).
+#' @param nEq Integer number of dependent equations (`>= 2`).
+#' @param paramVec Numeric vector of estimated unconstrained parameters.
+#' @param stateDur Numeric vector of expected regime durations.
+#' @param nParameter Integer total number of estimated parameters.
+#' @param sizeModel List of model dimensions and metadata.
+#' @param dep Numeric matrix (`nr x nEq`) of dependent observations.
+#' @param indep List of `nEq` regressor matrices.
+#' @param vcov Optional variance-covariance matrix of free parameters.
+#' @param convergence Integer optimizer convergence code.
+#' @param diag_cov Logical indicating diagonal (`TRUE`) or full (`FALSE`) regime covariances.
+#' @param std_method Character SE method (`"hessian"` or `"opg"`).
+#' @param optimizer Character optimizer name.
+#'
+#' @return An S7 object of class `MS_MV_Model`.
+#' @export
+MS_MV_Model <- S7::new_class(
+  "MS_MV_Model",
+  properties = list(
+    filtProb = S7::class_numeric,
+    smoothProb = S7::class_numeric,
+    Coeff = S7::class_list,
+    condMean = S7::class_numeric,
+    condStd = S7::class_numeric,
+    LL = S7::class_numeric,
+    k = S7::class_numeric,
+    nEq = S7::class_numeric,
+    paramVec = S7::class_numeric,
+    stateDur = S7::class_numeric,
+    nParameter = S7::class_numeric,
+    sizeModel = S7::class_list,
+    dep = S7::class_numeric,
+    indep = S7::class_list,
+    vcov = S7::new_property(S7::class_any, default = NULL),
+    convergence = S7::new_property(S7::class_numeric, default = 0),
+    diag_cov = S7::new_property(S7::class_logical, default = TRUE),
+    std_method = S7::new_property(S7::class_character, default = "hessian"),
+    optimizer = S7::new_property(S7::class_character, default = "BFGS")
+  ),
+  validator = function(self) {
+    if (length(self@k) != 1L || self@k < 2) {
+      return("`k` must be a single integer >= 2.")
+    }
+    if (length(self@nEq) != 1L || self@nEq < 2) {
+      return("`nEq` must be a single integer >= 2.")
+    }
+    if (!is.matrix(self@filtProb) || ncol(self@filtProb) != self@k) {
+      return("`filtProb` must be a numeric matrix with `k` columns.")
+    }
+    NULL
+  }
+)
+
+#' S7 Class for Simulated Multivariate Markov Switching Processes
+#'
+#' Represents the output of [ms_simulate_mv()].
+#'
+#' @param nr Integer number of simulated observations.
+#' @param dep Numeric matrix (`nr x nEq`) of simulated dependent series.
+#' @param indep List of `nEq` regressor matrices.
+#' @param Coeff List of true parameters used for simulation.
+#' @param S List of `nEq` switching indicator vectors.
+#' @param trueStates Numeric matrix (`nr x k`) of one-hot true regime indicators.
+#' @param k Integer number of regimes.
+#' @param nEq Integer number of equations.
+#'
+#' @return An S7 object of class `MS_MV_Simul`.
+#' @export
+MS_MV_Simul <- S7::new_class(
+  "MS_MV_Simul",
+  properties = list(
+    nr = S7::class_numeric,
+    dep = S7::class_numeric,
+    indep = S7::class_list,
+    Coeff = S7::class_list,
+    S = S7::class_list,
+    trueStates = S7::class_numeric,
+    k = S7::class_numeric,
+    nEq = S7::class_numeric
+  ),
+  validator = function(self) {
+    if (length(self@k) != 1L || self@k < 2) {
+      return("`k` must be a single integer >= 2.")
+    }
+    if (length(self@nEq) != 1L || self@nEq < 2) {
+      return("`nEq` must be a single integer >= 2.")
+    }
+    NULL
+  }
 )

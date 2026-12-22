@@ -8,6 +8,15 @@
 \description{
 Provides functions for maximum likelihood estimation, simulation, and forecasting of univariate Markov switching regression models. Supports arbitrary numbers of regimes, switching and non-switching explanatory variables, Normal and Student-t error distributions, formula and matrix interfaces, S7 model objects, and C++-accelerated Hamilton filtering and Kim smoothing.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://msperlin.github.io/fMarkovSwitching/}
+  \item \url{https://github.com/msperlin/fMarkovSwitching}
+  \item Report bugs at \url{https://github.com/msperlin/fMarkovSwitching/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Marcelo Perlin \email{marceloperlin@gmail.com}
 

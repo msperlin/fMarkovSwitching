@@ -21,7 +21,7 @@ ms_simulate(nr, coeff, k = 2L, dist = "Normal")
 
 \item{k}{Integer number of regimes (\verb{>= 2}).}
 
-\item{dist}{Error distribution: \code{"Normal"} or \code{"t"}.}
+\item{dist}{Error distribution: \code{"Normal"}, \code{"t"}, or \code{"GED"}.}
 }
 \value{
 An S7 object of class \link{MS_Simul}.
