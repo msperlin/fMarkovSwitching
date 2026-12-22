@@ -8,6 +8,173 @@ ms_state_colors <- function(k) {
   c(base_colors, extra[seq_len(k - length(base_colors))])
 }
 
+ms_time_axis <- function(object) {
+  if (!is.null(object@time_index) && length(object@time_index) == object@sizeModel$nr) {
+    return(object@time_index)
+  }
+  seq_len(object@sizeModel$nr)
+}
+
+# Build contiguous [xmin, xmax] shading intervals where smoothProb[, regime] >= threshold
+ms_regime_spans <- function(time_vec, prob_vec, threshold = 0.5) {
+  flag <- !is.na(prob_vec) & (prob_vec >= threshold)
+  n <- length(flag)
+  if (!any(flag)) {
+    return(data.frame(xmin = time_vec[0], xmax = time_vec[0]))
+  }
+  r <- rle(flag)
+  ends <- cumsum(r$lengths)
+  starts <- ends - r$lengths + 1L
+  keep <- which(r$values)
+  xmin <- time_vec[starts[keep]]
+  xmax <- time_vec[pmin(ends[keep] + 1L, n)]
+  data.frame(xmin = xmin, xmax = xmax)
+}
+
+# Internal tidy parameter table used by both tidy() and confint()
+ms_param_table_uni <- function(x) {
+  nr <- x@sizeModel$nr
+  df_res <- max(1, nr - x@nParameter)
+  k <- x@k
+  S_S <- x@sizeModel$S_S
+  S_nS <- x@sizeModel$S_nS
+  col_names <- if (!is.null(x@indep) && !is.null(colnames(x@indep))) colnames(x@indep) else NULL
+  col_label <- function(idx) {
+    if (!is.null(col_names) && nzchar(col_names[idx])) col_names[idx] else sprintf("x%d", idx)
+  }
+
+  terms_v <- character(0)
+  regime_v <- character(0)
+  est_v <- numeric(0)
+  se_v <- numeric(0)
+
+  if (length(S_nS) > 0L) {
+    for (i in seq_along(S_nS)) {
+      terms_v <- c(terms_v, col_label(S_nS[i]))
+      regime_v <- c(regime_v, "all")
+      est_v <- c(est_v, as.numeric(x@Coeff$indep_nS[i]))
+      se_v <- c(se_v, as.numeric(x@Coeff_Std$indep_nS[i]))
+    }
+  }
+  for (i in seq_along(S_S)) {
+    for (j in seq_len(k)) {
+      terms_v <- c(terms_v, sprintf("%s [R%d]", col_label(S_S[i]), j))
+      regime_v <- c(regime_v, sprintf("Regime %d", j))
+      est_v <- c(est_v, as.numeric(x@Coeff$indep_S[i, j]))
+      se_v <- c(se_v, as.numeric(x@Coeff_Std$indep_S[i, j]))
+    }
+  }
+  for (j in seq_len(k)) {
+    terms_v <- c(terms_v, sprintf("sigma [R%d]", j))
+    regime_v <- c(regime_v, sprintf("Regime %d", j))
+    est_v <- c(est_v, as.numeric(x@Coeff$sigma[1L, j]))
+    se_v <- c(se_v, as.numeric(x@Coeff_Std$sigma[1L, j]))
+  }
+  if (x@distrib == "t" && !is.null(x@Coeff$v)) {
+    for (j in seq_len(k)) {
+      terms_v <- c(terms_v, sprintf("v [R%d]", j))
+      regime_v <- c(regime_v, sprintf("Regime %d", j))
+      est_v <- c(est_v, as.numeric(x@Coeff$v[1L, j]))
+      se_v <- c(se_v, as.numeric(x@Coeff_Std$v[1L, j]))
+    }
+  }
+  if (x@distrib == "GED" && !is.null(x@Coeff$K)) {
+    for (j in seq_len(k)) {
+      terms_v <- c(terms_v, sprintf("K [R%d]", j))
+      regime_v <- c(regime_v, sprintf("Regime %d", j))
+      est_v <- c(est_v, as.numeric(x@Coeff$K[1L, j]))
+      se_v <- c(se_v, as.numeric(x@Coeff_Std$K[1L, j]))
+    }
+  }
+  if (!isTRUE(x@sizeModel$has_tvtp)) {
+    for (j in seq_len(k)) {
+      for (i in seq_len(k)) {
+        terms_v <- c(terms_v, sprintf("P[%d|%d]", i, j))
+        regime_v <- c(regime_v, sprintf("R%d -> R%d", j, i))
+        est_v <- c(est_v, as.numeric(x@Coeff$P[i, j]))
+        se_v <- c(se_v, as.numeric(x@Coeff_Std$P[i, j]))
+      }
+    }
+  }
+
+  stat_v <- est_v / se_v
+  p_v <- 2 * (1 - stats::pt(abs(stat_v), df = df_res))
+  data.frame(
+    term = terms_v,
+    regime = regime_v,
+    estimate = est_v,
+    std.error = se_v,
+    statistic = stat_v,
+    p.value = p_v,
+    stringsAsFactors = FALSE
+  )
+}
+
+ms_param_table_mv <- function(x) {
+  nr <- x@sizeModel$nr
+  df_res <- max(1, nr - x@nParameter)
+  k <- x@k
+  nEq <- x@nEq
+  eq_names <- if (!is.null(x@sizeModel$eq_names)) x@sizeModel$eq_names else sprintf("Eq%d", seq_len(nEq))
+  has_se <- length(x@Coeff_Std) > 0L
+
+  eq_v <- character(0)
+  terms_v <- character(0)
+  regime_v <- character(0)
+  est_v <- numeric(0)
+  se_v <- numeric(0)
+
+  for (eq in seq_len(nEq)) {
+    S_eq <- x@sizeModel$S[[eq]]
+    S_S <- which(S_eq == 1)
+    S_nS <- which(S_eq == 0)
+    cn <- colnames(x@indep[[eq]])
+    clab <- function(idx) if (!is.null(cn) && nzchar(cn[idx])) cn[idx] else sprintf("x%d", idx)
+    if (length(S_nS) > 0L) {
+      for (i in seq_along(S_nS)) {
+        eq_v <- c(eq_v, eq_names[eq])
+        terms_v <- c(terms_v, sprintf("%s:%s", eq_names[eq], clab(S_nS[i])))
+        regime_v <- c(regime_v, "all")
+        est_v <- c(est_v, as.numeric(x@Coeff$indep_nS[[eq]][i]))
+        se_v <- c(se_v, if (has_se) as.numeric(x@Coeff_Std$indep_nS[[eq]][i]) else NA_real_)
+      }
+    }
+    if (length(S_S) > 0L) {
+      for (i in seq_along(S_S)) {
+        for (j in seq_len(k)) {
+          eq_v <- c(eq_v, eq_names[eq])
+          terms_v <- c(terms_v, sprintf("%s:%s [R%d]", eq_names[eq], clab(S_S[i]), j))
+          regime_v <- c(regime_v, sprintf("Regime %d", j))
+          est_v <- c(est_v, as.numeric(x@Coeff$indep_S[[eq]][i, j]))
+          se_v <- c(se_v, if (has_se) as.numeric(x@Coeff_Std$indep_S[[eq]][i, j]) else NA_real_)
+        }
+      }
+    }
+  }
+  for (j in seq_len(k)) {
+    for (i in seq_len(k)) {
+      eq_v <- c(eq_v, "transition")
+      terms_v <- c(terms_v, sprintf("P[%d|%d]", i, j))
+      regime_v <- c(regime_v, sprintf("R%d -> R%d", j, i))
+      est_v <- c(est_v, as.numeric(x@Coeff$P[i, j]))
+      se_v <- c(se_v, if (has_se && !is.null(x@Coeff_Std$P)) as.numeric(x@Coeff_Std$P[i, j]) else NA_real_)
+    }
+  }
+
+  stat_v <- est_v / se_v
+  p_v <- 2 * (1 - stats::pt(abs(stat_v), df = df_res))
+  data.frame(
+    equation = eq_v,
+    term = terms_v,
+    regime = regime_v,
+    estimate = est_v,
+    std.error = se_v,
+    statistic = stat_v,
+    p.value = p_v,
+    stringsAsFactors = FALSE
+  )
+}
+
 # Internal helper to compute state means for a fitted MS_Model
 ms_state_means <- function(object) {
   if (is.null(object@indep)) {
@@ -288,9 +455,30 @@ S7::method(residuals, MS_Model) <- function(object, type = c("response", "predic
 S7::method(logLik, MS_Model) <- function(object, ...) {
   val <- object@LL
   attr(val, "df") <- object@nParameter
-  attr(val, "nobs") <- object@sizeModel$nr
+  n_eff <- if (!is.null(object@dep)) sum(!is.na(object@dep)) else object@sizeModel$nr
+  attr(val, "nobs") <- as.integer(n_eff)
   class(val) <- "logLik"
   val
+}
+
+S7::method(nobs, MS_Model) <- function(object, ...) {
+  if (!is.null(object@dep)) {
+    return(as.integer(sum(!is.na(object@dep))))
+  }
+  as.integer(object@sizeModel$nr)
+}
+
+S7::method(confint, MS_Model) <- function(object, parm, level = 0.95, ...) {
+  tbl <- ms_param_table_uni(object)
+  a <- (1 - level) / 2
+  z <- stats::qnorm(1 - a)
+  ci <- cbind(tbl$estimate - z * tbl$std.error, tbl$estimate + z * tbl$std.error)
+  rownames(ci) <- tbl$term
+  colnames(ci) <- sprintf("%.1f %%", 100 * c(a, 1 - a))
+  if (!missing(parm)) {
+    ci <- ci[parm, , drop = FALSE]
+  }
+  ci
 }
 
 S7::method(predict, MS_Model) <- function(object, newdata = NULL, n_ahead = 1L, ...) {
@@ -301,13 +489,15 @@ S7::method(plot, MS_Model) <- function(x, ...) {
   k <- x@k
   col <- ms_state_colors(k)
   state_labels <- sprintf("State %i", seq_len(k))
+  t_ax <- ms_time_axis(x)
 
   old_par <- graphics::par(no.readonly = TRUE)
   on.exit(graphics::par(old_par), add = TRUE)
   graphics::par(mfrow = c(2, 2))
 
   graphics::matplot(
-    x@filtProb,
+    x = t_ax,
+    y = x@filtProb,
     xlab = "Time",
     ylab = "Filtered Probabilities",
     type = "l",
@@ -318,7 +508,8 @@ S7::method(plot, MS_Model) <- function(x, ...) {
   graphics::legend("topright", state_labels, col = col, lty = 1)
 
   graphics::matplot(
-    x@smoothProb,
+    x = t_ax,
+    y = x@smoothProb,
     xlab = "Time",
     ylab = "Smoothed Probabilities",
     type = "l",
@@ -329,7 +520,8 @@ S7::method(plot, MS_Model) <- function(x, ...) {
   graphics::legend("topright", state_labels, col = col, lty = 1)
 
   graphics::plot(
-    x@condMean,
+    x = t_ax,
+    y = as.numeric(x@condMean),
     xlab = "Time",
     ylab = "Fitted Conditional Mean",
     type = "l"
@@ -337,7 +529,8 @@ S7::method(plot, MS_Model) <- function(x, ...) {
   graphics::title("Fitted Conditional Mean")
 
   graphics::plot(
-    x@condStd,
+    x = t_ax,
+    y = as.numeric(x@condStd),
     xlab = "Time",
     ylab = "Conditional Standard Deviation",
     type = "l"
@@ -461,17 +654,53 @@ S7::method(plot, MS_Simul) <- function(x, ...) {
 
 .ext_autoplot <- S7::new_external_generic("ggplot2", "autoplot", "object")
 
-S7::method(.ext_autoplot, MS_Model) <- function(object, type = c("smooth", "filtered"), ...) {
+S7::method(.ext_autoplot, MS_Model) <- function(object, type = c("smooth", "filtered", "regimes"),
+                                                regime = 1L, threshold = 0.5, ...) {
   if (!requireNamespace("ggplot2", quietly = TRUE)) {
     cli::cli_abort("Package {.pkg ggplot2} is required for {.fn autoplot}.")
   }
   type <- match.arg(type)
-  probs <- if (type == "smooth") object@smoothProb else object@filtProb
-  nr <- nrow(probs)
-  k <- ncol(probs)
+  t_ax <- ms_time_axis(object)
+  nr <- object@sizeModel$nr
+  k <- object@k
 
+  if (type == "regimes") {
+    if (is.null(object@dep)) {
+      cli::cli_abort("Dependent series {.field dep} must be stored on {.cls MS_Model} for `type = 'regimes'`.")
+    }
+    regime <- as.integer(regime)
+    if (regime < 1L || regime > k) {
+      cli::cli_abort("`regime` must be between 1 and {k}.")
+    }
+    df_series <- data.frame(time = t_ax, value = as.numeric(object@dep))
+    spans <- ms_regime_spans(t_ax, object@smoothProb[, regime], threshold = threshold)
+
+    time <- value <- xmin <- xmax <- NULL
+    p <- ggplot2::ggplot(df_series, ggplot2::aes(x = time, y = value))
+    if (nrow(spans) > 0L) {
+      p <- p + ggplot2::geom_rect(
+        data = spans,
+        ggplot2::aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf),
+        inherit.aes = FALSE,
+        fill = ms_state_colors(k)[regime],
+        alpha = 0.22
+      )
+    }
+    return(
+      p +
+        ggplot2::geom_line(linewidth = 0.5, na.rm = TRUE) +
+        ggplot2::labs(
+          title = sprintf("Series with Regime %d Shading (Smoothed P >= %.2f)", regime, threshold),
+          x = "Time",
+          y = "Value"
+        ) +
+        ggplot2::theme_minimal()
+    )
+  }
+
+  probs <- if (type == "smooth") object@smoothProb else object@filtProb
   df <- data.frame(
-    time = rep(seq_len(nr), times = k),
+    time = rep(t_ax, times = k),
     probability = as.numeric(probs),
     state = factor(rep(sprintf("State %d", seq_len(k)), each = nr))
   )
@@ -602,9 +831,8 @@ S7::method(.ext_glance, MS_Model) <- function(x, ...) {
 }
 
 S7::method(.ext_augment, MS_Model) <- function(x, ...) {
-  nr <- x@sizeModel$nr
   df <- data.frame(
-    .time = seq_len(nr),
+    .time = ms_time_axis(x),
     .fitted = as.numeric(x@condMean),
     .cond_std = as.numeric(x@condStd),
     .state = apply(x@smoothProb, 1L, which.max)
@@ -888,9 +1116,26 @@ S7::method(residuals, MS_MV_Model) <- function(object, type = c("response", "pre
 S7::method(logLik, MS_MV_Model) <- function(object, ...) {
   val <- object@LL
   attr(val, "df") <- object@nParameter
-  attr(val, "nobs") <- object@sizeModel$nr
+  attr(val, "nobs") <- as.integer(object@sizeModel$nr)
   class(val) <- "logLik"
   val
+}
+
+S7::method(nobs, MS_MV_Model) <- function(object, ...) {
+  as.integer(object@sizeModel$nr)
+}
+
+S7::method(confint, MS_MV_Model) <- function(object, parm, level = 0.95, ...) {
+  tbl <- ms_param_table_mv(object)
+  a <- (1 - level) / 2
+  z <- stats::qnorm(1 - a)
+  ci <- cbind(tbl$estimate - z * tbl$std.error, tbl$estimate + z * tbl$std.error)
+  rownames(ci) <- tbl$term
+  colnames(ci) <- sprintf("%.1f %%", 100 * c(a, 1 - a))
+  if (!missing(parm)) {
+    ci <- ci[parm, , drop = FALSE]
+  }
+  ci
 }
 
 S7::method(predict, MS_MV_Model) <- function(object, newdata = NULL, n_ahead = 1L, ...) {
@@ -901,17 +1146,18 @@ S7::method(plot, MS_MV_Model) <- function(x, ...) {
   k <- x@k
   col <- ms_state_colors(k)
   state_labels <- sprintf("State %i", seq_len(k))
+  t_ax <- ms_time_axis(x)
 
   old_par <- graphics::par(no.readonly = TRUE)
   on.exit(graphics::par(old_par), add = TRUE)
   graphics::par(mfrow = c(2, 1))
 
-  graphics::matplot(x@filtProb, xlab = "Time", ylab = "Filtered Probabilities",
+  graphics::matplot(x = t_ax, y = x@filtProb, xlab = "Time", ylab = "Filtered Probabilities",
                     type = "l", lty = 1, col = col)
   graphics::title("Filtered Probabilities")
   graphics::legend("topright", state_labels, col = col, lty = 1)
 
-  graphics::matplot(x@smoothProb, xlab = "Time", ylab = "Smoothed Probabilities",
+  graphics::matplot(x = t_ax, y = x@smoothProb, xlab = "Time", ylab = "Smoothed Probabilities",
                     type = "l", lty = 1, col = col)
   graphics::title("Smoothed Probabilities")
   graphics::legend("topright", state_labels, col = col, lty = 1)
@@ -919,16 +1165,54 @@ S7::method(plot, MS_MV_Model) <- function(x, ...) {
   invisible(x)
 }
 
-S7::method(.ext_autoplot, MS_MV_Model) <- function(object, type = c("smooth", "filtered"), ...) {
+S7::method(.ext_autoplot, MS_MV_Model) <- function(object, type = c("smooth", "filtered", "regimes"),
+                                                   regime = 1L, threshold = 0.5, ...) {
   if (!requireNamespace("ggplot2", quietly = TRUE)) {
     cli::cli_abort("Package {.pkg ggplot2} is required for {.fn autoplot}.")
   }
   type <- match.arg(type)
+  t_ax <- ms_time_axis(object)
+  nr <- object@sizeModel$nr
+  k <- object@k
+
+  if (type == "regimes") {
+    regime <- as.integer(regime)
+    if (regime < 1L || regime > k) {
+      cli::cli_abort("`regime` must be between 1 and {k}.")
+    }
+    eq_names <- if (!is.null(object@sizeModel$eq_names)) object@sizeModel$eq_names else sprintf("Eq%d", seq_len(object@nEq))
+    df_s <- data.frame(
+      time = rep(t_ax, times = object@nEq),
+      value = as.numeric(object@dep),
+      series = factor(rep(eq_names, each = nr), levels = eq_names)
+    )
+    spans <- ms_regime_spans(t_ax, object@smoothProb[, regime], threshold = threshold)
+    time <- value <- xmin <- xmax <- NULL
+    p <- ggplot2::ggplot(df_s, ggplot2::aes(x = time, y = value))
+    if (nrow(spans) > 0L) {
+      p <- p + ggplot2::geom_rect(
+        data = spans,
+        ggplot2::aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf),
+        inherit.aes = FALSE,
+        fill = ms_state_colors(k)[regime],
+        alpha = 0.22
+      )
+    }
+    return(
+      p +
+        ggplot2::geom_line(linewidth = 0.5) +
+        ggplot2::facet_wrap(~ series, scales = "free_y", ncol = 1L) +
+        ggplot2::labs(
+          title = sprintf("Multivariate Series with Regime %d Shading (Smoothed P >= %.2f)", regime, threshold),
+          x = "Time", y = "Value"
+        ) +
+        ggplot2::theme_minimal()
+    )
+  }
+
   probs <- if (type == "smooth") object@smoothProb else object@filtProb
-  nr <- nrow(probs)
-  k <- ncol(probs)
   df <- data.frame(
-    time = rep(seq_len(nr), times = k),
+    time = rep(t_ax, times = k),
     probability = as.numeric(probs),
     state = factor(rep(sprintf("State %d", seq_len(k)), each = nr))
   )

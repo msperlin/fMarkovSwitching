@@ -1,0 +1,136 @@
+---
+title: "Model Selection, Diagnostics, and Robust Inference"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Model Selection, Diagnostics, and Robust Inference}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+Choosing the right number of regimes $k$ and error distribution—and verifying
+that a fitted Markov switching model is well-specified—requires specialized
+tools beyond standard linear regression diagnostics. This vignette walks
+through:
+
+1. Automated model selection grids (`ms_select()`) with AIC, BIC, HQIC, and ICL
+2. Robust QML sandwich standard errors (`std_method = "sandwich"`), `confint()`, and `nobs()`
+3. Global Viterbi state decoding (`ms_viterbi()`) vs. marginal smoothed probabilities
+4. Predictive density calibration via Probability Integral Transforms (`ms_pit()`)
+5. Residual and Hamilton (1996) score-based specification tests (`ms_spec_tests()`)
+
+```{r setup}
+library(fMarkovSwitching)
+```
+
+## 1. Automated Model Selection Grid (`ms_select()`)
+
+Standard BIC often favors adding extra regimes when returns exhibit heavy tails.
+`ms_select()` fits a grid across candidate regime counts `k` (including the
+single-regime `k = 1` baseline) and distributions (`"Normal"`, `"t"`, `"GED"`),
+and reports **AIC**, **BIC**, **HQIC**, **RCM**, and the **Integrated Completed
+Likelihood (ICL)**:
+
+$$\text{ICL} = \text{BIC} - 2 \sum_{t=1}^T \sum_{j=1}^k \hat{p}_{t,j} \log(\hat{p}_{t,j})$$
+
+Because ICL adds an entropy penalty for ambiguous regime assignments, it favors
+parsimonious models with sharply separated regimes.
+
+```{r select-grid}
+data(sp500_monthly)
+df_sp <- sp500_monthly[1:250, ]
+
+sel <- ms_select(
+  ret ~ 1,
+  data = df_sp,
+  switching = ~ 1,
+  k = 1:2,
+  dist = c("Normal", "t"),
+  criterion = "ICL",
+  sort_regimes = "sigma"
+)
+print(sel)
+
+# Access the winning model directly
+best_fit <- sel$best
+```
+
+## 2. QML Sandwich Standard Errors, `confint()`, and `nobs()`
+
+When the conditional error distribution may be slightly misspecified,
+Huber–White quasi-maximum likelihood (QML) **sandwich** standard errors
+($H^{-1} J H^{-1}$) provide more reliable inference than pure Hessian or OPG
+covariance estimates:
+
+```{r sandwich-ci}
+fit_sand <- ms_fit(
+  ret ~ 1,
+  data = df_sp,
+  switching = ~ 1,
+  k = 2,
+  dist = "Normal",
+  std_method = "sandwich",
+  sort_regimes = "sigma"
+)
+
+nobs(fit_sand)
+confint(fit_sand, level = 0.95)
+```
+
+## 3. Global Viterbi Decoding (`ms_viterbi()`)
+
+Marginal smoothed probabilities (`fit@smoothProb`) maximize pointwise state
+accuracy at each $t$, whereas `ms_viterbi()` uses log-space dynamic programming
+in C to compute the single globally most likely regime path
+$\arg\max_{S_{1:T}} P(S_{1:T} \mid Y_{1:T})$:
+
+```{r viterbi}
+v_path <- ms_viterbi(fit_sand)
+smooth_argmax <- apply(fit_sand@smoothProb, 1L, which.max)
+
+table(Viterbi = v_path, SmoothedArgmax = smooth_argmax)
+```
+
+## 4. Predictive Density Calibration (`ms_pit()`)
+
+To test whether the predictive mixture distribution is well-calibrated,
+`ms_pit()` computes the 1-step-ahead Probability Integral Transform
+$u_t = F(y_t \mid \mathcal{F}_{t-1})$ and normal quantile residuals
+$z_t = \Phi^{-1}(u_t)$:
+
+```{r pit}
+pit <- ms_pit(fit_sand, lags = 4)
+print(pit)
+
+# Visual check: PIT histogram should be roughly uniform on [0, 1]
+hist(
+  pit$pit,
+  breaks = 10,
+  probability = TRUE,
+  main = "1-Step-Ahead Predictive PIT Histogram",
+  xlab = "PIT (u_t)",
+  col = "#DCEEFB",
+  border = "#0072B2"
+)
+abline(h = 1, lty = 2, col = "#D55E00", lwd = 2)
+```
+
+## 5. Specification Tests (`ms_spec_tests()`)
+
+Finally, `ms_spec_tests()` combines Ljung–Box tests on standardized 1-step
+prediction residuals (and their squares) with Hamilton (1996) LM tests for
+remaining autocorrelation, omitted ARCH effects, and Markov transition
+misspecification:
+
+```{r spec-tests}
+spec <- ms_spec_tests(fit_sand, lags = 4)
+print(spec)
+```

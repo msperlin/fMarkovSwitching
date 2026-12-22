@@ -446,25 +446,23 @@ unpack_display_se <- function(se_display, spec) {
 
 compute_log_densities <- function(dep, indep_S, indep_nS, Coeff, k, dist) {
   nr <- length(dep)
-  condMean <- matrix(0, nrow = nr, ncol = k)
-  log_lik <- matrix(0, nrow = nr, ncol = k)
-
   nS_part <- if (ncol(indep_nS) > 0L) as.numeric(indep_nS %*% Coeff$indep_nS) else rep(0, nr)
+  condMean <- indep_S %*% Coeff$indep_S + nS_part
 
-  for (j in seq_len(k)) {
-    condMean[, j] <- as.numeric(indep_S %*% Coeff$indep_S[, j]) + nS_part
-    resid <- as.numeric(dep) - condMean[, j]
-    sig <- Coeff$sigma[1L, j]
-    if (dist == "Normal") {
-      log_lik[, j] <- stats::dnorm(resid, mean = 0, sd = sig, log = TRUE)
-    } else if (dist == "t") {
-      df_j <- Coeff$v[1L, j]
-      log_lik[, j] <- stats::dt(resid / sig, df = df_j, log = TRUE) - log(sig)
-    } else {
-      K_j <- Coeff$K[1L, j]
-      log_lik[, j] <- -0.5 * abs(resid / sig)^(1 / K_j) - (K_j + 1) * log(2) - log(sig) - lgamma(K_j + 1)
-    }
+  dparam <- if (dist == "t") {
+    as.numeric(Coeff$v)
+  } else if (dist == "GED") {
+    as.numeric(Coeff$K)
+  } else {
+    rep(0, k)
   }
+  log_lik <- univariate_log_densities_cpp(
+    dep = as.numeric(dep),
+    cond_mean = condMean,
+    sigma = as.numeric(Coeff$sigma),
+    dist_param = dparam,
+    dist = dist
+  )
 
   list(condMean = condMean, log_lik = log_lik)
 }

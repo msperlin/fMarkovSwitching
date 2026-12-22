@@ -6,12 +6,30 @@ Originally written by Marcelo Perlin as an R translation of the MATLAB [`MS_Regr
 
 ## Features
 
-- **Modern S7 OOP & Tidy Ecosystem**: `MS_Model`, `MS_Simul`, `MS_Model_Summary`, `MS_MV_Model`, and `MS_MV_Simul` S7 classes with property validation, standard R generics (`print()`, `summary()`, `dim()`, `coef()`, `vcov()`, `fitted()`, `residuals()`, `logLik()`, `AIC()`, `BIC()`, `predict()`, `plot()`, `ggplot2::autoplot()`), and `generics` methods (`tidy()`, `glance()`, `augment()`).
+- **Modern S7 OOP & Tidy Ecosystem**: `MS_Model`, `MS_Simul`, `MS_Model_Summary`, `MS_MV_Model`, and `MS_MV_Simul` S7 classes with property validation, standard R generics (`print()`, `summary()`, `dim()`, `coef()`, `vcov()`, `confint()`, `nobs()`, `fitted()`, `residuals()`, `logLik()`, `AIC()`, `BIC()`, `predict()`, `plot()`, `ggplot2::autoplot()`), and `generics` methods (`tidy()`, `glance()`, `augment()`).
 - **Univariate, Multivariate & MS-VAR Models**: Fit univariate models with `ms_fit()` / `ms_fit_matrix()`, multivariate systems with full or diagonal regime covariance matrices via `ms_fit_mv()`, and Krolzig-style MS-AR / MS-VAR systems (`switching = "all"`, `"intercept"`, `"ar"`) via `ms_var_fit()`, plus full backward compatibility for `MS_Regress_Fit()`, `MS_Regress_Simul()`, `MS_Regress_For()`, and `MS_Regress_Lik()`.
-- **Flexible Distributions, TVTP & Constraints**: Supports `"Normal"`, `"t"`, and `"GED"` (Generalized Error Distribution) innovations, Time-Varying Transition Probabilities (`tvtp = ~ z1 + z2`), optional non-switching variance (`switching_sigma = FALSE`) and tail parameters (`switching_dist = FALSE`), fixed-parameter constraints (`const_coeff`), selectable optimizers (`"BFGS"`, `"Nelder-Mead"`, `"nlminb"`, `"EM"`, `"EM-BFGS"`), and Delta-method Hessian or OPG/BHHH standard errors (`std_method = "hessian"` or `"opg"`).
-- **C Acceleration**: Numerically stable log-space Hamilton filter (with ergodic initialization and full $t = 1 \dots T$ likelihood), backward Kim (1994) smoother, TVTP filter/smoother, MVN log-density, and Markov state simulator implemented in pure C (`src/hamilton_filter.c`) with zero external build dependencies.
-- **Diagnostics & Regime Ordering**: Includes Ang & Bekaert's (2002) Regime Classification Measure (`ms_rcm()`), parametric bootstrap Likelihood Ratio Test (`ms_lr_test()`), regime label ordering (`ms_order_regimes()`), and optional parallel multi-start estimation (`n_starts`, `parallel = TRUE`).
-- **Dynamic & Multi-Step Forecasting**: 1-step and *h*-step ahead conditional mean, Law-of-Total-Variance volatility/covariance, and regime probability forecasts via `ms_forecast()`, `ms_forecast_mv()`, and `predict()`, including recursive analytic and Monte Carlo dynamic forecasting for MS-AR and MS-VAR models.
+- **Flexible Distributions, TVTP, Constraints & Missing Data**: Supports `"Normal"`, `"t"`, and `"GED"` (Generalized Error Distribution) innovations, Time-Varying Transition Probabilities (`tvtp = ~ z1 + z2`), optional non-switching variance (`switching_sigma = FALSE`) and tail parameters (`switching_dist = FALSE`), fixed-parameter constraints (`const_coeff`), native `NA` handling in the Hamilton filter, selectable optimizers (`"BFGS"`, `"Nelder-Mead"`, `"nlminb"`, `"EM"`, `"EM-BFGS"`), and Delta-method Hessian, OPG/BHHH, or Huber–White QML **sandwich** standard errors (`std_method = "hessian"`, `"opg"`, `"sandwich"`).
+- **C Acceleration**: Numerically stable log-space Hamilton filter (with ergodic initialization, native `NA` propagation, and full $t = 1 \dots T$ likelihood), backward Kim (1994) smoother, log-space **Viterbi decoder** (`ms_viterbi()`), TVTP filter/smoother, univariate & MVN log-densities, and Markov state simulator implemented in pure C (`src/hamilton_filter.c`) with zero external build dependencies.
+- **Model Selection & Diagnostics**: Automated model selection grids (`ms_select()`) ranking `k = 1:K` and distributions by AIC, BIC, HQIC, and **ICL** (Integrated Completed Likelihood); Ang & Bekaert's (2002) Regime Classification Measure (`ms_rcm()`); parametric bootstrap Likelihood Ratio Test (`ms_lr_test()`); 1-step-ahead **PIT density calibration** (`ms_pit()`); Hamilton (1996) & Ljung–Box **specification tests** (`ms_spec_tests()`); regime ordering (`ms_order_regimes()`); and optional parallel multi-start estimation (`n_starts`, `parallel = TRUE`).
+- **Real-Time Filtering, Tail Risk & Out-of-Sample Scoring**: Out-of-sample filtering on frozen parameters via `ms_filter()`; 1-step and *h*-step ahead conditional mean, Law-of-Total-Variance volatility/covariance, regime probabilities, **predictive mixture quantiles**, **Value-at-Risk (VaR)**, and **Expected Shortfall (ES)** via `ms_forecast()`; out-of-sample **Log Predictive Score & CRPS** via `ms_score()`; and automatic `Date`/`ts`/`xts` time-index preservation with NBER-style recession/regime shading (`autoplot(fit, type = "regimes")`).
+
+## Comparison with Other R Packages
+
+| Feature | `fMarkovSwitching` | `MSwM` | `MSGARCH` | `depmixS4` | `NHMSAR` |
+|---|:---:|:---:|:---:|:---:|:---:|
+| General MS regression (switching & non-switching $X$) | **Yes** (formula & matrix) | Yes (`lm`/`glm`) | No (volatility focus) | Yes (GLM responses) | AR focus |
+| Multivariate MS regression & MS-VAR | **Yes** (`ms_fit_mv`, `ms_var_fit`) | No | No (univariate) | Yes (independent/MVN) | Yes (MS-AR) |
+| Error distributions | **Normal, Student-*t*, GED** | Normal, GLM | Normal, *t*, GED, skewed | GLM families | Normal |
+| Time-varying transition probabilities (TVTP) | **Yes** (`tvtp = ~ z`) | No | No | Yes (`transition = ~ z`) | Yes (non-homog.) |
+| Native missing-data (`NA`) handling in filter | **Yes** (C Hamilton filter) | No | No | Yes | No |
+| Out-of-sample real-time filtering (`ms_filter`) | **Yes** (frozen params) | No | Yes (`State()`) | Partial | No |
+| Viterbi global state decoding (`ms_viterbi`) | **Yes** (C) | No | Yes | Yes | No |
+| Quantile, VaR, ES & density scoring (LogS / CRPS) | **Yes** (`ms_forecast`, `ms_score`) | No | Yes (VaR/ES) | No | No |
+| Model selection grid with ICL (`ms_select`) | **Yes** (AIC/BIC/HQIC/ICL) | Manual | Manual | Manual | Manual |
+| Diagnostics (RCM, Bootstrap LR, PIT, Hamilton LM) | **Yes** | Residual plots | PIT / Backtest | LogLik / AIC / BIC | Basic |
+| Standard errors (Hessian, OPG, QML Sandwich, `confint`) | **Yes** (all 3 + Delta method) | Hessian | Hessian / MCMC | Hessian / finite-diff | Hessian |
+| Compiled backend (zero external C++ deps) | **Pure C** | Pure R | C++ (`Rcpp`) | Pure R / C | Pure R / C |
+| Modern S7 classes, `tidy`/`glance`/`augment`, `autoplot` | **Yes** (incl. regime shading) | S4 | S3 | S4 | S3 |
 
 ## Model Specification
 
@@ -83,9 +101,21 @@ coef(fit)
 fitted(fit)
 residuals(fit)
 
-# Multi-step forecast
+# Multi-step forecast with predictive quantiles, VaR, and Expected Shortfall
 new_df <- data.frame(x1 = indep[251:255, 2], x2 = indep[251:255, 3])
-predict(fit, newdata = new_df, n_ahead = 5)
+ms_forecast(fit, newdata = new_df, n_ahead = 5,
+            quantiles = c(0.05, 0.50, 0.95), var_level = 0.05)
+
+# Model selection, diagnostics, Viterbi decoding, and out-of-sample filtering
+sel <- ms_select(y ~ x1 + x2, data = df, switching = ~ 1, k = 1:2, dist = c("Normal", "t"))
+ms_viterbi(fit)
+ms_pit(fit)
+ms_spec_tests(fit)
+confint(fit)
+
+oos_df <- data.frame(y = dep[251:300], x1 = indep[251:300, 2], x2 = indep[251:300, 3])
+ms_filter(fit, newdata = oos_df)
+ms_score(fit, newdata = oos_df)
 ```
 
 ### Legacy Matrix Interface
@@ -112,6 +142,8 @@ For fuller walkthroughs, see the package vignettes:
 - `vignette("estimation-and-forecasting", package = "fMarkovSwitching")`
 - `vignette("simulation-and-regimes", package = "fMarkovSwitching")`
 - `vignette("advanced-models", package = "fMarkovSwitching")`
+- `vignette("diagnostics-and-selection", package = "fMarkovSwitching")`
+- `vignette("filtering-risk-and-visualization", package = "fMarkovSwitching")`
 - `vignette("literature-replications", package = "fMarkovSwitching")`
 
 ## Practical Advice for Your Own Data

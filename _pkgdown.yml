@@ -14,6 +14,19 @@ reference:
       - ms_fit
       - ms_fit_matrix
       - ms_forecast
+      - ms_filter
+      - ms_score
+
+  - title: Diagnostics & Model Selection
+    desc: Model selection grids, regime ordering, Viterbi decoding, PIT calibration, and specification tests.
+    contents:
+      - ms_select
+      - ms_viterbi
+      - ms_rcm
+      - ms_lr_test
+      - ms_pit
+      - ms_spec_tests
+      - ms_order_regimes
 
   - title: Multivariate & MS-VAR Models
     desc: Multivariate Markov switching regressions and autoregressive / VAR wrappers.
@@ -67,4 +80,6 @@ articles:
       - estimation-and-forecasting
       - simulation-and-regimes
       - advanced-models
+      - diagnostics-and-selection
+      - filtering-risk-and-visualization
       - literature-replications

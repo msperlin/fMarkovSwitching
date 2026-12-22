@@ -29,7 +29,8 @@ MS_Model(
   predProb = NULL,
   init_prob = "ergodic",
   tvtp_formula = NULL,
-  tvtp_indep = NULL
+  tvtp_indep = NULL,
+  time_index = NULL
 )
 }
 \arguments{
@@ -70,7 +71,7 @@ deviations (including between-regime variance via the Law of Total Variance).}
 
 \item{convergence}{Integer optimizer convergence code (\code{0L} indicates convergence).}
 
-\item{std_method}{Character standard error estimator (\code{"hessian"} or \code{"opg"}).}
+\item{std_method}{Character standard error estimator (\code{"hessian"}, \code{"opg"}, or \code{"sandwich"}).}
 
 \item{optimizer}{Character optimization algorithm used (\code{"BFGS"}, \code{"Nelder-Mead"},
 \code{"nlminb"}, \code{"EM"}, or \code{"EM-BFGS"}).}
@@ -88,6 +89,9 @@ state probabilities.}
 \item{tvtp_formula}{Optional TVTP formula (when fitted via \code{\link[=ms_fit]{ms_fit()}}).}
 
 \item{tvtp_indep}{Optional numeric matrix of TVTP covariates.}
+
+\item{time_index}{Optional vector of observation timestamps (\code{Date}, \code{POSIXt},
+or numeric time index) preserved for plotting and \code{augment()}.}
 }
 \value{
 An S7 object of class \code{MS_Model}.

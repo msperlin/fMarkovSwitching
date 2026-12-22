@@ -70,3 +70,26 @@ simulate_states_cpp <- function(nr, P, u, init_prob = "ergodic") {
 mvn_log_density_cpp <- function(E, R_chol) {
   .Call(`_fMarkovSwitching_mvn_log_density_c`, E, R_chol)
 }
+
+viterbi_cpp <- function(log_lik, P, init_prob = NULL) {
+  ip <- resolve_init_prob(init_prob, P)
+  .Call(`_fMarkovSwitching_viterbi_c`, log_lik, P, ip)
+}
+
+viterbi_tvtp_cpp <- function(log_lik, P_arr, init_prob = NULL) {
+  P0 <- P_arr[, , 1L]
+  ip <- resolve_init_prob(init_prob, P0)
+  .Call(`_fMarkovSwitching_viterbi_tvtp_c`, log_lik, P_arr, ip)
+}
+
+univariate_log_densities_cpp <- function(dep, cond_mean, sigma, dist_param, dist) {
+  dcode <- switch(dist, Normal = 0L, t = 1L, GED = 2L, 0L)
+  .Call(
+    `_fMarkovSwitching_univariate_log_densities_c`,
+    as.double(dep),
+    cond_mean,
+    as.double(sigma),
+    as.double(dist_param),
+    dcode
+  )
+}

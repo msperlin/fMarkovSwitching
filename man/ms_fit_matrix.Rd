@@ -15,10 +15,11 @@ ms_fit_matrix(
   const_coeff = NULL,
   tvtp_indep = NULL,
   init_prob = "ergodic",
-  std_method = c("hessian", "opg"),
+  std_method = c("hessian", "opg", "sandwich"),
   optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
   n_starts = 1L,
   sort_regimes = FALSE,
+  time_index = NULL,
   parallel = FALSE,
   progress = FALSE,
   control = list()
@@ -55,7 +56,8 @@ Time-Varying Transition Probabilities (TVTP) via a multinomial logit link.}
 numeric probability vector of length \code{k}.}
 
 \item{std_method}{Standard error estimator: \code{"hessian"} (second partial
-derivatives, default) or \code{"opg"} (Outer Product of Gradients / BHHH).}
+derivatives, default), \code{"opg"} (Outer Product of Gradients / BHHH), or
+\code{"sandwich"} (Huber-White QML sandwich estimator \eqn{H^{-1} J H^{-1}}).}
 
 \item{optimizer}{Optimization algorithm: \code{"BFGS"} (default), \code{"Nelder-Mead"},
 \code{"nlminb"}, \code{"EM"} (closed-form Baum-Welch for unconstrained Normal models),
@@ -66,6 +68,10 @@ or \code{"EM-BFGS"} (EM warm-start followed by BFGS polish).}
 \item{sort_regimes}{Optional regime ordering after estimation: \code{FALSE}
 (default, keep optimizer order), or one of \code{"sigma"}, \code{"indep_S"},
 \code{"duration"} (see \code{\link[=ms_order_regimes]{ms_order_regimes()}}).}
+
+\item{time_index}{Optional vector of length \code{nrow(dep)} giving observation
+timestamps (\code{Date}, \code{POSIXt}, or numeric). Automatically extracted when
+\code{dep} is a \code{ts}, \code{zoo}, or \code{xts} object.}
 
 \item{parallel}{Logical; run multi-start optimization in parallel on Unix
 systems when \code{n_starts > 1}? Default \code{FALSE}.}

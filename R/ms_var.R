@@ -25,12 +25,14 @@
 #'   `"GED"`). Multivariate MS-VAR uses `"Normal"`.
 #' @param init_prob Initial state probability specification (`"ergodic"`,
 #'   `"uniform"`, `"first"`, or numeric vector of length `k`).
-#' @param std_method Standard error estimator: `"hessian"` or `"opg"`.
+#' @param std_method Standard error estimator: `"hessian"`, `"opg"`, or `"sandwich"`.
 #' @param optimizer Optimization algorithm: `"BFGS"`, `"Nelder-Mead"`,
 #'   `"nlminb"`, `"EM"`, or `"EM-BFGS"`.
 #' @param n_starts Integer number of optimization starting points (default `1L`).
 #' @param sort_regimes Optional regime ordering (`FALSE`, `TRUE`, `"sigma"`,
 #'   `"indep_S"`, or `"duration"`).
+#' @param time_index Optional vector of observation timestamps (length `nrow(dep)`
+#'   or `nrow(dep) - n_lag`). Automatically extracted for `ts`/`zoo`/`xts` inputs.
 #' @param parallel Logical; parallelize multi-start optimization on Unix?
 #' @param progress Logical; show `cli` progress bar during multi-start?
 #' @param control Optional list of optimizer control parameters.
@@ -49,13 +51,15 @@ ms_var_fit <- function(dep, n_lag = 1L, k = 2L, intercept = TRUE,
                        diag_cov = FALSE,
                        dist = c("Normal", "t", "GED"),
                        init_prob = "ergodic",
-                       std_method = c("hessian", "opg"),
+                       std_method = c("hessian", "opg", "sandwich"),
                        optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
                        n_starts = 1L,
                        sort_regimes = FALSE,
+                       time_index = NULL,
                        parallel = FALSE,
                        progress = FALSE,
                        control = list()) {
+  dep_orig <- dep
   dep <- as.matrix(dep)
   dist <- match.arg(dist)
   std_method <- match.arg(std_method)
@@ -74,6 +78,17 @@ ms_var_fit <- function(dep, n_lag = 1L, k = 2L, intercept = TRUE,
 
   dep_trimmed <- dep[(n_lag + 1L):nr, , drop = FALSE]
   nr_eff <- nrow(dep_trimmed)
+
+  if (is.null(time_index)) {
+    ti_full <- extract_time_index(x = dep_orig, nr = nr)
+    time_index_eff <- if (!is.null(ti_full)) ti_full[(n_lag + 1L):nr] else NULL
+  } else if (length(time_index) == nr) {
+    time_index_eff <- time_index[(n_lag + 1L):nr]
+  } else if (length(time_index) == nr_eff) {
+    time_index_eff <- time_index
+  } else {
+    cli::cli_abort("`length(time_index)` ({length(time_index)}) must equal {nr} or {nr_eff}.")
+  }
 
   lag_blocks <- vector("list", n_lag)
   lag_names <- character(0)
@@ -131,6 +146,7 @@ ms_var_fit <- function(dep, n_lag = 1L, k = 2L, intercept = TRUE,
       optimizer = optimizer,
       n_starts = n_starts,
       sort_regimes = sort_regimes,
+      time_index = time_index_eff,
       parallel = parallel,
       progress = progress,
       control = control
@@ -156,6 +172,7 @@ ms_var_fit <- function(dep, n_lag = 1L, k = 2L, intercept = TRUE,
     optimizer = optimizer,
     n_starts = n_starts,
     sort_regimes = sort_regimes,
+    time_index = time_index_eff,
     parallel = parallel,
     progress = progress,
     control = control

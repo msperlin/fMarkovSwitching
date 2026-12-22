@@ -184,12 +184,14 @@ mv_loglik_core <- function(theta, dep, indep_S_list, indep_nS_list,
 #'   covariance matrices via unconstrained Cholesky factors.
 #' @param init_prob Initial state probability specification (`"ergodic"`, `"uniform"`,
 #'   `"first"`, or numeric vector of length `k`).
-#' @param std_method Standard error estimator: `"hessian"` or `"opg"`.
+#' @param std_method Standard error estimator: `"hessian"`, `"opg"`, or `"sandwich"`.
 #' @param optimizer Optimization algorithm: `"BFGS"`, `"Nelder-Mead"`, `"nlminb"`,
 #'   `"EM"`, or `"EM-BFGS"`.
 #' @param n_starts Integer number of optimization starting points (default `1L`).
 #' @param sort_regimes Optional regime ordering (`FALSE`, `TRUE`, `"sigma"`,
 #'   `"indep_S"`, or `"duration"`).
+#' @param time_index Optional vector of observation timestamps (length `nrow(dep)`).
+#'   Automatically extracted for `ts`, `zoo`, or `xts` inputs.
 #' @param parallel Logical; run multi-start optimization in parallel on Unix?
 #' @param progress Logical; show `cli` progress bar during multi-start?
 #' @param control Optional list of optimizer control parameters.
@@ -211,13 +213,15 @@ mv_loglik_core <- function(theta, dep, indep_S_list, indep_nS_list,
 #' print(fit)
 ms_fit_mv <- function(dep, indep, S, k = 2L, diag_cov = TRUE,
                       init_prob = "ergodic",
-                      std_method = c("hessian", "opg"),
+                      std_method = c("hessian", "opg", "sandwich"),
                       optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
                       n_starts = 1L,
                       sort_regimes = FALSE,
+                      time_index = NULL,
                       parallel = FALSE,
                       progress = FALSE,
                       control = list()) {
+  dep_orig <- dep
   dep <- as.matrix(dep)
   std_method <- match.arg(std_method)
   optimizer <- match.arg(optimizer)
@@ -237,6 +241,11 @@ ms_fit_mv <- function(dep, indep, S, k = 2L, diag_cov = TRUE,
   n_starts <- as.integer(n_starts)
   nEq <- ncol(dep)
   nr <- nrow(dep)
+  if (is.null(time_index)) {
+    time_index <- extract_time_index(x = dep_orig, nr = nr)
+  } else if (length(time_index) != nr) {
+    cli::cli_abort("`length(time_index)` ({length(time_index)}) must equal `nrow(dep)` ({nr}).")
+  }
 
   if (!is.list(indep)) {
     indep <- rep(list(as.matrix(indep)), nEq)
@@ -421,7 +430,8 @@ ms_fit_mv <- function(dep, indep, S, k = 2L, diag_cov = TRUE,
     diag_cov = diag_cov,
     std_method = std_method,
     optimizer = optimizer,
-    init_prob = init_prob
+    init_prob = init_prob,
+    time_index = time_index
   )
 
   if (!identical(sort_regimes, FALSE)) {

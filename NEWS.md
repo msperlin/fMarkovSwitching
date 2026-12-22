@@ -1,3 +1,21 @@
+# fMarkovSwitching 2.1.0
+
+## New Features
+
+* **Out-of-Sample Real-Time Filtering (`ms_filter()`)**: Run the C Hamilton filter, backward Kim smoother, and Viterbi decoder on new observations while holding estimated parameters fixed (supporting both `MS_Model` and `MS_MV_Model`).
+* **Viterbi Decoding (`ms_viterbi()`)**: Added C-accelerated log-space Viterbi dynamic programming (`src/hamilton_filter.c`) to recover the globally most likely state path for constant-transition, TVTP, and multivariate models.
+* **Native Missing-Data (`NA`) Support**: Updated the C Hamilton filter, Viterbi decoder, and EM algorithm to handle `NA` observations in `dep` natively by skipping observation likelihood updates while propagating state probabilities through `P`.
+* **Automated Model Selection (`ms_select()`)**: Grid search across `k` (including the `k = 1` single-regime baseline) and distributions (`"Normal"`, `"t"`, `"GED"`), ranking candidates by AIC, BIC, HQIC, and Integrated Completed Likelihood (ICL).
+* **Density Calibration & Specification Tests (`ms_pit()`, `ms_spec_tests()`)**: Added 1-step-ahead Probability Integral Transform (PIT) calibration diagnostics (KS uniformity and Ljung-Box quantile-residual tests) and Hamilton (1996) / Ljung-Box specification tests (autocorrelation, ARCH, and Markov property).
+* **Mixture Quantiles, Tail Risk & Out-of-Sample Scoring (`ms_forecast()`, `ms_score()`)**: Extended `ms_forecast()` with exact predictive mixture `quantiles`, Value-at-Risk (`VaR`), and Expected Shortfall (`ES`), and added `ms_score()` for out-of-sample Mean Log Predictive Score, CRPS (exact for Normal mixtures), RMSE, and MAE.
+* **QML Sandwich SEs & Standard Generics**: Added Huber-White sandwich standard errors (`std_method = "sandwich"`), plus `confint()` and `nobs()` S7 methods for `MS_Model` and `MS_MV_Model`.
+* **Time-Index Preservation & Regime Shading Plots**: Automatically preserves `Date`/`POSIXt` columns and `ts`/`zoo`/`xts` indices in `@time_index` for `plot()`, `augment()`, and `ggplot2::autoplot()`, and adds NBER-style recession/regime shading via `autoplot(..., type = "regimes")`.
+
+## Performance & Documentation
+
+* **C-Accelerated Density Evaluation**: Moved univariate Normal, Student-t, and GED log-density evaluations into pure C (`univariate_log_densities_c` in `src/hamilton_filter.c`).
+* **New Vignettes & Package Comparison**: Added `vignettes/diagnostics-and-selection.Rmd` and `vignettes/filtering-risk-and-visualization.Rmd`, and expanded `README.md` with a feature comparison against `MSwM`, `MSGARCH`, `depmixS4`, and `NHMSAR`.
+
 # fMarkovSwitching 2.0.0
 
 ## New Features

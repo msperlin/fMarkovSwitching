@@ -23,13 +23,13 @@ test_that("Hamilton filter includes t=1 and supports ergodic, uniform, and custo
   expect_false(isTRUE(all.equal(f_erg$LL, f_uni$LL)))
 })
 
-test_that("Input validation rejects NA, NaN, and Inf in dep and indep", {
+test_that("Input validation rejects NaN/Inf in dep and NA/NaN/Inf in indep", {
   data(dep, package = "fMarkovSwitching")
   data(indep, package = "fMarkovSwitching")
 
-  d_na <- dep[1:60]
-  d_na[10] <- NA
-  expect_error(ms_fit_matrix(d_na, indep[1:60, ], S = c(1, 0, 0), k = 2), "NA")
+  d_nan <- dep[1:60]
+  d_nan[10] <- NaN
+  expect_error(ms_fit_matrix(d_nan, indep[1:60, ], S = c(1, 0, 0), k = 2), "NaN")
 
   x_inf <- indep[1:60, ]
   x_inf[5, 2] <- Inf

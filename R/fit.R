@@ -9,6 +9,51 @@ validate_finite_numeric <- function(x, name) {
   }
 }
 
+# Allow NA in dependent series (handled natively by the Hamilton filter),
+# while still rejecting NaN/Inf and requiring enough finite observations.
+validate_dep_numeric <- function(x, name = "dep") {
+  if (!is.numeric(x)) {
+    cli::cli_abort("`{name}` must be numeric.")
+  }
+  non_na <- x[!is.na(x)]
+  if (any(is.nan(x)) || any(is.infinite(non_na))) {
+    cli::cli_abort("`{name}` must not contain `NaN` or infinite values.")
+  }
+  if (length(non_na) < 3L) {
+    cli::cli_abort("`{name}` must contain at least 3 non-missing finite observations.")
+  }
+}
+
+# Extract a time index from a ts/zoo/xts object or a Date/POSIXt column in a data.frame
+extract_time_index <- function(x = NULL, data = NULL, nr = NULL) {
+  if (!is.null(x)) {
+    if (stats::is.ts(x)) {
+      return(as.numeric(stats::time(x)))
+    }
+    idx <- attr(x, "index", exact = TRUE)
+    if (!is.null(idx) && (is.null(nr) || length(idx) == nr)) {
+      if (inherits(x, "xts") || inherits(x, "zoo")) {
+        if (inherits(idx, c("Date", "POSIXct", "POSIXlt"))) {
+          return(idx)
+        }
+        tclass <- attr(idx, "tclass", exact = TRUE)
+        if (!is.null(tclass) && any(tclass %in% c("Date", "POSIXct"))) {
+          return(if ("Date" %in% tclass) as.Date(as.POSIXct(idx, origin = "1970-01-01", tz = "UTC"))
+                 else as.POSIXct(idx, origin = "1970-01-01", tz = "UTC"))
+        }
+        return(as.numeric(idx))
+      }
+    }
+  }
+  if (is.data.frame(data)) {
+    is_dt <- vapply(data, function(col) inherits(col, c("Date", "POSIXct", "POSIXlt")), logical(1))
+    if (sum(is_dt) == 1L) {
+      return(data[[which(is_dt)[1L]]])
+    }
+  }
+  NULL
+}
+
 # Compute numerical Jacobian of map_fn(theta) at theta_hat via central differences
 numerical_jacobian <- function(theta_hat, map_fn, eps = 1e-5) {
   base_val <- map_fn(theta_hat)
@@ -26,21 +71,24 @@ numerical_jacobian <- function(theta_hat, map_fn, eps = 1e-5) {
   J
 }
 
-# Compute unconstrained parameter covariance via Hessian or OPG (BHHH)
+# Compute unconstrained parameter covariance via Hessian, OPG (BHHH), or QML Sandwich
 compute_unconstrained_vcov <- function(theta_hat, unc_ll_fn, unc_log_ft_fn,
-                                       std_method = c("hessian", "opg")) {
+                                       std_method = c("hessian", "opg", "sandwich")) {
   std_method <- match.arg(std_method)
   n_free <- length(theta_hat)
 
-  if (std_method == "hessian") {
+  inv_neg_hess <- NULL
+  if (std_method %in% c("hessian", "sandwich")) {
     hess <- tryCatch(stats::optimHess(theta_hat, unc_ll_fn), error = function(e) NULL)
     if (!is.null(hess) && all(is.finite(hess))) {
       inv_res <- try(solve(-hess), silent = TRUE)
       if (!inherits(inv_res, "try-error") && all(is.finite(inv_res))) {
-        return(0.5 * (inv_res + t(inv_res)))
+        inv_neg_hess <- 0.5 * (inv_res + t(inv_res))
       }
     }
-    return(NULL)
+    if (std_method == "hessian") {
+      return(inv_neg_hess)
+    }
   }
 
   # Outer Product of Gradients (OPG / BHHH) over all t = 1..nr
@@ -60,6 +108,17 @@ compute_unconstrained_vcov <- function(theta_hat, unc_ll_fn, unc_log_ft_fn,
   }
 
   opg <- crossprod(G)
+  if (std_method == "sandwich") {
+    if (is.null(inv_neg_hess)) {
+      return(NULL)
+    }
+    sand <- inv_neg_hess %*% opg %*% inv_neg_hess
+    if (all(is.finite(sand))) {
+      return(0.5 * (sand + t(sand)))
+    }
+    return(NULL)
+  }
+
   inv_res <- try(solve(opg), silent = TRUE)
   if (!inherits(inv_res, "try-error") && all(is.finite(inv_res))) {
     return(0.5 * (inv_res + t(inv_res)))
@@ -167,7 +226,8 @@ run_multistart <- function(n_starts, worker_fn, parallel = FALSE, progress = FAL
 #'   (default, stationary distribution of `P`), `"uniform"`, `"first"`, or a
 #'   numeric probability vector of length `k`.
 #' @param std_method Standard error estimator: `"hessian"` (second partial
-#'   derivatives, default) or `"opg"` (Outer Product of Gradients / BHHH).
+#'   derivatives, default), `"opg"` (Outer Product of Gradients / BHHH), or
+#'   `"sandwich"` (Huber-White QML sandwich estimator \eqn{H^{-1} J H^{-1}}).
 #' @param optimizer Optimization algorithm: `"BFGS"` (default), `"Nelder-Mead"`,
 #'   `"nlminb"`, `"EM"` (closed-form Baum-Welch for unconstrained Normal models),
 #'   or `"EM-BFGS"` (EM warm-start followed by BFGS polish).
@@ -175,6 +235,9 @@ run_multistart <- function(n_starts, worker_fn, parallel = FALSE, progress = FAL
 #' @param sort_regimes Optional regime ordering after estimation: `FALSE`
 #'   (default, keep optimizer order), or one of `"sigma"`, `"indep_S"`,
 #'   `"duration"` (see [ms_order_regimes()]).
+#' @param time_index Optional vector of length `nrow(dep)` giving observation
+#'   timestamps (`Date`, `POSIXt`, or numeric). Automatically extracted when
+#'   `dep` is a `ts`, `zoo`, or `xts` object.
 #' @param parallel Logical; run multi-start optimization in parallel on Unix
 #'   systems when `n_starts > 1`? Default `FALSE`.
 #' @param progress Logical; display a `cli` progress bar during multi-start
@@ -194,13 +257,15 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
                           const_coeff = NULL,
                           tvtp_indep = NULL,
                           init_prob = "ergodic",
-                          std_method = c("hessian", "opg"),
+                          std_method = c("hessian", "opg", "sandwich"),
                           optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
                           n_starts = 1L,
                           sort_regimes = FALSE,
+                          time_index = NULL,
                           parallel = FALSE,
                           progress = FALSE,
                           control = list()) {
+  dep_orig <- dep
   dep <- as.matrix(dep)
   indep <- as.matrix(indep)
   std_method <- match.arg(std_method)
@@ -209,7 +274,7 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
   if (!is.character(dist) || length(dist) != 1L || !(dist %in% c("Normal", "t", "GED"))) {
     cli::cli_abort("`dist` must be {.val Normal}, {.val t}, or {.val GED}.")
   }
-  validate_finite_numeric(dep, "dep")
+  validate_dep_numeric(dep, "dep")
   validate_finite_numeric(indep, "indep")
   if (ncol(dep) > 1L) {
     cli::cli_abort("`dep` must be a vector or single-column matrix, not a {ncol(dep)}-column matrix.")
@@ -231,6 +296,11 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
   }
 
   nr <- nrow(dep)
+  if (is.null(time_index)) {
+    time_index <- extract_time_index(x = dep_orig, nr = nr)
+  } else if (length(time_index) != nr) {
+    cli::cli_abort("`length(time_index)` ({length(time_index)}) must equal `nrow(dep)` ({nr}).")
+  }
   n_z <- 0L
   z_names <- NULL
   if (!is.null(tvtp_indep)) {
@@ -268,14 +338,16 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
     z_names = z_names
   )
 
+  obs_ok <- is.finite(dep[, 1L])
+  dep_ok <- dep[obs_ok, 1L]
   OLS_indep_nS <- if (!only_S) {
-    unname(stats::lm(dep ~ indep_nS - 1)$coefficients)
+    unname(stats::lm.fit(indep_nS[obs_ok, , drop = FALSE], dep_ok)$coefficients)
   } else {
     numeric(0)
   }
   OLS_indep_nS[is.na(OLS_indep_nS)] <- 0
 
-  OLS_indep_S <- unname(stats::lm(dep ~ indep_S - 1)$coefficients)
+  OLS_indep_S <- unname(stats::lm.fit(indep_S[obs_ok, , drop = FALSE], dep_ok)$coefficients)
   OLS_indep_S[is.na(OLS_indep_S)] <- 0
 
   param0_indep_S <- OLS_indep_S
@@ -305,7 +377,7 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
     param0_trans <- param0_P
   }
 
-  sd_dep <- max(stats::sd(dep), 1e-4)
+  sd_dep <- max(stats::sd(dep_ok), 1e-4)
   sigma0 <- if (switching_sigma) sd_dep * seq(1.2, 0.8, length.out = k) else rep(sd_dep, k)
 
   if (dist == "Normal") {
@@ -487,7 +559,8 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
     std_method = std_method,
     optimizer = optimizer_eff,
     init_prob = init_prob,
-    tvtp_indep = tvtp_indep
+    tvtp_indep = tvtp_indep,
+    time_index = time_index
   )
 
   if (!identical(sort_regimes, FALSE)) {
@@ -518,12 +591,14 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
 #' @param const_coeff Optional named list of fixed parameter constraints (see [ms_fit_matrix()]).
 #' @param init_prob Initial state probability specification (`"ergodic"`, `"uniform"`,
 #'   `"first"`, or numeric vector of length `k`).
-#' @param std_method Standard error estimator: `"hessian"` or `"opg"`.
+#' @param std_method Standard error estimator: `"hessian"`, `"opg"`, or `"sandwich"`.
 #' @param optimizer Optimization algorithm: `"BFGS"`, `"Nelder-Mead"`, `"nlminb"`,
 #'   `"EM"`, or `"EM-BFGS"`.
 #' @param n_starts Integer number of optimization starting points (default `1L`).
 #' @param sort_regimes Optional regime ordering (`FALSE`, `TRUE`, `"sigma"`,
 #'   `"indep_S"`, or `"duration"`).
+#' @param time_index Optional vector of observation timestamps. If `NULL`, a
+#'   unique `Date` or `POSIXt` column in `data` is detected automatically.
 #' @param parallel Logical; parallelize multi-start optimization on Unix?
 #' @param progress Logical; show `cli` progress bar for multi-start optimization?
 #' @param control Optional list of control parameters passed to the optimizer.
@@ -542,10 +617,11 @@ ms_fit <- function(formula, data, switching = NULL, tvtp = NULL, k = 2L,
                    switching_dist = TRUE,
                    const_coeff = NULL,
                    init_prob = "ergodic",
-                   std_method = c("hessian", "opg"),
+                   std_method = c("hessian", "opg", "sandwich"),
                    optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
                    n_starts = 1L,
                    sort_regimes = FALSE,
+                   time_index = NULL,
                    parallel = FALSE,
                    progress = FALSE,
                    control = list()) {
@@ -562,23 +638,31 @@ ms_fit <- function(formula, data, switching = NULL, tvtp = NULL, k = 2L,
     cli::cli_abort("`tvtp` must be a one-sided R {.cls formula} object.")
   }
 
-  # Handle NAs consistently across formula and optional tvtp formula
-  if (!is.null(tvtp)) {
-    all_vars <- unique(c(all.vars(formula), all.vars(tvtp)))
-    keep_rows <- stats::complete.cases(data[, all_vars, drop = FALSE])
-    data_clean <- data[keep_rows, , drop = FALSE]
+  # Keep rows with finite predictors/TVTP covariates; allow NA in response for Hamilton filter
+  rhs_vars <- all.vars(formula[-2L])
+  tvtp_vars <- if (!is.null(tvtp)) all.vars(tvtp) else character(0)
+  pred_vars <- unique(c(rhs_vars, tvtp_vars))
+  keep_rows <- if (length(pred_vars) > 0L) {
+    stats::complete.cases(data[, pred_vars, drop = FALSE])
   } else {
-    data_clean <- data
+    rep(TRUE, nrow(data))
   }
+  data_clean <- data[keep_rows, , drop = FALSE]
 
-  mf <- stats::model.frame(formula, data = data_clean)
+  mf <- stats::model.frame(formula, data = data_clean, na.action = stats::na.pass)
   dep <- stats::model.response(mf)
   X <- stats::model.matrix(formula, data = mf)
 
   Z_tvtp <- if (!is.null(tvtp)) {
-    stats::model.matrix(tvtp, data = data_clean[rownames(mf), , drop = FALSE])
+    stats::model.matrix(tvtp, data = data_clean)
   } else {
     NULL
+  }
+
+  if (is.null(time_index)) {
+    time_index <- extract_time_index(data = data_clean, nr = nrow(data_clean))
+  } else if (length(time_index) == nrow(data)) {
+    time_index <- time_index[keep_rows]
   }
 
   if (is.null(switching)) {
@@ -611,6 +695,7 @@ ms_fit <- function(formula, data, switching = NULL, tvtp = NULL, k = 2L,
     optimizer = optimizer,
     n_starts = n_starts,
     sort_regimes = sort_regimes,
+    time_index = time_index,
     parallel = parallel,
     progress = progress,
     control = control

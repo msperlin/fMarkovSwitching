@@ -24,7 +24,7 @@
 #' @param indep Optional numeric matrix (`nr x nIndep`) of independent variables.
 #' @param vcov Optional numeric variance-covariance matrix of free parameters.
 #' @param convergence Integer optimizer convergence code (`0L` indicates convergence).
-#' @param std_method Character standard error estimator (`"hessian"` or `"opg"`).
+#' @param std_method Character standard error estimator (`"hessian"`, `"opg"`, or `"sandwich"`).
 #' @param optimizer Character optimization algorithm used (`"BFGS"`, `"Nelder-Mead"`,
 #'   `"nlminb"`, `"EM"`, or `"EM-BFGS"`).
 #' @param init_prob Initial state probability specification (`"ergodic"`, `"uniform"`,
@@ -33,6 +33,8 @@
 #' @param switching_formula Optional switching formula (when fitted via [ms_fit()]).
 #' @param tvtp_formula Optional TVTP formula (when fitted via [ms_fit()]).
 #' @param tvtp_indep Optional numeric matrix of TVTP covariates.
+#' @param time_index Optional vector of observation timestamps (`Date`, `POSIXt`,
+#'   or numeric time index) preserved for plotting and `augment()`.
 #'
 #' @return An S7 object of class `MS_Model`.
 #' @export
@@ -63,7 +65,8 @@ MS_Model <- S7::new_class(
     predProb = S7::new_property(S7::class_any, default = NULL),
     init_prob = S7::new_property(S7::class_any, default = "ergodic"),
     tvtp_formula = S7::new_property(S7::class_any, default = NULL),
-    tvtp_indep = S7::new_property(S7::class_any, default = NULL)
+    tvtp_indep = S7::new_property(S7::class_any, default = NULL),
+    time_index = S7::new_property(S7::class_any, default = NULL)
   ),
   validator = function(self) {
     if (length(self@k) != 1L || self@k < 2) {
@@ -184,9 +187,11 @@ MS_Model_Summary <- S7::new_class(
 #' @param vcov Optional variance-covariance matrix of free unconstrained parameters.
 #' @param convergence Integer optimizer convergence code.
 #' @param diag_cov Logical indicating diagonal (`TRUE`) or full (`FALSE`) regime covariances.
-#' @param std_method Character SE method (`"hessian"` or `"opg"`).
+#' @param std_method Character SE method (`"hessian"`, `"opg"`, or `"sandwich"`).
 #' @param optimizer Character optimizer name.
 #' @param init_prob Initial state probability specification.
+#' @param time_index Optional vector of observation timestamps (`Date`, `POSIXt`,
+#'   or numeric time index).
 #'
 #' @return An S7 object of class `MS_MV_Model`.
 #' @export
@@ -214,7 +219,8 @@ MS_MV_Model <- S7::new_class(
     optimizer = S7::new_property(S7::class_character, default = "BFGS"),
     predProb = S7::new_property(S7::class_any, default = NULL),
     Coeff_Std = S7::new_property(S7::class_list, default = list()),
-    init_prob = S7::new_property(S7::class_any, default = "ergodic")
+    init_prob = S7::new_property(S7::class_any, default = "ergodic"),
+    time_index = S7::new_property(S7::class_any, default = NULL)
   ),
   validator = function(self) {
     if (length(self@k) != 1L || self@k < 2) {

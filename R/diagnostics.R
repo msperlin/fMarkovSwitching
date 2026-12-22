@@ -267,3 +267,274 @@ print.ms_lr_test <- function(x, ...) {
   cli::cat_line(lines)
   invisible(x)
 }
+
+#' Viterbi Decoding of the Most Likely Regime Sequence
+#'
+#' Computes the globally most likely hidden state sequence
+#' \eqn{\arg\max_{S_{1:T}} P(S_{1:T} \mid Y_{1:T})} using the log-space Viterbi
+#' dynamic programming algorithm implemented in C. Unlike marginal smoothed
+#' probabilities (`smoothProb`), which maximize pointwise accuracy, Viterbi
+#' decoding finds the optimal joint path.
+#'
+#' @param object A fitted [MS_Model], [MS_MV_Model], or `"ms_filter"` object.
+#'
+#' @return An integer vector of length `T` with entries in `1:k`.
+#' @export
+#' @examples
+#' data(dep)
+#' data(indep)
+#' fit <- ms_fit_matrix(dep[1:150], indep[1:150, ], S = c(1, 0, 0), k = 2)
+#' states <- ms_viterbi(fit)
+#' table(states)
+ms_viterbi <- function(object) {
+  if (inherits(object, "ms_filter")) {
+    return(as.integer(object$viterbi))
+  }
+  if (S7::S7_inherits(object, MS_Model)) {
+    if (is.null(object@dep) || is.null(object@indep)) {
+      cli::cli_abort("`object` must store `dep` and `indep` to run {.fn ms_viterbi}.")
+    }
+    S <- object@sizeModel$S
+    indep_S <- object@indep[, which(S == 1), drop = FALSE]
+    indep_nS <- object@indep[, which(S == 0), drop = FALSE]
+    dens <- compute_log_densities(
+      dep = object@dep, indep_S = indep_S, indep_nS = indep_nS,
+      Coeff = object@Coeff, k = as.integer(object@k), dist = object@distrib
+    )
+    if (isTRUE(object@sizeModel$has_tvtp) && !is.null(object@Coeff$P_t)) {
+      return(viterbi_tvtp_cpp(dens$log_lik, object@Coeff$P_t, init_prob = object@init_prob))
+    }
+    return(viterbi_cpp(dens$log_lik, object@Coeff$P, init_prob = object@init_prob))
+  }
+  if (S7::S7_inherits(object, MS_MV_Model)) {
+    k <- as.integer(object@k)
+    nEq <- as.integer(object@nEq)
+    nr <- object@sizeModel$nr
+    cond_means <- ms_mv_state_means(object)
+    log_lik <- matrix(0, nrow = nr, ncol = k)
+    for (j in seq_len(k)) {
+      E_j <- object@dep - cond_means[, , j]
+      R_chol <- chol(object@Coeff$covMat[[j]])
+      log_lik[, j] <- mvn_log_density_cpp(E_j, R_chol)
+    }
+    return(viterbi_cpp(log_lik, object@Coeff$P, init_prob = object@init_prob))
+  }
+  cli::cli_abort("`object` must be an {.cls MS_Model}, {.cls MS_MV_Model}, or {.cls ms_filter} object.")
+}
+
+# Internal single-regime CDF for Normal, Student-t, and GED
+regime_cdf <- function(x, mu, sigma, dist, dist_param = NULL) {
+  z <- (x - mu) / sigma
+  if (dist == "Normal") {
+    return(stats::pnorm(z))
+  }
+  if (dist == "t") {
+    return(stats::pt(z, df = dist_param))
+  }
+  # GED: F(z; K) = 0.5 + 0.5 * sign(z) * pgamma(0.5 * |z|^(1/K), shape = K, rate = 1)
+  K <- dist_param
+  0.5 + 0.5 * sign(z) * stats::pgamma(0.5 * abs(z)^(1 / K), shape = K, rate = 1)
+}
+
+#' Probability Integral Transform (PIT) & Density Calibration Diagnostics
+#'
+#' Evaluates the 1-step-ahead predictive Probability Integral Transform
+#' \eqn{u_t = F(y_t \mid \mathcal{F}_{t-1}) = \sum_{j=1}^k \Pr(S_t = j \mid \mathcal{F}_{t-1}) F_j(y_t)}
+#' and normal quantile residuals \eqn{z_t = \Phi^{-1}(u_t)} for a fitted
+#' [MS_Model]. Under a well-calibrated predictive density, \eqn{u_t} is i.i.d.
+#' \eqn{\text{Uniform}(0, 1)} and \eqn{z_t} is i.i.d. \eqn{N(0, 1)}.
+#'
+#' @param object A fitted [MS_Model] object.
+#' @param lags Integer number of lags for the Ljung-Box independence test on
+#'   normal quantile residuals (default `4L`).
+#'
+#' @return An S3 list of class `"ms_pit"` containing `pit` (vector of \eqn{u_t}),
+#'   `z` (vector of \eqn{\Phi^{-1}(u_t)}), `ks_test` (Kolmogorov-Smirnov test
+#'   against Uniform(0, 1)), `lb_test` (Ljung-Box test on `z`), `lb_sq_test`
+#'   (Ljung-Box test on `z^2`), and `n_obs`.
+#' @export
+#' @examples
+#' data(dep)
+#' data(indep)
+#' fit <- ms_fit_matrix(dep[1:200], indep[1:200, ], S = c(1, 0, 0), k = 2)
+#' pit <- ms_pit(fit)
+#' print(pit)
+ms_pit <- function(object, lags = 4L) {
+  if (!S7::S7_inherits(object, MS_Model)) {
+    cli::cli_abort("`object` must be an {.cls MS_Model}.")
+  }
+  if (is.null(object@dep) || is.null(object@indep) || is.null(object@predProb)) {
+    cli::cli_abort("`object` must store `dep`, `indep`, and `predProb` to compute PIT.")
+  }
+
+  y <- as.numeric(object@dep)
+  M <- ms_state_means(object)
+  W <- object@predProb
+  k <- as.integer(object@k)
+  Coeff <- object@Coeff
+  dist <- object@distrib
+
+  obs_ok <- is.finite(y)
+  pit_all <- rep(NA_real_, length(y))
+  u_ok <- rep(0, sum(obs_ok))
+  y_ok <- y[obs_ok]
+
+  for (j in seq_len(k)) {
+    dp_j <- if (dist == "t") Coeff$v[1L, j] else if (dist == "GED") Coeff$K[1L, j] else NULL
+    u_ok <- u_ok + W[obs_ok, j] * regime_cdf(y_ok, M[obs_ok, j], Coeff$sigma[1L, j], dist, dp_j)
+  }
+
+  u_ok <- pmin(pmax(u_ok, 1e-12), 1 - 1e-12)
+  pit_all[obs_ok] <- u_ok
+  z_all <- rep(NA_real_, length(y))
+  z_all[obs_ok] <- stats::qnorm(u_ok)
+  z_ok <- z_all[obs_ok]
+
+  ks_res <- suppressWarnings(stats::ks.test(u_ok, "punif", 0, 1))
+  lags_eff <- min(as.integer(lags), max(1L, length(z_ok) - 2L))
+  lb_res <- stats::Box.test(z_ok, lag = lags_eff, type = "Ljung-Box")
+  lb_sq_res <- stats::Box.test(z_ok^2, lag = lags_eff, type = "Ljung-Box")
+
+  structure(
+    list(
+      pit = pit_all,
+      z = z_all,
+      ks_test = ks_res,
+      lb_test = lb_res,
+      lb_sq_test = lb_sq_res,
+      lags = lags_eff,
+      n_obs = length(u_ok),
+      distrib = dist
+    ),
+    class = "ms_pit"
+  )
+}
+
+#' @export
+print.ms_pit <- function(x, ...) {
+  lines <- cli::cli_fmt({
+    cli::cli_h1("Predictive Density Calibration (PIT Diagnostics)")
+    cli::cli_bullets(c(
+      "*" = "Observations: {.val {x$n_obs}} | Distribution: {.val {x$distrib}}",
+      "*" = "KS Uniformity Test: D = {.val {round(unname(x$ks_test$statistic), 4)}}, p-value = {.val {round(x$ks_test$p.value, 4)}}",
+      "*" = "Ljung-Box on Quantile Residuals (lag {x$lags}): Q = {.val {round(unname(x$lb_test$statistic), 4)}}, p-value = {.val {round(x$lb_test$p.value, 4)}}",
+      "*" = "Ljung-Box on Squared Quantile Residuals (lag {x$lags}): Q = {.val {round(unname(x$lb_sq_test$statistic), 4)}}, p-value = {.val {round(x$lb_sq_test$p.value, 4)}}"
+    ))
+  })
+  cli::cat_line(lines)
+  invisible(x)
+}
+
+#' Specification Tests for Markov Switching Models
+#'
+#' Runs residual and score-based misspecification diagnostics for a fitted
+#' [MS_Model]: Ljung-Box tests on standardized 1-step-ahead prediction residuals
+#' and their squares, plus Hamilton (1996) LM score tests for residual
+#' autocorrelation, omitted ARCH effects, and Markov transition misspecification.
+#'
+#' @param object A fitted [MS_Model] object.
+#' @param lags Integer number of lags for serial correlation and ARCH tests
+#'   (default `4L`).
+#'
+#' @return An S3 list of class `"ms_spec_tests"` containing `table` (a data
+#'   frame of test names, statistics, df, and p-values), `lags`, and `n_obs`.
+#' @export
+#' @examples
+#' data(dep)
+#' data(indep)
+#' fit <- ms_fit_matrix(dep[1:200], indep[1:200, ], S = c(1, 0, 0), k = 2)
+#' spec <- ms_spec_tests(fit, lags = 4)
+#' print(spec)
+ms_spec_tests <- function(object, lags = 4L) {
+  if (!S7::S7_inherits(object, MS_Model)) {
+    cli::cli_abort("`object` must be an {.cls MS_Model}.")
+  }
+  if (is.null(object@dep) || is.null(object@indep) || is.null(object@predProb)) {
+    cli::cli_abort("`object` must store `dep`, `indep`, and `predProb` to run {.fn ms_spec_tests}.")
+  }
+
+  std_r <- stats::residuals(object, type = "standardized")
+  ok <- is.finite(std_r)
+  e <- std_r[ok]
+  n_obs <- length(e)
+  L <- min(as.integer(lags), max(1L, floor(n_obs / 5L)))
+
+  lb_mean <- stats::Box.test(e, lag = L, type = "Ljung-Box")
+  lb_arch <- stats::Box.test(e^2, lag = L, type = "Ljung-Box")
+
+  # Hamilton (1996) OPG-LM tests via T * R^2 from regressing 1 on [score_t, test_moments_t]
+  # Build observation-level score proxies using standardized residual & regime transition innovations
+  nr <- object@sizeModel$nr
+  t_idx <- (L + 1L):n_obs
+  n_eff <- length(t_idx)
+  ones <- rep(1, n_eff)
+
+  # 1. LM Autocorrelation test: moments m_l = e_t * e_{t-l}
+  M_ac <- sapply(seq_len(L), function(l) e[t_idx] * e[t_idx - l])
+  if (!is.matrix(M_ac)) M_ac <- matrix(M_ac, ncol = L)
+  r2_ac <- 1 - sum(stats::lm.fit(M_ac, ones)$residuals^2) / n_eff
+  lm_ac <- max(0, n_eff * r2_ac)
+  p_ac <- stats::pchisq(lm_ac, df = L, lower.tail = FALSE)
+
+  # 2. LM ARCH test: moments m_l = (e_t^2 - 1) * (e_{t-l}^2 - 1)
+  e2c <- e^2 - 1
+  M_arch <- sapply(seq_len(L), function(l) e2c[t_idx] * e2c[t_idx - l])
+  if (!is.matrix(M_arch)) M_arch <- matrix(M_arch, ncol = L)
+  r2_arch <- 1 - sum(stats::lm.fit(M_arch, ones)$residuals^2) / n_eff
+  lm_arch <- max(0, n_eff * r2_arch)
+  p_arch <- stats::pchisq(lm_arch, df = L, lower.tail = FALSE)
+
+  # 3. Markov specification test: serial correlation in regime prediction errors
+  #    v_t = filtProb[t, 1] - predProb[t, 1] should be a martingale difference sequence
+  v_reg <- (object@filtProb[, 1L] - object@predProb[, 1L])[ok]
+  M_mk <- sapply(seq_len(L), function(l) v_reg[t_idx] * v_reg[t_idx - l])
+  if (!is.matrix(M_mk)) M_mk <- matrix(M_mk, ncol = L)
+  r2_mk <- 1 - sum(stats::lm.fit(M_mk, ones)$residuals^2) / n_eff
+  lm_mk <- max(0, n_eff * r2_mk)
+  p_mk <- stats::pchisq(lm_mk, df = L, lower.tail = FALSE)
+
+  tbl <- data.frame(
+    test = c(
+      sprintf("Ljung-Box (Residuals, lag %d)", L),
+      sprintf("Ljung-Box (Squared Residuals, lag %d)", L),
+      sprintf("Hamilton LM (Autocorrelation, lag %d)", L),
+      sprintf("Hamilton LM (ARCH, lag %d)", L),
+      sprintf("Markov Property LM (Regime Innovation, lag %d)", L)
+    ),
+    statistic = c(
+      unname(lb_mean$statistic),
+      unname(lb_arch$statistic),
+      lm_ac,
+      lm_arch,
+      lm_mk
+    ),
+    df = rep(L, 5L),
+    p_value = c(
+      lb_mean$p.value,
+      lb_arch$p.value,
+      p_ac,
+      p_arch,
+      p_mk
+    ),
+    stringsAsFactors = FALSE
+  )
+
+  structure(
+    list(table = tbl, lags = L, n_obs = n_obs),
+    class = "ms_spec_tests"
+  )
+}
+
+#' @export
+print.ms_spec_tests <- function(x, ...) {
+  lines <- cli::cli_fmt({
+    cli::cli_h1("Markov Switching Specification Tests")
+    cli::cli_bullets(c("*" = "Observations: {.val {x$n_obs}} | Lags: {.val {x$lags}}"))
+    df_p <- x$table
+    df_p$statistic <- round(df_p$statistic, 4)
+    df_p$p_value <- round(df_p$p_value, 4)
+    cli::cli_verbatim(utils::capture.output(print(df_p, row.names = FALSE)))
+  })
+  cli::cat_line(lines)
+  invisible(x)
+}

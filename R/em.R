@@ -49,14 +49,17 @@ em_univariate_normal <- function(dep, indep_S, indep_nS, k, param0,
     }
     P <- P_new
 
-    # M-step: Regression coefficients via exact weighted normal equations
+    # M-step: Regression coefficients via exact weighted normal equations (ignoring NA rows)
+    obs_ok <- is.finite(y)
+    y_clean <- ifelse(obs_ok, y, 0)
+    n_obs_ok <- max(sum(obs_ok), 1L)
     inv_var <- 1 / pmax(sigma^2, 1e-10)
     if (n_nS == 0L) {
       for (j in seq_len(k)) {
-        w_j <- smooth[, j] * inv_var[j]
+        w_j <- ifelse(obs_ok, smooth[, j] * inv_var[j], 0)
         Xw <- indep_S * w_j
         H_j <- crossprod(indep_S, Xw) + diag(1e-10, n_S)
-        rhs_j <- crossprod(Xw, y)
+        rhs_j <- crossprod(Xw, y_clean)
         b_j <- tryCatch(as.numeric(solve(H_j, rhs_j)), error = function(e) beta_S[, j])
         if (all(is.finite(b_j))) beta_S[, j] <- b_j
       }
@@ -65,7 +68,7 @@ em_univariate_normal <- function(dep, indep_S, indep_nS, k, param0,
       H <- matrix(0, nrow = n_tot, ncol = n_tot)
       rhs <- numeric(n_tot)
       for (j in seq_len(k)) {
-        w_j <- smooth[, j] * inv_var[j]
+        w_j <- ifelse(obs_ok, smooth[, j] * inv_var[j], 0)
         X_nSw <- indep_nS * w_j
         X_Sw <- indep_S * w_j
         idx_s <- n_nS + ((j - 1L) * n_S + 1L):(j * n_S)
@@ -76,8 +79,8 @@ em_univariate_normal <- function(dep, indep_S, indep_nS, k, param0,
         H[idx_s, 1:n_nS] <- t(cross_ns_s)
         H[idx_s, idx_s] <- crossprod(indep_S, X_Sw)
 
-        rhs[1:n_nS] <- rhs[1:n_nS] + as.numeric(crossprod(X_nSw, y))
-        rhs[idx_s] <- as.numeric(crossprod(X_Sw, y))
+        rhs[1:n_nS] <- rhs[1:n_nS] + as.numeric(crossprod(X_nSw, y_clean))
+        rhs[idx_s] <- as.numeric(crossprod(X_Sw, y_clean))
       }
       H <- H + diag(1e-10, n_tot)
       sol <- tryCatch(as.numeric(solve(H, rhs)), error = function(e) NULL)
@@ -94,18 +97,20 @@ em_univariate_normal <- function(dep, indep_S, indep_nS, k, param0,
     nS_part <- if (n_nS > 0L) as.numeric(indep_nS %*% beta_nS) else rep(0, nr)
     if (isTRUE(switching_sigma)) {
       for (j in seq_len(k)) {
-        resid_j <- y - (nS_part + as.numeric(indep_S %*% beta_S[, j]))
-        w_sum <- max(sum(smooth[, j]), 1e-8)
-        s2_j <- sum(smooth[, j] * resid_j^2) / w_sum
+        resid_j <- y_clean - (nS_part + as.numeric(indep_S %*% beta_S[, j]))
+        w_eff <- ifelse(obs_ok, smooth[, j], 0)
+        w_sum <- max(sum(w_eff), 1e-8)
+        s2_j <- sum(w_eff * resid_j^2) / w_sum
         sigma[j] <- sqrt(max(s2_j, 1e-8))
       }
     } else {
       tot_ss <- 0
       for (j in seq_len(k)) {
-        resid_j <- y - (nS_part + as.numeric(indep_S %*% beta_S[, j]))
-        tot_ss <- tot_ss + sum(smooth[, j] * resid_j^2)
+        resid_j <- y_clean - (nS_part + as.numeric(indep_S %*% beta_S[, j]))
+        w_eff <- ifelse(obs_ok, smooth[, j], 0)
+        tot_ss <- tot_ss + sum(w_eff * resid_j^2)
       }
-      sigma <- rep(sqrt(max(tot_ss / nr, 1e-8)), k)
+      sigma <- rep(sqrt(max(tot_ss / n_obs_ok, 1e-8)), k)
     }
   }
 

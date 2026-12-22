@@ -2,7 +2,7 @@
 % Please edit documentation in R/forecast.R
 \name{ms_forecast}
 \alias{ms_forecast}
-\title{Forecast Conditional Mean and Volatility from a Fitted \code{MS_Model}}
+\title{Forecast Conditional Mean, Volatility, Quantiles & Tail Risk from \code{MS_Model}}
 \usage{
 ms_forecast(
   object,
@@ -11,7 +11,9 @@ ms_forecast(
   tvtp_newdata = NULL,
   method = c("analytic", "simulate"),
   n_sim = 500L,
-  level = 0.95
+  level = 0.95,
+  quantiles = NULL,
+  var_level = NULL
 )
 }
 \arguments{
@@ -38,6 +40,13 @@ TVTP model, the last in-sample TVTP covariate row is held constant.}
 (default \code{500L}).}
 
 \item{level}{Confidence level for simulation intervals (default \code{0.95}).}
+
+\item{quantiles}{Optional numeric vector of probabilities in \verb{(0, 1)} (e.g.,
+\code{c(0.05, 0.5, 0.95)}) at which to compute predictive mixture quantiles.}
+
+\item{var_level}{Optional tail probability in \verb{(0, 0.5)} (e.g., \code{0.05} for
+5\% tail risk) at which to compute Value-at-Risk (\code{VaR}) and Expected
+Shortfall (\code{ES}).}
 }
 \value{
 A named list with:
@@ -45,19 +54,24 @@ A named list with:
 \item \code{condMean}: \verb{n_ahead x 1} numeric matrix of forecasted conditional means
 \item \code{condStd}: \verb{n_ahead x 1} numeric matrix of forecasted conditional standard deviations
 \item \code{stateProb}: \verb{n_ahead x k} numeric matrix of forecasted regime probabilities
+\item \code{quantiles}: optional \verb{n_ahead x length(quantiles)} matrix of predictive quantiles
+\item \code{VaR}, \code{ES}: optional \verb{n_ahead x 1} matrices of Value-at-Risk and Expected Shortfall
 \item \code{lower}, \code{upper}: \verb{n_ahead x 1} predictive interval bounds (when \code{method = "simulate"})
 }
 }
 \description{
 Computes 1-step or multi-step ahead forecasts of the conditional mean,
 conditional standard deviation (including between-regime variance via the Law
-of Total Variance), and regime probabilities from a fitted \link{MS_Model} object.
-For MS-AR models fitted with \code{\link[=ms_var_fit]{ms_var_fit()}}, omitting \code{newdata} performs
-dynamic multi-step forecasting (analytic recursive or Monte Carlo simulation).
+of Total Variance), regime probabilities, and optional predictive quantiles,
+Value-at-Risk (\code{VaR}), and Expected Shortfall (\code{ES}) from a fitted \link{MS_Model}
+object. For MS-AR models fitted with \code{\link[=ms_var_fit]{ms_var_fit()}}, omitting \code{newdata}
+performs dynamic multi-step forecasting (analytic recursive or Monte Carlo
+simulation).
 }
 \examples{
 data(dep)
 data(indep)
 fit <- ms_fit_matrix(dep[1:200], indep[1:200, ], S = c(1, 0, 0), k = 2)
-ms_forecast(fit, newdata = indep[201:205, ], n_ahead = 5)
+ms_forecast(fit, newdata = indep[201:205, ], n_ahead = 5,
+            quantiles = c(0.05, 0.5, 0.95), var_level = 0.05)
 }

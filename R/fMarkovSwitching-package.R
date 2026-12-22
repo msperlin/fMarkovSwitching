@@ -4,9 +4,10 @@
 #' @importFrom cli cli_abort cli_warn
 #' @importFrom grDevices colors
 #' @importFrom graphics legend matplot par plot title
-#' @importFrom stats AIC BIC coef complete.cases cov dt dnorm fitted lm lm.fit
-#'   logLik model.frame model.matrix model.response nlminb optim optimHess
-#'   predict pt quantile residuals rgamma rnorm rt runif sd terms vcov
+#' @importFrom stats AIC BIC Box.test coef complete.cases confint cov dt dnorm
+#'   fitted ks.test lm lm.fit logLik model.frame model.matrix model.response
+#'   nlminb nobs optim optimHess pchisq pgamma pnorm predict pt qnorm quantile
+#'   residuals rgamma rnorm rt runif sd terms time uniroot vcov
 #' @importFrom utils capture.output modifyList
 "_PACKAGE"
 

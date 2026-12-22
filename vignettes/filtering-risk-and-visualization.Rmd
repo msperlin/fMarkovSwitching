@@ -1,0 +1,151 @@
+---
+title: "Real-Time Filtering, Missing Data, Tail Risk & Regime Visualization"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Real-Time Filtering, Missing Data, Tail Risk & Regime Visualization}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+In applied macroeconomics and quantitative finance, fitting an in-sample model
+is only the first step. Analysts routinely need to:
+
+1. Track regimes in real time on **out-of-sample** data without re-estimating (`ms_filter()`)
+2. Handle **missing observations (`NA`)** natively in the Hamilton filter
+3. Forecast **predictive quantiles, Value-at-Risk (VaR), and Expected Shortfall (ES)**
+4. Score out-of-sample **predictive densities** via Log Score and CRPS (`ms_score()`)
+5. Preserve **date/time indices** and plot **NBER-style shaded regime bands**
+
+```{r setup}
+library(fMarkovSwitching)
+```
+
+## 1. Time-Index Preservation & Regime Shading Plots
+
+When `data` contains a `Date` or `POSIXt` column (or when `dep` is a `ts`,
+`zoo`, or `xts` object), `ms_fit()` automatically preserves the timestamps in
+`fit@time_index` for `plot()`, `augment()`, and `ggplot2::autoplot()`.
+
+Using `autoplot(fit, type = "regimes", regime = 2)` overlays the observed
+series with shaded bands whenever the smoothed probability of Regime 2 exceeds
+the threshold (default `0.5`):
+
+```{r time-and-shading}
+data(sp500_monthly)
+train_df <- sp500_monthly[1:300, ]
+test_df  <- sp500_monthly[301:400, ]
+
+fit_sp <- ms_fit(
+  ret ~ 1,
+  data = train_df,
+  switching = ~ 1,
+  k = 2,
+  dist = "Normal",
+  sort_regimes = "sigma"
+)
+summary(fit_sp)
+
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  ggplot2::autoplot(fit_sp, type = "regimes", regime = 2, threshold = 0.5)
+}
+```
+
+## 2. Out-of-Sample Real-Time Filtering (`ms_filter()`)
+
+`ms_filter()` pushes new observations through the C Hamilton filter, Kim
+smoother, and Viterbi decoder while keeping all estimated parameters frozen.
+By default (`init_prob = "last"`), it continues the Markov chain directly from
+the last in-sample filtered state probability:
+
+```{r oos-filter}
+oos <- ms_filter(fit_sp, newdata = test_df)
+print(oos)
+
+# Inspect real-time filtered probability of the high-volatility regime (Regime 2)
+head(data.frame(
+  date = oos$time_index,
+  ret = as.numeric(oos$dep),
+  prob_high_vol = round(oos$filtProb[, 2], 4),
+  viterbi = oos$viterbi
+))
+```
+
+## 3. Native Missing-Data (`NA`) Handling in the Hamilton Filter
+
+Real-world macro and financial series frequently contain gaps or ragged-edge
+observations. `ms_fit()` and `ms_fit_matrix()` handle `NA` values in the
+dependent variable natively inside the C Hamilton filter: at missing dates, the
+log-likelihood contribution is skipped (`0`) and state probabilities propagate
+purely through the transition matrix $P$:
+
+```{r missing-data}
+df_gap <- train_df[1:150, ]
+df_gap$ret[c(25, 26, 75, 110)] <- NA_real_
+
+fit_gap <- ms_fit(ret ~ 1, data = df_gap, switching = ~ 1, k = 2, optimizer = "EM-BFGS")
+c(total_rows = nrow(fit_gap@filtProb), observed_nobs = nobs(fit_gap))
+
+# At missing dates, filtered probabilities equal predicted probabilities
+rbind(
+  predicted = fit_gap@predProb[25, ],
+  filtered  = fit_gap@filtProb[25, ]
+)
+```
+
+## 4. Predictive Quantiles, Value-at-Risk (VaR) & Expected Shortfall (ES)
+
+`ms_forecast()` computes exact predictive mixture quantiles (`quantiles`) as
+well as left-tail Value-at-Risk (`VaR`) and Expected Shortfall (`ES`) at any
+horizon:
+
+```{r risk-forecast}
+fc_risk <- ms_forecast(
+  fit_sp,
+  newdata = test_df[1:5, , drop = FALSE],
+  n_ahead = 5,
+  quantiles = c(0.05, 0.50, 0.95),
+  var_level = 0.05
+)
+
+data.frame(
+  horizon = 1:5,
+  mean = round(as.numeric(fc_risk$condMean), 3),
+  sd = round(as.numeric(fc_risk$condStd), 3),
+  q05_VaR = round(as.numeric(fc_risk$VaR), 3),
+  ES_05 = round(as.numeric(fc_risk$ES), 3),
+  q95 = round(fc_risk$quantiles[, "q0.95"], 3)
+)
+```
+
+## 5. Out-of-Sample Predictive Density Scoring (`ms_score()`)
+
+To compare competing regime-switching models on out-of-sample density
+forecasting, `ms_score()` reports the **Mean Log Predictive Score** (higher
+is better) and **Continuous Ranked Probability Score (CRPS)** (lower is better),
+alongside RMSE and MAE:
+
+```{r oos-score}
+fit_sp_t <- ms_fit(
+  ret ~ 1,
+  data = train_df,
+  switching = ~ 1,
+  k = 2,
+  dist = "t",
+  sort_regimes = "sigma"
+)
+
+sc_norm <- ms_score(fit_sp, newdata = test_df)
+sc_t    <- ms_score(fit_sp_t, newdata = test_df)
+
+print(sc_norm)
+print(sc_t)
+```

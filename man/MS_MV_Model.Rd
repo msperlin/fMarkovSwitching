@@ -26,7 +26,8 @@ MS_MV_Model(
   optimizer = "BFGS",
   predProb = NULL,
   Coeff_Std = list(),
-  init_prob = "ergodic"
+  init_prob = "ergodic",
+  time_index = NULL
 )
 }
 \arguments{
@@ -66,7 +67,7 @@ deviations (including between-regime variance).}
 
 \item{diag_cov}{Logical indicating diagonal (\code{TRUE}) or full (\code{FALSE}) regime covariances.}
 
-\item{std_method}{Character SE method (\code{"hessian"} or \code{"opg"}).}
+\item{std_method}{Character SE method (\code{"hessian"}, \code{"opg"}, or \code{"sandwich"}).}
 
 \item{optimizer}{Character optimizer name.}
 
@@ -76,6 +77,9 @@ state probabilities.}
 \item{Coeff_Std}{List of Delta-method parameter standard errors matching \code{Coeff}.}
 
 \item{init_prob}{Initial state probability specification.}
+
+\item{time_index}{Optional vector of observation timestamps (\code{Date}, \code{POSIXt},
+or numeric time index).}
 }
 \value{
 An S7 object of class \code{MS_MV_Model}.

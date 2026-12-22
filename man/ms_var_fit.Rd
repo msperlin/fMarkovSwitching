@@ -14,10 +14,11 @@ ms_var_fit(
   diag_cov = FALSE,
   dist = c("Normal", "t", "GED"),
   init_prob = "ergodic",
-  std_method = c("hessian", "opg"),
+  std_method = c("hessian", "opg", "sandwich"),
   optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
   n_starts = 1L,
   sort_regimes = FALSE,
+  time_index = NULL,
   parallel = FALSE,
   progress = FALSE,
   control = list()
@@ -50,7 +51,7 @@ or full (\code{FALSE}) regime covariance matrices.}
 \item{init_prob}{Initial state probability specification (\code{"ergodic"},
 \code{"uniform"}, \code{"first"}, or numeric vector of length \code{k}).}
 
-\item{std_method}{Standard error estimator: \code{"hessian"} or \code{"opg"}.}
+\item{std_method}{Standard error estimator: \code{"hessian"}, \code{"opg"}, or \code{"sandwich"}.}
 
 \item{optimizer}{Optimization algorithm: \code{"BFGS"}, \code{"Nelder-Mead"},
 \code{"nlminb"}, \code{"EM"}, or \code{"EM-BFGS"}.}
@@ -59,6 +60,9 @@ or full (\code{FALSE}) regime covariance matrices.}
 
 \item{sort_regimes}{Optional regime ordering (\code{FALSE}, \code{TRUE}, \code{"sigma"},
 \code{"indep_S"}, or \code{"duration"}).}
+
+\item{time_index}{Optional vector of observation timestamps (length \code{nrow(dep)}
+or \code{nrow(dep) - n_lag}). Automatically extracted for \code{ts}/\code{zoo}/\code{xts} inputs.}
 
 \item{parallel}{Logical; parallelize multi-start optimization on Unix?}
 
