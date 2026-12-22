@@ -214,8 +214,10 @@ with a much higher-volatility bear regime (SD roughly double).
 
 Kim & Nelson (1999, *REStat*) documented a permanent post-1984 drop in US GDP
 growth volatility ("the Great Moderation"). Modeling a one-time structural
-break with an absorbing Regime 2 (`P[, 2] = c(0, 1)`) via `const_coeff` on
-quarterly US real GDP (`us_macro`, 1953Q1--1997Q1):
+break with an absorbing Regime 2 (`P[, 2] = c(0, 1)`) via `const_coeff`—and
+`init_prob = "first"` so the filter starts in the pre-break Regime 1 rather than
+the absorbing ergodic distribution—on quarterly US real GDP (`us_macro`,
+1953Q1--1997Q1):
 
 ```{r kim-nelson}
 data(us_macro)
@@ -229,6 +231,7 @@ fit_kn <- ms_fit_matrix(
   S = 1,
   k = 2,
   const_coeff = list(P = matrix(c(NA, NA, 0, 1), nrow = 2, ncol = 2)),
+  init_prob = "first",
   n_starts = 5
 )
 
