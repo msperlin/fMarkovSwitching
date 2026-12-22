@@ -1,0 +1,91 @@
+---
+title: "Estimation and Forecasting with Normal and Student-t Regimes"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Estimation and Forecasting with Normal and Student-t Regimes}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+```
+
+This vignette demonstrates estimating 2-regime Markov switching regressions with
+Normal and Student-*t* innovations and producing ex-ante conditional mean and
+volatility forecasts.
+
+```{r setup}
+library(fMarkovSwitching)
+data(dep)
+data(indep)
+```
+
+## 1. Fitting a 2-State Normal Model
+
+We fit a 2-regime model on the first 200 observations where the first column
+(intercept) and error variance switch across regimes while the remaining two
+explanatory variables have non-switching slopes (`S = c(1, 0, 0)`):
+
+```{r fit-normal}
+idx <- 200
+fit_norm <- ms_fit_matrix(
+  dep = dep[1:idx],
+  indep = indep[1:idx, ],
+  S = c(1, 0, 0),
+  k = 2,
+  dist = "Normal"
+)
+
+print(fit_norm)
+plot(fit_norm)
+```
+
+## 2. Fitting a 2-State Student-t Model
+
+Financial return series frequently exhibit heavy tails even within regimes. We
+can switch the innovation distribution to `"t"` and compare both models via
+information criteria:
+
+```{r fit-t}
+fit_t <- ms_fit_matrix(
+  dep = dep[1:idx],
+  indep = indep[1:idx, ],
+  S = c(1, 0, 0),
+  k = 2,
+  dist = "t"
+)
+
+summary(fit_t)
+
+data.frame(
+  model = c("Normal", "Student-t"),
+  logLik = c(as.numeric(logLik(fit_norm)), as.numeric(logLik(fit_t))),
+  AIC = c(AIC(fit_norm), AIC(fit_t)),
+  BIC = c(BIC(fit_norm), BIC(fit_t))
+)
+```
+
+## 3. Ex-Ante Forecasting
+
+Using observation `201` (held out from estimation), we compute a 1-step-ahead
+forecast for the conditional mean and conditional standard deviation:
+
+```{r forecast-1step}
+new_x_1 <- matrix(indep[idx + 1, ], nrow = 1)
+fc_1 <- ms_forecast(fit_norm, newdata = new_x_1, n_ahead = 1)
+fc_1
+```
+
+We can also forecast multiple horizons ahead using future covariate rows:
+
+```{r forecast-multistep}
+new_x_5 <- indep[(idx + 1):(idx + 5), , drop = FALSE]
+fc_5 <- predict(fit_norm, newdata = new_x_5, n_ahead = 5)
+fc_5
+```

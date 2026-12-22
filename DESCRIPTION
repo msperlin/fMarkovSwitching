@@ -1,17 +1,35 @@
 Package: fMarkovSwitching
 Type: Package
-Title: R Package for Estimation, Simulation and Forecasting of a
-        Univariate Markov Switching Model
-Version: 1.0
-Date: 2008-10-27
-Author: Marcelo Perlin / ICMA - Reading/Uk
-Maintainer: Marcelo Perlin <marceloperlin@gmail.com>
-Description: This package provides functions for estimation, simulation and forecasting of a general markov switching regression. The code is flexible enought to handle any number of independents variables, any number of states and any setup for the model iself (see example files)
-License: GPL (>=2)
-Depends: methods,Rdonlp2
-Repository: R-Forge
-Repository/R-Forge/Project: rmetrics
-Repository/R-Forge/Revision: 5838
-Repository/R-Forge/DateTimeStamp: 2014-04-22 13:34:21
-Date/Publication: 2014-04-22 13:34:21
-Packaged: 2014-04-22 19:37:11 UTC; rforge
+Title: Estimation, Simulation, and Forecasting of Markov Switching Models
+Version: 2.0.0
+Authors@R: person(
+    given = "Marcelo",
+    family = "Perlin",
+    email = "marceloperlin@gmail.com",
+    role = c("aut", "cre")
+  )
+Description: Provides functions for maximum likelihood estimation, simulation,
+    and forecasting of univariate Markov switching regression models. Supports
+    arbitrary numbers of regimes, switching and non-switching explanatory
+    variables, Normal and Student-t error distributions, formula and matrix
+    interfaces, S7 model objects, and C++-accelerated Hamilton filtering and
+    Kim smoothing.
+License: GPL (>= 2)
+Encoding: UTF-8
+LazyData: true
+Imports:
+    cli,
+    grDevices,
+    graphics,
+    S7,
+    stats
+Suggests:
+    ggplot2,
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0),
+    withr
+VignetteBuilder: knitr
+Roxygen: list(markdown = TRUE)
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.2

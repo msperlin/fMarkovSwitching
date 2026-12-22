@@ -1,0 +1,127 @@
+# fMarkovSwitching
+
+`fMarkovSwitching` provides maximum likelihood estimation, simulation, and forecasting for univariate Markov switching regression models in R.
+
+Originally written by Marcelo Perlin as an R translation of the MATLAB [`MS_Regress`](http://www.mathworks.com/matlabcentral/fileexchange/15789) package, version 2.0.0 modernizes the package with S7 classes, a formula interface, C-accelerated Hamilton filtering and Kim smoothing, unconstrained optimization, multi-step forecasting, and `cli`-formatted diagnostics.
+
+## Features
+
+- **Modern S7 OOP**: `MS_Model`, `MS_Simul`, and `MS_Model_Summary` S7 classes with property validation and standard R generics (`print()`, `summary()`, `dim()`, `coef()`, `vcov()`, `fitted()`, `residuals()`, `logLik()`, `AIC()`, `BIC()`, `predict()`, `plot()`, and `ggplot2::autoplot()`).
+- **Formula & Matrix Interfaces**: Fit models with `ms_fit(y ~ x1 + x2, data = df, switching = ~ 1, k = 2)` or `ms_fit_matrix()`, plus full backward compatibility for `MS_Regress_Fit()`, `MS_Regress_Simul()`, `MS_Regress_For()`, and `MS_Regress_Lik()`.
+- **C Acceleration**: Numerically stable log-space Hamilton filter (log-sum-exp), backward Kim (1994) smoother, and Markov state simulator implemented in C (`src/hamilton_filter.c`) with zero external build dependencies.
+- **Unconstrained Reparameterization & Multi-Start Optimization**: Smooth log/softmax reparameterization for variances, Student-*t* degrees of freedom, and transition probabilities, with optional multi-start estimation (`n_starts`).
+- **Multi-Step Forecasting**: 1-step and *h*-step ahead conditional mean, volatility, and regime probability forecasts via `ms_forecast()` and `predict()`.
+
+## Model Specification
+
+### The Mean Equation
+
+The package is designed for general univariate Markov switching regressions. Any observed explanatory variables—including intercepts, autoregressive lags, or exogenous covariates—can be supplied without modifying package code.
+
+The central control for switching effects is the indicator vector `S` (or the `switching` formula in `ms_fit()`), whose entries are `1` for regime-switching coefficients and `0` for non-switching coefficients.
+
+For example, with two explanatory variables $(x_{1,t}, x_{2,t})$:
+
+- **All coefficients switching** (`S = c(1, 1)`):
+
+  $$y_t = \beta_{1, S_t} x_{1,t} + \beta_{2, S_t} x_{2,t} + \sigma_{S_t} \varepsilon_t$$
+
+- **Only the second coefficient switching** (`S = c(0, 1)`):
+
+  $$y_t = \beta_{1} x_{1,t} + \beta_{2, S_t} x_{2,t} + \sigma_{S_t} \varepsilon_t$$
+
+- **Only the first coefficient switching** (`S = c(1, 0)`):
+
+  $$y_t = \beta_{1, S_t} x_{1,t} + \beta_{2} x_{2,t} + \sigma_{S_t} \varepsilon_t$$
+
+where:
+- $S_t \in \{1, \dots, k\}$ is the unobserved regime at time $t$,
+- $\sigma_{S_t}$ is the regime-dependent error standard deviation (which always switches across regimes),
+- $\beta_{i, S_t}$ is the coefficient on explanatory variable $i$ in regime $S_t$,
+- $\varepsilon_t$ is a zero-mean, unit-variance innovation following either a Normal (`"Normal"`) or Student-*t* (`"t"`) distribution.
+
+For the bundled example with `S = c(1, 0, 0)` and $k = 2$, the model estimates:
+
+$$y_t = \begin{cases} \beta_{1,1} x_{1,t} + \beta_2 x_{2,t} + \beta_3 x_{3,t} + \sigma_1 \varepsilon_t & \text{if } S_t = 1 \\ \beta_{1,2} x_{1,t} + \beta_2 x_{2,t} + \beta_3 x_{3,t} + \sigma_2 \varepsilon_t & \text{if } S_t = 2 \end{cases}$$
+
+### Transition Matrix & Expected Regime Durations
+
+Regime transitions are governed by the $k \times k$ column-stochastic transition matrix:
+
+$$P = \begin{bmatrix} p_{11} & p_{12} & \cdots & p_{1k} \\ p_{21} & p_{22} & \cdots & p_{2k} \\ \vdots & \vdots & \ddots & \vdots \\ p_{k1} & p_{k2} & \cdots & p_{kk} \end{bmatrix}$$
+
+where $p_{ij} = \Pr(S_t = i \mid S_{t-1} = j)$ is the probability of switching **from** regime $j$ (column $j$) **to** regime $i$ (row $i$), so each column sums to 1.
+
+Because each column sums to 1, only $k(k - 1)$ free transition probabilities are estimated directly; the last row is determined by $p_{kj} = 1 - \sum_{i=1}^{k-1} p_{ij}$. Consequently, standard errors are not printed for the transition matrix.
+
+The expected duration of regime $i$ is:
+
+$$E[D_i] = \frac{1}{1 - p_{ii}}$$
+
+## Quick Start
+
+### Modern Formula Interface
+
+```r
+library(fMarkovSwitching)
+
+data(dep)
+data(indep)
+df <- data.frame(y = dep[1:250], x1 = indep[1:250, 2], x2 = indep[1:250, 3])
+
+# Fit a 2-regime Normal Markov switching model with switching intercept
+fit <- ms_fit(y ~ x1 + x2, data = df, switching = ~ 1, k = 2, dist = "Normal")
+print(fit)
+summary(fit)
+
+# Standard modeling generics
+logLik(fit)
+AIC(fit)
+BIC(fit)
+coef(fit)
+fitted(fit)
+residuals(fit)
+
+# Multi-step forecast
+new_df <- data.frame(x1 = indep[251:255, 2], x2 = indep[251:255, 3])
+predict(fit, newdata = new_df, n_ahead = 5)
+```
+
+### Legacy Matrix Interface
+
+All functions from version 1.0 remain available:
+
+```r
+library(fMarkovSwitching)
+
+data(dep)
+data(indep)
+
+S <- c(1, 0, 0) # Switching in the first column (intercept) only
+k <- 2          # Number of regimes
+
+myModel <- MS_Regress_Fit(dep, indep, S, k, distIn = "Normal")
+print(myModel)
+plot(myModel)
+```
+
+For fuller walkthroughs, see the package vignettes:
+
+- `vignette("introduction", package = "fMarkovSwitching")`
+- `vignette("estimation-and-forecasting", package = "fMarkovSwitching")`
+- `vignette("simulation-and-regimes", package = "fMarkovSwitching")`
+
+## Practical Advice for Your Own Data
+
+If numerical optimization has difficulty converging on your dataset:
+
+1. **Center and scale your series**: Demeaning or rescaling the dependent and explanatory series so they behave around zero is a gentle transformation that improves optimizer conditioning.
+2. **Keep models parsimonious**: Avoid starting with large numbers of regimes ($k > 3$) and many predictors simultaneously. Parameter count grows rapidly with $k$ and the number of regressors (e.g., $k = 5$ with 4 switching predictors requires 45+ parameters), which increases the risk of converging to a local maximum.
+3. **Use multi-start optimization**: Markov switching log-likelihoods are often multimodal. Pass `n_starts = 5` (or higher) to `ms_fit()` / `ms_fit_matrix()` to run multiple perturbed starting points and retain the highest log-likelihood solution.
+
+## References
+
+- Alexander, C. (2008). *Market Risk Analysis: Practical Financial Econometrics*. Wiley.
+- Hamilton, J. D. (1994). *Time Series Analysis*. Princeton University Press.
+- Hamilton, J. D. (2005). Regime Switching Models. In *Palgrave Dictionary of Economics*.
+- Kim, C. J., & Nelson, C. R. (1999). *State-Space Models with Regime Switching: Classical and Gibbs-Sampling Approaches with Applications*. MIT Press.
