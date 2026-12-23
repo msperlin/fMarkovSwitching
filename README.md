@@ -165,6 +165,7 @@ $$E[D_i] = \frac{1}{1 - p_{ii}}$$
 
 For fuller walkthroughs, see the [package website](https://msperlin.github.io/fMarkovSwitching/) or the package vignettes:
 
+- `vignette("markov-switching-models", package = "fMarkovSwitching")` — Conceptual introduction: what Markov switching models are and where they are used
 - `vignette("introduction", package = "fMarkovSwitching")` — End-to-end getting started guide
 - `vignette("estimation-and-forecasting", package = "fMarkovSwitching")` — Normal & Student-*t* estimation and forecasting
 - `vignette("simulation-and-regimes", package = "fMarkovSwitching")` — Simulating and recovering multi-regime processes

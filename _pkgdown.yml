@@ -77,6 +77,7 @@ articles:
   - title: Start Here
     navbar: Start Here
     contents:
+      - markov-switching-models
       - introduction
 
   - title: Core Workflows
