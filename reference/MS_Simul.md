@@ -1,9 +1,7 @@
 # S7 Class for Simulated Markov Switching Processes
 
 Represents the output of
-[`ms_simulate()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_simulate.md)
-or
-[`MS_Regress_Simul()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_Simul.md).
+[`ms_simulate()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_simulate.md).
 
 ## Usage
 

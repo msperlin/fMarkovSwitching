@@ -126,17 +126,3 @@ Bundled sample and benchmark datasets.
   : Quarterly US Real GDP and Unemployment Rate (1952Q4–1997Q1)
 - [`sp500_monthly`](https://msperlin.github.io/fMarkovSwitching/reference/sp500_monthly.md)
   : Monthly S&P 500 Index and Log-Returns (1950–1989)
-
-## Legacy 1.0 Wrappers
-
-Backward-compatible functions preserved from fMarkovSwitching 1.0.
-
-- [`MS_Regress_Fit()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_Fit.md)
-  : Estimate a Markov Switching Regression Model (Legacy Interface)
-- [`MS_Regress_Simul()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_Simul.md)
-  : Simulate a Markov Switching Regression Process (Legacy Interface)
-- [`MS_Regress_For()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_For.md)
-  : 1-Step-Ahead Forecast for a Markov Switching Model (Legacy
-  Interface)
-- [`MS_Regress_Lik()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_Lik.md)
-  : Legacy Likelihood Function for Markov Switching Regression

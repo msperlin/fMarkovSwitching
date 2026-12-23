@@ -46,13 +46,7 @@ diagnostics.
   [`ms_fit_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_mv.md),
   and Krolzig-style MS-AR / MS-VAR systems (`switching = "all"`,
   `"intercept"`, `"ar"`) via
-  [`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md),
-  plus full backward compatibility for
-  [`MS_Regress_Fit()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_Fit.md),
-  [`MS_Regress_Simul()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_Simul.md),
-  [`MS_Regress_For()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_For.md),
-  and
-  [`MS_Regress_Lik()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_Lik.md).
+  [`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md).
 - **Flexible Distributions, TVTP, Constraints & Missing Data**: Supports
   `"Normal"`, `"t"`, and `"GED"` (Generalized Error Distribution)
   innovations, Time-Varying Transition Probabilities
@@ -233,25 +227,6 @@ confint(fit)
 oos_df <- data.frame(y = dep[251:300], x1 = indep[251:300, 2], x2 = indep[251:300, 3])
 ms_filter(fit, newdata = oos_df)
 ms_score(fit, newdata = oos_df)
-```
-
-### Legacy Matrix Interface
-
-All functions from version 1.0 remain available:
-
-``` r
-
-library(fMarkovSwitching)
-
-data(dep)
-data(indep)
-
-S <- c(1, 0, 0) # Switching in the first column (intercept) only
-k <- 2          # Number of regimes
-
-myModel <- MS_Regress_Fit(dep, indep, S, k, distIn = "Normal")
-print(myModel)
-plot(myModel)
 ```
 
 For fuller walkthroughs, see the [package

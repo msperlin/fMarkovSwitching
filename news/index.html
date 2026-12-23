@@ -94,7 +94,7 @@
 <li>
 <strong>GED Distribution, Optional Switching &amp; Constraints</strong>: Added Generalized Error Distribution (<code>dist = "GED"</code>), optional homoskedastic/non-switching variance (<code>switching_sigma = FALSE</code>) and distribution parameters (<code>switching_dist = FALSE</code>), fixed-parameter constraints (<code>const_coeff</code>), selectable optimizers (<code>"BFGS"</code>, <code>"Nelder-Mead"</code>, <code>"nlminb"</code>, <code>"EM"</code>, <code>"EM-BFGS"</code>), OPG/BHHH standard errors (<code>std_method = "opg"</code>), and classic macro/finance datasets (<code>gnp_hamilton</code>, <code>fx_engel_hamilton</code>, <code>us_macro</code>, <code>sp500_monthly</code>).</li>
 <li>
-<strong>Modern Snake-Case &amp; Formula API</strong>: Added <code><a href="../reference/ms_fit.html">ms_fit()</a></code> (supporting standard R <code>formula</code> + <code>data</code>, <code>switching</code>, and <code>tvtp</code> formulas), <code><a href="../reference/ms_fit_matrix.html">ms_fit_matrix()</a></code>, <code><a href="../reference/ms_simulate.html">ms_simulate()</a></code>, <code><a href="../reference/ms_forecast.html">ms_forecast()</a></code>, and <code><a href="../reference/ms_loglik.html">ms_loglik()</a></code>. Legacy functions (<code><a href="../reference/MS_Regress_Fit.html">MS_Regress_Fit()</a></code>, <code><a href="../reference/MS_Regress_Simul.html">MS_Regress_Simul()</a></code>, <code><a href="../reference/MS_Regress_For.html">MS_Regress_For()</a></code>, <code><a href="../reference/MS_Regress_Lik.html">MS_Regress_Lik()</a></code>) are preserved as backward-compatible wrappers.</li>
+<strong>Modern Snake-Case &amp; Formula API</strong>: Added <code><a href="../reference/ms_fit.html">ms_fit()</a></code> (supporting standard R <code>formula</code> + <code>data</code>, <code>switching</code>, and <code>tvtp</code> formulas), <code><a href="../reference/ms_fit_matrix.html">ms_fit_matrix()</a></code>, <code><a href="../reference/ms_simulate.html">ms_simulate()</a></code>, <code><a href="../reference/ms_forecast.html">ms_forecast()</a></code>, and <code><a href="../reference/ms_loglik.html">ms_loglik()</a></code>. Legacy functions (<code>MS_Regress_Fit()</code>, <code>MS_Regress_Simul()</code>, <code>MS_Regress_For()</code>, <code>MS_Regress_Lik()</code>) are preserved as backward-compatible wrappers.</li>
 <li>
 <strong>Multi-Start Optimization</strong>: Added <code>n_starts</code>, optional Unix <code>parallel = TRUE</code>, and <code>cli</code> progress bars (<code>progress = TRUE</code>) to guard against local optima.</li>
 </ul></div>
@@ -107,7 +107,7 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-2-0-0">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-0-0"></a></h3>
-<ul><li>Fixed <code><a href="../reference/MS_Regress_Simul.html">MS_Regress_Simul()</a></code> referencing an undefined <code>S</code> variable instead of <code>Coeff$S</code>.</li>
+<ul><li>Fixed <code>MS_Regress_Simul()</code> referencing an undefined <code>S</code> variable instead of <code>Coeff$S</code>.</li>
 <li>Fixed Student-t degrees-of-freedom indexing (<code>v</code> and <code>v_Std</code>) for models with <code>k &gt; 2</code> regimes.</li>
 <li>Fixed all-switching models (<code>n_nS == 0</code>) failing during parameter unpacking and <code>upper</code> bound construction.</li>
 <li>Eliminated <code>.GlobalEnv</code> side effects during estimation and restored <code><a href="https://rdrr.io/r/graphics/par.html" class="external-link">graphics::par()</a></code> state in <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods.</li>
@@ -121,7 +121,7 @@
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.0" id="fmarkovswitching-10">fMarkovSwitching 1.0<a class="anchor" aria-label="anchor" href="#fmarkovswitching-10"></a></h2>
-<ul><li>Initial release providing <code><a href="../reference/MS_Regress_Fit.html">MS_Regress_Fit()</a></code>, <code><a href="../reference/MS_Regress_Simul.html">MS_Regress_Simul()</a></code>, <code><a href="../reference/MS_Regress_For.html">MS_Regress_For()</a></code>, <code><a href="../reference/MS_Regress_Lik.html">MS_Regress_Lik()</a></code>, S4 classes <code>MS_Model</code> and <code>MS_Simul</code>, and sample datasets <code>dep</code> and <code>indep</code>.</li>
+<ul><li>Initial release providing <code>MS_Regress_Fit()</code>, <code>MS_Regress_Simul()</code>, <code>MS_Regress_For()</code>, <code>MS_Regress_Lik()</code>, S4 classes <code>MS_Model</code> and <code>MS_Simul</code>, and sample datasets <code>dep</code> and <code>indep</code>.</li>
 </ul></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

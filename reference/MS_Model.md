@@ -3,7 +3,7 @@
 Represents the output of
 [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)
 or
-[`MS_Regress_Fit()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_Fit.md).
+[`ms_fit_matrix()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_matrix.md).
 
 ## Usage
 

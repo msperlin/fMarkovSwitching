@@ -130,12 +130,9 @@
   [`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md),
   and
   [`ms_loglik()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_loglik.md).
-  Legacy functions
-  ([`MS_Regress_Fit()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_Fit.md),
-  [`MS_Regress_Simul()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_Simul.md),
-  [`MS_Regress_For()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_For.md),
-  [`MS_Regress_Lik()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_Lik.md))
-  are preserved as backward-compatible wrappers.
+  Legacy functions (`MS_Regress_Fit()`, `MS_Regress_Simul()`,
+  `MS_Regress_For()`, `MS_Regress_Lik()`) are preserved as
+  backward-compatible wrappers.
 - **Multi-Start Optimization**: Added `n_starts`, optional Unix
   `parallel = TRUE`, and `cli` progress bars (`progress = TRUE`) to
   guard against local optima.
@@ -153,9 +150,8 @@
 
 ### Bug Fixes
 
-- Fixed
-  [`MS_Regress_Simul()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_Simul.md)
-  referencing an undefined `S` variable instead of `Coeff$S`.
+- Fixed `MS_Regress_Simul()` referencing an undefined `S` variable
+  instead of `Coeff$S`.
 - Fixed Student-t degrees-of-freedom indexing (`v` and `v_Std`) for
   models with `k > 2` regimes.
 - Fixed all-switching models (`n_nS == 0`) failing during parameter
@@ -175,10 +171,6 @@
 
 ## fMarkovSwitching 1.0
 
-- Initial release providing
-  [`MS_Regress_Fit()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_Fit.md),
-  [`MS_Regress_Simul()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_Simul.md),
-  [`MS_Regress_For()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_For.md),
-  [`MS_Regress_Lik()`](https://msperlin.github.io/fMarkovSwitching/reference/MS_Regress_Lik.md),
-  S4 classes `MS_Model` and `MS_Simul`, and sample datasets `dep` and
-  `indep`.
+- Initial release providing `MS_Regress_Fit()`, `MS_Regress_Simul()`,
+  `MS_Regress_For()`, `MS_Regress_Lik()`, S4 classes `MS_Model` and
+  `MS_Simul`, and sample datasets `dep` and `indep`.
