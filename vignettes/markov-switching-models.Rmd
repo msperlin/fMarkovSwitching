@@ -42,12 +42,12 @@ from the data.
 ## Seeing Regimes in Real Data
 
 Before looking at any equations, consider monthly S&P 500 returns from 1950 to
-1989 (bundled in `fMarkovSwitching` as `sp500_monthly`). A simple 2-regime
+1989 (bundled in `markovswitch` as `sp500_monthly`). A simple 2-regime
 model separates the series into a calm regime and a high-volatility regime
 automatically:
 
 ```{r visual-example}
-library(fMarkovSwitching)
+library(markovswitch)
 
 data(sp500_monthly)
 
@@ -109,7 +109,7 @@ depends only on which regime $j$ prevailed yesterday:
 $$p_{ij} = \Pr(S_t = i \mid S_{t-1} = j)$$
 
 These probabilities are collected in the $k \times k$ transition matrix $P$
-(in `fMarkovSwitching`, each **column** sums to 1):
+(in `markovswitch`, each **column** sums to 1):
 
 ```{r transition-matrix}
 round(fit@Coeff$P, 3)
@@ -132,7 +132,7 @@ yield-curve slopes or credit spreads).
 ## How Are Hidden Regimes Inferred?
 
 Because $S_t$ is unobserved, estimation relies on three classic algorithms
-(all implemented in C inside `fMarkovSwitching`):
+(all implemented in C inside `markovswitch`):
 
 1. **Hamilton Filter (`fit@filtProb`)**: Walks forward through time, updating
    regime probabilities at each date $t$ using only data available up to $t$.
@@ -198,7 +198,7 @@ environments:
 | Parameters are stable and volatility is constant | Standard linear regression (`lm()`) or ARIMA |
 | Volatility evolves smoothly every period without discrete jumps | GARCH / stochastic volatility models |
 | A single permanent break occurred at one unknown date | Structural break tests (e.g., Bai--Perron) |
-| The system **repeatedly** alternates between 2--4 distinct states (mean, slopes, and/or volatility) | **Markov switching model (`fMarkovSwitching`)** |
+| The system **repeatedly** alternates between 2--4 distinct states (mean, slopes, and/or volatility) | **Markov switching model (`markovswitch`)** |
 
 ### Practical Things to Keep in Mind
 
@@ -217,7 +217,7 @@ environments:
 Now that you know what Markov switching models are and where they shine, head
 to the hands-on walkthroughs:
 
-- **Package quick start**: `vignette("introduction", package = "fMarkovSwitching")`
-- **Normal & Student-*t* estimation and forecasting**: `vignette("estimation-and-forecasting", package = "fMarkovSwitching")`
-- **Model selection & diagnostics**: `vignette("diagnostics-and-selection", package = "fMarkovSwitching")`
-- **Classic empirical replications (Hamilton 1989, Engel & Hamilton 1990, Krolzig 1997, Ang & Bekaert 2002)**: `vignette("literature-replications", package = "fMarkovSwitching")`
+- **Package quick start**: `vignette("introduction", package = "markovswitch")`
+- **Normal & Student-*t* estimation and forecasting**: `vignette("estimation-and-forecasting", package = "markovswitch")`
+- **Model selection & diagnostics**: `vignette("diagnostics-and-selection", package = "markovswitch")`
+- **Classic empirical replications (Hamilton 1989, Engel & Hamilton 1990, Krolzig 1997, Ang & Bekaert 2002)**: `vignette("literature-replications", package = "markovswitch")`

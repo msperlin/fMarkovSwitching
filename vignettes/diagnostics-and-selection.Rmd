@@ -28,7 +28,7 @@ through:
 5. Residual and Hamilton (1996) score-based specification tests (`ms_spec_tests()`)
 
 ```{r setup}
-library(fMarkovSwitching)
+library(markovswitch)
 ```
 
 ## 1. Automated Model Selection Grid (`ms_select()`)

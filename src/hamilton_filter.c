@@ -732,21 +732,21 @@ SEXP univariate_log_densities_c(SEXP dep_sexp, SEXP cond_mean_sexp,
 }
 
 static const R_CallMethodDef CallEntries[] = {
-  {"_fMarkovSwitching_hamilton_filter_c",        (DL_FUNC) &hamilton_filter_c,        3},
-  {"_fMarkovSwitching_hamilton_filter_tvtp_c",   (DL_FUNC) &hamilton_filter_tvtp_c,   3},
-  {"_fMarkovSwitching_kim_smoother_c",           (DL_FUNC) &kim_smoother_c,           3},
-  {"_fMarkovSwitching_kim_smoother_tvtp_c",      (DL_FUNC) &kim_smoother_tvtp_c,      3},
-  {"_fMarkovSwitching_kim_joint_sum_c",          (DL_FUNC) &kim_joint_sum_c,          4},
-  {"_fMarkovSwitching_simulate_states_c",        (DL_FUNC) &simulate_states_c,        4},
-  {"_fMarkovSwitching_mvn_log_density_c",        (DL_FUNC) &mvn_log_density_c,        2},
-  {"_fMarkovSwitching_mvt_log_density_c",        (DL_FUNC) &mvt_log_density_c,        3},
-  {"_fMarkovSwitching_viterbi_c",                (DL_FUNC) &viterbi_c,                3},
-  {"_fMarkovSwitching_viterbi_tvtp_c",           (DL_FUNC) &viterbi_tvtp_c,           3},
-  {"_fMarkovSwitching_univariate_log_densities_c", (DL_FUNC) &univariate_log_densities_c, 6},
+  {"_markovswitch_hamilton_filter_c",        (DL_FUNC) &hamilton_filter_c,        3},
+  {"_markovswitch_hamilton_filter_tvtp_c",   (DL_FUNC) &hamilton_filter_tvtp_c,   3},
+  {"_markovswitch_kim_smoother_c",           (DL_FUNC) &kim_smoother_c,           3},
+  {"_markovswitch_kim_smoother_tvtp_c",      (DL_FUNC) &kim_smoother_tvtp_c,      3},
+  {"_markovswitch_kim_joint_sum_c",          (DL_FUNC) &kim_joint_sum_c,          4},
+  {"_markovswitch_simulate_states_c",        (DL_FUNC) &simulate_states_c,        4},
+  {"_markovswitch_mvn_log_density_c",        (DL_FUNC) &mvn_log_density_c,        2},
+  {"_markovswitch_mvt_log_density_c",        (DL_FUNC) &mvt_log_density_c,        3},
+  {"_markovswitch_viterbi_c",                (DL_FUNC) &viterbi_c,                3},
+  {"_markovswitch_viterbi_tvtp_c",           (DL_FUNC) &viterbi_tvtp_c,           3},
+  {"_markovswitch_univariate_log_densities_c", (DL_FUNC) &univariate_log_densities_c, 6},
   {NULL, NULL, 0}
 };
 
-void attribute_visible R_init_fMarkovSwitching(DllInfo *dll) {
+void attribute_visible R_init_markovswitch(DllInfo *dll) {
   R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
   R_useDynamicSymbols(dll, FALSE);
   R_forceSymbols(dll, TRUE);

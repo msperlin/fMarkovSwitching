@@ -24,7 +24,7 @@ selectable optimizers, multivariate MS regressions (`ms_fit_mv()`), and
 MS-VAR (`ms_var_fit()`).
 
 ```{r setup}
-library(fMarkovSwitching)
+library(markovswitch)
 ```
 
 ## 1. Hamilton (1989) US GNP Model (Homoskedastic Regimes)

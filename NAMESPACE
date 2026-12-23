@@ -104,4 +104,4 @@ importFrom(utils,
   capture.output,
   modifyList
 )
-useDynLib(fMarkovSwitching, .registration = TRUE)
+useDynLib(markovswitch, .registration = TRUE)

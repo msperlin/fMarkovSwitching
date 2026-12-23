@@ -1,10 +1,10 @@
-url: https://msperlin.github.io/fMarkovSwitching/
+url: https://msperlin.github.io/markovswitch/
 template:
   bootstrap: 5
   math-rendering: mathjax
 
 home:
-  title: fMarkovSwitching
+  title: markovswitch
   description: Estimation, Simulation, and Forecasting of Markov Switching Models in R
 
 navbar:

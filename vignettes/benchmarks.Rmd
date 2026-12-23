@@ -23,7 +23,7 @@ time $t = 1, \dots, T$, pure-R implementations become a major bottleneck for lon
 series, multi-start optimization, bootstrap likelihood-ratio tests (`ms_lr_test()`),
 and rolling out-of-sample backtests (`ms_backtest()`).
 
-`fMarkovSwitching` addresses this with two design choices:
+`markovswitch` addresses this with two design choices:
 
 1. **Zero-dependency pure-C core** (`src/hamilton_filter.c`) for log-space Hamilton
    filtering, Kim smoothing, Viterbi decoding, and univariate/multivariate density
@@ -45,7 +45,7 @@ log-space recursion on simulated log-likelihood matrices across $T \in \{500, 2{
 and $k \in \{2, 3\}$:
 
 ```{r c-vs-r-code, eval = FALSE}
-library(fMarkovSwitching)
+library(markovswitch)
 
 hamilton_filter_r <- function(log_lik, P, init_prob) {
   nr <- nrow(log_lik)
@@ -75,7 +75,7 @@ for (T_len in c(500L, 2000L, 10000L, 50000L)) {
     reps_c <- if (T_len <= 2000L) 200L else 20L
     reps_r <- if (T_len <= 2000L) 10L else 3L
     t_c <- system.time(
-      for (i in seq_len(reps_c)) fMarkovSwitching:::hamilton_filter_cpp(ll_mat, P, ip)
+      for (i in seq_len(reps_c)) markovswitch:::hamilton_filter_cpp(ll_mat, P, ip)
     )[["elapsed"]] * 1000 / reps_c
     t_r <- system.time(
       for (i in seq_len(reps_r)) hamilton_filter_r(ll_mat, P, ip)
@@ -111,7 +111,7 @@ knitr::kable(
 The C filter sustains a **46x–80x** speedup across all sample sizes, filtering
 $T = 50{,}000$ observations with $k = 2$ in **5.75 ms**.
 
-## 2. Optimizers Inside `fMarkovSwitching`
+## 2. Optimizers Inside `markovswitch`
 
 Users can choose between closed-form Baum–Welch `"EM"`, analytical-gradient `"BFGS"`,
 or hybrid `"EM-BFGS"` (30 EM warm-start iterations followed by analytical-gradient BFGS
@@ -159,7 +159,7 @@ knitr::kable(
 
 ## 3. Cross-Package Speed Comparison on CRAN
 
-To contextualize `fMarkovSwitching` within the R ecosystem, we benchmarked a simple
+To contextualize `markovswitch` within the R ecosystem, we benchmarked a simple
 $k$-regime Normal switching mean-and-variance model:
 
 $$y_t = \mu_{S_t} + \sigma_{S_t} \varepsilon_t, \qquad \varepsilon_t \sim \mathcal{N}(0, 1), \qquad S_t \in \{1, \dots, k\}$$
@@ -199,8 +199,8 @@ knitr::kable(
   col.names = c(
     "k",
     "T",
-    "fMarkovSwitching (EM, ms)",
-    "fMarkovSwitching (BFGS, ms)",
+    "markovswitch (EM, ms)",
+    "markovswitch (BFGS, ms)",
     "depmixS4 1.5.4 (ms)",
     "MSwM 1.5 (ms)",
     "MSGARCH 2.51* (ms)",
@@ -221,8 +221,8 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
     Package = factor(
       rep(
         c(
-          "fMarkovSwitching (EM)",
-          "fMarkovSwitching (BFGS)",
+          "markovswitch (EM)",
+          "markovswitch (BFGS)",
           "depmixS4 (1.5.4)",
           "MSwM (1.5)",
           "MSGARCH (2.51)*"
@@ -230,8 +230,8 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
         each = nrow(bench_df)
       ),
       levels = c(
-        "fMarkovSwitching (EM)",
-        "fMarkovSwitching (BFGS)",
+        "markovswitch (EM)",
+        "markovswitch (BFGS)",
         "depmixS4 (1.5.4)",
         "MSGARCH (2.51)*",
         "MSwM (1.5)"
@@ -271,15 +271,15 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
 
 For transparent and reproducible benchmarking:
 
-1. **Exact model equivalence (`fMarkovSwitching`, `depmixS4`, `MSwM`)**:
+1. **Exact model equivalence (`markovswitch`, `depmixS4`, `MSwM`)**:
    All three packages estimate the exact same $k$-regime Normal switching mean-and-variance
    model ($y_t = \mu_{S_t} + \sigma_{S_t}\varepsilon_t$) using each package's default
    convergence criteria on a single CPU thread (`parallelization = FALSE` in `MSwM`), and
    converge to the same maximized log-likelihood (modulo a ~0.5 difference at $t = 1$
-   because `fMarkovSwitching` uses ergodic initial state probabilities $\pi_0$ by default
+   because `markovswitch` uses ergodic initial state probabilities $\pi_0$ by default
    whereas `depmixS4` estimates $\pi_0$ as a free parameter).
 2. **Standard error computation**:
-   Both `fMarkovSwitching` and `MSwM` compute Hessian standard errors *inside* the timed
+   Both `markovswitch` and `MSwM` compute Hessian standard errors *inside* the timed
    call, whereas `depmixS4::fit()` does not compute standard errors by default (requiring
    a separate `standardError()` call). Thus the reported speedup over `depmixS4` is
    conservative.
@@ -298,7 +298,7 @@ To reproduce the cross-package table locally (requires `MSwM`, `depmixS4`, and
 `MSGARCH` from CRAN):
 
 ```{r reproducible-script, eval = FALSE}
-library(fMarkovSwitching)
+library(markovswitch)
 library(MSwM)
 library(depmixS4)
 library(MSGARCH)

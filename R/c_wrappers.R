@@ -40,50 +40,50 @@ resolve_init_prob <- function(init_prob, P) {
 
 hamilton_filter_cpp <- function(log_lik, P, init_prob = NULL) {
   ip <- resolve_init_prob(init_prob, P)
-  .Call(`_fMarkovSwitching_hamilton_filter_c`, log_lik, P, ip)
+  .Call(`_markovswitch_hamilton_filter_c`, log_lik, P, ip)
 }
 
 hamilton_filter_tvtp_cpp <- function(log_lik, P_arr, init_prob = NULL) {
   k <- ncol(log_lik)
   P0 <- P_arr[, , 1L]
   ip <- resolve_init_prob(init_prob, P0)
-  .Call(`_fMarkovSwitching_hamilton_filter_tvtp_c`, log_lik, P_arr, ip)
+  .Call(`_markovswitch_hamilton_filter_tvtp_c`, log_lik, P_arr, ip)
 }
 
 kim_smoother_cpp <- function(filt_prob, pred_prob, P) {
-  .Call(`_fMarkovSwitching_kim_smoother_c`, filt_prob, pred_prob, P)
+  .Call(`_markovswitch_kim_smoother_c`, filt_prob, pred_prob, P)
 }
 
 kim_smoother_tvtp_cpp <- function(filt_prob, pred_prob, P_arr) {
-  .Call(`_fMarkovSwitching_kim_smoother_tvtp_c`, filt_prob, pred_prob, P_arr)
+  .Call(`_markovswitch_kim_smoother_tvtp_c`, filt_prob, pred_prob, P_arr)
 }
 
 kim_joint_sum_cpp <- function(filt_prob, pred_prob, smooth_prob, P) {
-  .Call(`_fMarkovSwitching_kim_joint_sum_c`, filt_prob, pred_prob, smooth_prob, P)
+  .Call(`_markovswitch_kim_joint_sum_c`, filt_prob, pred_prob, smooth_prob, P)
 }
 
 simulate_states_cpp <- function(nr, P, u, init_prob = "ergodic") {
   ip <- resolve_init_prob(init_prob, P)
-  .Call(`_fMarkovSwitching_simulate_states_c`, as.integer(nr), P, u, ip)
+  .Call(`_markovswitch_simulate_states_c`, as.integer(nr), P, u, ip)
 }
 
 mvn_log_density_cpp <- function(E, R_chol) {
-  .Call(`_fMarkovSwitching_mvn_log_density_c`, E, R_chol)
+  .Call(`_markovswitch_mvn_log_density_c`, E, R_chol)
 }
 
 mvt_log_density_cpp <- function(E, R_chol, df) {
-  .Call(`_fMarkovSwitching_mvt_log_density_c`, E, R_chol, as.double(df))
+  .Call(`_markovswitch_mvt_log_density_c`, E, R_chol, as.double(df))
 }
 
 viterbi_cpp <- function(log_lik, P, init_prob = NULL) {
   ip <- resolve_init_prob(init_prob, P)
-  .Call(`_fMarkovSwitching_viterbi_c`, log_lik, P, ip)
+  .Call(`_markovswitch_viterbi_c`, log_lik, P, ip)
 }
 
 viterbi_tvtp_cpp <- function(log_lik, P_arr, init_prob = NULL) {
   P0 <- P_arr[, , 1L]
   ip <- resolve_init_prob(init_prob, P0)
-  .Call(`_fMarkovSwitching_viterbi_tvtp_c`, log_lik, P_arr, ip)
+  .Call(`_markovswitch_viterbi_tvtp_c`, log_lik, P_arr, ip)
 }
 
 univariate_log_densities_cpp <- function(dep, cond_mean, sigma, dist_param, dist,
@@ -94,7 +94,7 @@ univariate_log_densities_cpp <- function(dep, cond_mean, sigma, dist_param, dist
     skew <- rep(1, length(sigma))
   }
   .Call(
-    `_fMarkovSwitching_univariate_log_densities_c`,
+    `_markovswitch_univariate_log_densities_c`,
     as.double(dep),
     cond_mean,
     as.double(sigma),

@@ -387,7 +387,7 @@ ms_msm_ar_fit <- function(dep, X_lags, n_lag, k, dist, switching_sigma,
     P_exp <- msm_expand_P(Coeff$P, st_tbl, k)
     ip_exp <- msm_expand_init_prob(Coeff$P, st_tbl, init_prob, p)
 
-    hf <- .Call(`_fMarkovSwitching_hamilton_filter_c`, ll_mat, P_exp, ip_exp)
+    hf <- .Call(`_markovswitch_hamilton_filter_c`, ll_mat, P_exp, ip_exp)
     if (type == "optim") {
       return(hf$ll)
     }

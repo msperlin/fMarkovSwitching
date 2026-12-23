@@ -1,7 +1,7 @@
 test_that("Package datasets dep and indep load with expected structure", {
   e <- new.env()
-  data("dep", package = "fMarkovSwitching", envir = e)
-  data("indep", package = "fMarkovSwitching", envir = e)
+  data("dep", package = "markovswitch", envir = e)
+  data("indep", package = "markovswitch", envir = e)
 
   expect_true(exists("dep", envir = e))
   expect_true(exists("indep", envir = e))
@@ -15,8 +15,8 @@ test_that("Package datasets dep and indep load with expected structure", {
 })
 
 test_that("print, dim, and plot methods work for MS_Model objects", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   nr <- 100
   m_norm <- ms_fit_matrix(dep[1:nr], indep[1:nr, ], S = c(1, 0, 0), k = 2, dist = "Normal")

@@ -1,5 +1,5 @@
 #' @keywords internal
-#' @useDynLib fMarkovSwitching, .registration = TRUE
+#' @useDynLib markovswitch, .registration = TRUE
 #' @import S7
 #' @importFrom cli cli_abort cli_warn
 #' @importFrom grDevices colors
@@ -22,7 +22,7 @@
 #' for demonstrating Markov switching regression models.
 #'
 #' @format A numeric vector of length 1000.
-#' @source Simulated data bundled with `fMarkovSwitching`.
+#' @source Simulated data bundled with `markovswitch`.
 #' @examples
 #' data(dep)
 #' str(dep)
@@ -35,7 +35,7 @@
 #' [dep].
 #'
 #' @format A numeric matrix with 1000 rows and 3 columns.
-#' @source Simulated data bundled with `fMarkovSwitching`.
+#' @source Simulated data bundled with `markovswitch`.
 #' @examples
 #' data(indep)
 #' str(indep)

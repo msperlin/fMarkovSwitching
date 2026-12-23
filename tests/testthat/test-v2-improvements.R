@@ -1,6 +1,6 @@
 test_that("Hamilton filter includes t=1 and supports ergodic, uniform, and custom init_prob", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   d <- as.matrix(dep[1:80])
   x_s <- as.matrix(indep[1:80, 1, drop = FALSE])
@@ -24,8 +24,8 @@ test_that("Hamilton filter includes t=1 and supports ergodic, uniform, and custo
 })
 
 test_that("Input validation rejects NaN/Inf in dep and NA/NaN/Inf in indep", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   d_nan <- dep[1:60]
   d_nan[10] <- NaN
@@ -41,8 +41,8 @@ test_that("Input validation rejects NaN/Inf in dep and NA/NaN/Inf in indep", {
 })
 
 test_that("fitted() and residuals() support predicted, smoothed, and standardized types", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   fit <- ms_fit_matrix(dep[1:120], indep[1:120, ], S = c(1, 0, 0), k = 2)
   f_filt <- fitted(fit, type = "filtered")
@@ -62,8 +62,8 @@ test_that("fitted() and residuals() support predicted, smoothed, and standardize
 })
 
 test_that("EM and EM-BFGS optimizers work for univariate and multivariate Normal models", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   d <- dep[1:150]
   x <- indep[1:150, ]
@@ -98,8 +98,8 @@ test_that("EM and EM-BFGS optimizers work for univariate and multivariate Normal
 
 test_that("Time-Varying Transition Probabilities (TVTP) fit, print, and forecast work", {
   set.seed(123)
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   nr <- 120
   df <- data.frame(
@@ -124,8 +124,8 @@ test_that("Time-Varying Transition Probabilities (TVTP) fit, print, and forecast
 })
 
 test_that("ms_order_regimes() and sort_regimes consistently permute regimes", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   fit <- ms_fit_matrix(dep[1:120], indep[1:120, ], S = c(1, 0, 0), k = 2, sort_regimes = "sigma")
   expect_lte(fit@Coeff$sigma[1, 1], fit@Coeff$sigma[1, 2])
@@ -137,7 +137,7 @@ test_that("ms_order_regimes() and sort_regimes consistently permute regimes", {
 })
 
 test_that("ms_var_fit switching options and dynamic forecasting (analytic & simulate) work", {
-  data(gnp_hamilton, package = "fMarkovSwitching")
+  data(gnp_hamilton, package = "markovswitch")
   g <- 100 * diff(gnp_hamilton) / gnp_hamilton[-length(gnp_hamilton)]
 
   fit_msi <- ms_var_fit(g, n_lag = 2L, k = 2L, switching = "intercept", switching_sigma = FALSE)
@@ -170,8 +170,8 @@ test_that("ms_var_fit switching options and dynamic forecasting (analytic & simu
 })
 
 test_that("Diagnostics ms_rcm() and ms_lr_test() work", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   fit <- ms_fit_matrix(dep[1:100], indep[1:100, ], S = c(1, 0, 0), k = 2)
   rcm <- ms_rcm(fit)
@@ -186,8 +186,8 @@ test_that("Diagnostics ms_rcm() and ms_lr_test() work", {
 
 test_that("generics::tidy(), glance(), and augment() work on MS_Model and MS_MV_Model", {
   skip_if_not_installed("generics")
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   fit <- ms_fit_matrix(dep[1:100], indep[1:100, ], S = c(1, 0, 0), k = 2)
   td <- generics::tidy(fit)

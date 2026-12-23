@@ -26,7 +26,7 @@ is only the first step. Analysts routinely need to:
 5. Preserve **date/time indices** and plot **NBER-style shaded regime bands**
 
 ```{r setup}
-library(fMarkovSwitching)
+library(markovswitch)
 ```
 
 ## 1. Time-Index Preservation & Regime Shading Plots

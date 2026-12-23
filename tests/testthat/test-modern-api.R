@@ -1,6 +1,6 @@
 test_that("ms_fit formula interface works with switching formula and NULL", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   df <- data.frame(
     y = dep[1:150],
@@ -31,8 +31,8 @@ test_that("ms_fit formula interface works with switching formula and NULL", {
 })
 
 test_that("Standard S7 modeling generics work on MS_Model", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   df <- data.frame(
     y = dep[1:120],
@@ -80,8 +80,8 @@ test_that("Standard S7 modeling generics work on MS_Model", {
 })
 
 test_that("plot() restores par() and ggplot2::autoplot() works on MS_Model and MS_Simul", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   fit <- ms_fit_matrix(dep[1:80], indep[1:80, ], S = c(1, 0, 0), k = 2)
 

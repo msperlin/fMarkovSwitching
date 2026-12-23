@@ -1,6 +1,6 @@
 test_that("ms_loglik computes log-likelihood and filtered series for Normal k=2", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   dep_m <- as.matrix(dep[1:100])
   indep_m <- as.matrix(indep[1:100, ])
@@ -31,8 +31,8 @@ test_that("ms_loglik computes log-likelihood and filtered series for Normal k=2"
 })
 
 test_that("ms_loglik handles Student-t distribution for k=2 and k=3", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   dep_m <- as.matrix(dep[1:80])
   indep_m <- as.matrix(indep[1:80, ])
@@ -59,8 +59,8 @@ test_that("ms_loglik handles Student-t distribution for k=2 and k=3", {
 })
 
 test_that("ms_loglik handles all-switching models (n_nS = 0)", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   dep_m <- as.matrix(dep[1:80])
   indep_S <- as.matrix(indep[1:80, 1:2])
@@ -79,8 +79,8 @@ test_that("ms_loglik handles all-switching models (n_nS = 0)", {
 })
 
 test_that("ms_loglik penalizes invalid parameters in optim mode", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   dep_m <- as.matrix(dep[1:50])
   indep_S <- as.matrix(indep[1:50, 1, drop = FALSE])

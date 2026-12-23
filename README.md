@@ -1,10 +1,10 @@
-# fMarkovSwitching
+# markovswitch
 
-`fMarkovSwitching` provides maximum likelihood and EM estimation, simulation, diagnostics, and forecasting for univariate, multivariate, and autoregressive (MS-AR / MS-VAR) Markov switching regression models in R.
+`markovswitch` provides maximum likelihood and EM estimation, simulation, diagnostics, and forecasting for univariate, multivariate, and autoregressive (MS-AR / MS-VAR) Markov switching regression models in R.
 
 Originally written by Marcelo Perlin as an R translation of the MATLAB [`MS_Regress`](http://www.mathworks.com/matlabcentral/fileexchange/15789) package, version 2.x modernizes the package with S7 classes, a formula interface, pure-C Hamilton filtering, Kim smoothing, and Viterbi decoding, unconstrained optimization, multi-step density/risk forecasting, and `cli`-formatted diagnostics.
 
-**Documentation & pkgdown site:** <https://msperlin.github.io/fMarkovSwitching/>
+**Documentation & pkgdown site:** <https://msperlin.github.io/markovswitch/>
 
 ## Installation
 
@@ -12,10 +12,10 @@ Install the development version from GitHub:
 
 ```r
 # Using pak (recommended)
-pak::pak("msperlin/fMarkovSwitching")
+pak::pak("msperlin/markovswitch")
 
 # Or using remotes
-remotes::install_github("msperlin/fMarkovSwitching")
+remotes::install_github("msperlin/markovswitch")
 ```
 
 ## Quick Start
@@ -23,7 +23,7 @@ remotes::install_github("msperlin/fMarkovSwitching")
 Fit a 2-regime Normal Markov switching model to monthly S&P 500 log-returns (`sp500_monthly`), sorting regimes by volatility so Regime 1 is the low-volatility ("bull") state and Regime 2 is the high-volatility ("bear") state:
 
 ```r
-library(fMarkovSwitching)
+library(markovswitch)
 
 data(sp500_monthly)
 
@@ -107,7 +107,7 @@ All likelihood filtering, smoothing, Viterbi decoding, and density evaluations r
 
 ### 1. Hamilton Filter: Pure C vs. Pure R Loop
 
-| Sample Size ($T$) | Regimes ($k$) | Pure C (`fMarkovSwitching`) | Pure R Loop | Speedup |
+| Sample Size ($T$) | Regimes ($k$) | Pure C (`markovswitch`) | Pure R Loop | Speedup |
 |---:|---:|---:|---:|---:|
 | 500 | 2 | **0.06 ms** | 4.80 ms | **80x** |
 | 500 | 3 | **0.09 ms** | 4.30 ms | **48x** |
@@ -139,7 +139,7 @@ Specialized models on bundled empirical datasets:
 
 Fitting the same $k$-regime Normal switching mean-and-variance model ($y_t = \mu_{S_t} + \sigma_{S_t}\varepsilon_t$, $k \in \{2, 3, 4\}$) on identical simulated series (median elapsed time over 3 runs; single run for `MSwM`/`MSGARCH` at $T = 10{,}000, k \ge 3$):
 
-| Regimes ($k$) | Sample Size ($T$) | `fMarkovSwitching` (`EM`) | `fMarkovSwitching` (`BFGS`) | `depmixS4` (1.5.4) | `MSwM` (1.5) | `MSGARCH` (2.51)\* | Speedup vs. `depmixS4` | Speedup vs. `MSwM` |
+| Regimes ($k$) | Sample Size ($T$) | `markovswitch` (`EM`) | `markovswitch` (`BFGS`) | `depmixS4` (1.5.4) | `MSwM` (1.5) | `MSGARCH` (2.51)\* | Speedup vs. `depmixS4` | Speedup vs. `MSwM` |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 2 | 500 | **19 ms** | **25 ms** | 268 ms | 1,418 ms | 704 ms | **14x** / **11x** | **75x** / **57x** |
 | 2 | 2,000 | **38 ms** | **51 ms** | 333 ms | 4,943 ms | 1,986 ms | **9x** / **7x** | **130x** / **97x** |
@@ -151,7 +151,7 @@ Fitting the same $k$-regime Normal switching mean-and-variance model ($y_t = \mu
 | 4 | 2,000 | **269 ms** | **290 ms** | 1,737 ms | 10,587 ms | —† | **6x** / **6x** | **39x** / **37x** |
 | 4 | 10,000 | **953 ms** | **1,774 ms** | 8,782 ms | 52,788 ms | 40,231 ms | **9x** / **5x** | **55x** / **30x** |
 
-> **Fairness & Model-Equivalence Note**: `fMarkovSwitching`, `depmixS4`, and `MSwM` all estimate the **exact same** $k$-regime Normal switching mean-and-variance model ($y_t = \mu_{S_t} + \sigma_{S_t}\varepsilon_t$) using each package's default convergence settings on a single CPU thread (`parallelization = FALSE` for `MSwM`), and converge to the same maximized log-likelihood (modulo a ~0.5 difference at $t = 1$ because `fMarkovSwitching` uses ergodic initial probabilities by default whereas `depmixS4` estimates $\pi_0$ freely). Both `fMarkovSwitching` and `MSwM` compute Hessian standard errors inside the timed call, whereas `depmixS4::fit()` does not compute standard errors by default.
+> **Fairness & Model-Equivalence Note**: `markovswitch`, `depmixS4`, and `MSwM` all estimate the **exact same** $k$-regime Normal switching mean-and-variance model ($y_t = \mu_{S_t} + \sigma_{S_t}\varepsilon_t$) using each package's default convergence settings on a single CPU thread (`parallelization = FALSE` for `MSwM`), and converge to the same maximized log-likelihood (modulo a ~0.5 difference at $t = 1$ because `markovswitch` uses ergodic initial probabilities by default whereas `depmixS4` estimates $\pi_0$ freely). Both `markovswitch` and `MSwM` compute Hessian standard errors inside the timed call, whereas `depmixS4::fit()` does not compute standard errors by default.
 >
 > *\*`MSGARCH` is **not** an apples-to-apples equivalent model: it is a volatility-focused package that estimates a zero-mean $k$-regime Normal `sGARCH(1,1)` model (`CreateSpec` + `FitML`) with GARCH persistence dynamics and a different parameter count rather than a switching mean regression. It is included solely as a rough reference point for a compiled C++ (`Rcpp`) Markov-switching package on the same series. †`MSGARCH::FitML()` threw an optimizer convergence error for $k = 4$ at $T = 500$ and $T = 2{,}000$.*
 
@@ -159,7 +159,7 @@ Fitting the same $k$-regime Normal switching mean-and-variance model ($y_t = \mu
 <summary>Reproducible benchmark code</summary>
 
 ```r
-library(fMarkovSwitching)
+library(markovswitch)
 library(MSwM)
 library(depmixS4)
 library(MSGARCH)
@@ -203,7 +203,7 @@ for (k in c(2L, 3L, 4L)) {
 
 ## Comparison with Other R Packages
 
-| Feature | `fMarkovSwitching` | `MSwM` | `MSGARCH` | `depmixS4` | `NHMSAR` |
+| Feature | `markovswitch` | `MSwM` | `MSGARCH` | `depmixS4` | `NHMSAR` |
 |---|:---:|:---:|:---:|:---:|:---:|
 | General MS regression (switching & non-switching $X$) | **Yes** (formula & matrix) | Yes (`lm`/`glm`) | No (volatility focus) | Yes (GLM responses) | AR focus |
 | Multivariate MS regression & MS-VAR | **Yes** (`ms_fit_mv`, `ms_var_fit`, `ms_irf`) | No | No (univariate) | Yes (independent/MVN) | Yes (MS-AR) |
@@ -267,17 +267,17 @@ $$E[D_i] = \frac{1}{1 - p_{ii}}$$
 
 ## Vignettes & Guides
 
-For fuller walkthroughs, see the [package website](https://msperlin.github.io/fMarkovSwitching/) or the package vignettes:
+For fuller walkthroughs, see the [package website](https://msperlin.github.io/markovswitch/) or the package vignettes:
 
-- `vignette("markov-switching-models", package = "fMarkovSwitching")` — Conceptual introduction: what Markov switching models are and where they are used
-- `vignette("introduction", package = "fMarkovSwitching")` — End-to-end getting started guide
-- `vignette("estimation-and-forecasting", package = "fMarkovSwitching")` — Normal & Student-*t* estimation and forecasting
-- `vignette("simulation-and-regimes", package = "fMarkovSwitching")` — Simulating and recovering multi-regime processes
-- `vignette("diagnostics-and-selection", package = "fMarkovSwitching")` — Model selection (`ms_select`), PIT, specification tests & Viterbi
-- `vignette("filtering-risk-and-visualization", package = "fMarkovSwitching")` — Out-of-sample filtering, NAs, VaR/ES & regime shading
-- `vignette("advanced-models", package = "fMarkovSwitching")` — GED, constraints, TVTP, multivariate MS & MS-VAR
-- `vignette("literature-replications", package = "fMarkovSwitching")` — Six classic macro & finance replications
-- `vignette("benchmarks", package = "fMarkovSwitching")` — Computational performance & cross-package speed benchmarks
+- `vignette("markov-switching-models", package = "markovswitch")` — Conceptual introduction: what Markov switching models are and where they are used
+- `vignette("introduction", package = "markovswitch")` — End-to-end getting started guide
+- `vignette("estimation-and-forecasting", package = "markovswitch")` — Normal & Student-*t* estimation and forecasting
+- `vignette("simulation-and-regimes", package = "markovswitch")` — Simulating and recovering multi-regime processes
+- `vignette("diagnostics-and-selection", package = "markovswitch")` — Model selection (`ms_select`), PIT, specification tests & Viterbi
+- `vignette("filtering-risk-and-visualization", package = "markovswitch")` — Out-of-sample filtering, NAs, VaR/ES & regime shading
+- `vignette("advanced-models", package = "markovswitch")` — GED, constraints, TVTP, multivariate MS & MS-VAR
+- `vignette("literature-replications", package = "markovswitch")` — Six classic macro & finance replications
+- `vignette("benchmarks", package = "markovswitch")` — Computational performance & cross-package speed benchmarks
 
 ## Practical Advice for Your Own Data
 

@@ -1,8 +1,8 @@
 ---
-title: "Introduction to fMarkovSwitching"
+title: "Introduction to markovswitch"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Introduction to fMarkovSwitching}
+  %\VignetteIndexEntry{Introduction to markovswitch}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -18,7 +18,7 @@ knitr::opts_chunk$set(
 
 ## Overview
 
-`fMarkovSwitching` estimates, simulates, diagnoses, and forecasts univariate,
+`markovswitch` estimates, simulates, diagnoses, and forecasts univariate,
 multivariate, and autoregressive (MS-AR / MS-VAR) Markov switching regression
 models where regression parameters, error variances, and distribution shape
 parameters can switch across $k \ge 2$ latent regimes governed by a first-order
@@ -35,7 +35,7 @@ returns (`sp500_monthly`):
 6. Simulating a synthetic Markov switching process with `ms_simulate()`
 
 ```{r setup}
-library(fMarkovSwitching)
+library(markovswitch)
 ```
 
 ## 1. Fitting Your First Model

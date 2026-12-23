@@ -1,4 +1,8 @@
-# fMarkovSwitching 2.2.0
+# markovswitch 2.2.0
+
+## Package Rename
+
+* Renamed the package from `fMarkovSwitching` to `markovswitch` to reflect the complete modern rewrite, the snake-case `ms_*` API, and the broader econometric and time-series scope beyond finance.
 
 ## New Features
 
@@ -9,7 +13,7 @@
 * **Skewed Univariate Distributions & Multivariate Student-*t* / TVTP**: Added Fernández–Steel skewed univariate distributions (`"sNormal"`, `"st"`, `"sGED"`) in pure C with full CDF/quantile/VaR/ES/PIT/simulation support, plus Multivariate Student-*t* (`mvt_log_density_c`) and Multivariate TVTP in `ms_fit_mv()` and `ms_var_fit()`.
 * **Standard R Modeling Generics**: Added `anova()`, `update()`, `sigma()`, `formula()`, `terms()`, and `simulate()` S7 methods for `MS_Model` and `MS_MV_Model`, and fixed S7 `print`/`plot` external generic registration so S3 `print.*`/`plot.*` methods dispatch cleanly alongside S7 classes.
 
-# fMarkovSwitching 2.1.0
+# markovswitch 2.1.0
 
 ## New Features
 
@@ -31,7 +35,7 @@
 
 * Removed the legacy `MS_Regress_*` wrapper functions (`MS_Regress_Fit()`, `MS_Regress_Simul()`, `MS_Regress_For()`, `MS_Regress_Lik()`) in favor of the modern snake-case API (`ms_fit()`, `ms_fit_matrix()`, `ms_simulate()`, `ms_forecast()`, `ms_loglik()`).
 
-# fMarkovSwitching 2.0.0
+# markovswitch 2.0.0
 
 ## New Features
 

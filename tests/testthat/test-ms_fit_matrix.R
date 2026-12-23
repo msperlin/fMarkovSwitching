@@ -1,6 +1,6 @@
 test_that("ms_fit_matrix fits a 2-state Normal model on package data", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   nr <- 200
   m <- ms_fit_matrix(dep[1:nr], indep[1:nr, ], S = c(1, 0, 0), k = 2, dist = "Normal")
@@ -62,8 +62,8 @@ test_that("ms_fit_matrix recovers parameters from simulated 2-state Normal data"
 })
 
 test_that("ms_fit_matrix supports Student-t distribution", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   nr <- 150
   m_t <- ms_fit_matrix(dep[1:nr], indep[1:nr, ], S = c(1, 0, 0), k = 2, dist = "t")
@@ -79,8 +79,8 @@ test_that("ms_fit_matrix supports Student-t distribution", {
 })
 
 test_that("ms_fit_matrix supports 3-state models and all-switching models", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   nr <- 120
   m3 <- ms_fit_matrix(dep[1:nr], indep[1:nr, ], S = c(1, 0, 0), k = 3, dist = "Normal")
@@ -106,8 +106,8 @@ test_that("ms_fit_matrix supports 3-state models and all-switching models", {
 })
 
 test_that("ms_fit_matrix validates arguments and rejects invalid inputs", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   d <- dep[1:50]
   x <- indep[1:50, ]

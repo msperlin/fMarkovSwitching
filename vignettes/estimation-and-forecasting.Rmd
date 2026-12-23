@@ -21,7 +21,7 @@ Normal and Student-*t* innovations and producing ex-ante conditional mean and
 volatility forecasts.
 
 ```{r setup}
-library(fMarkovSwitching)
+library(markovswitch)
 data(dep)
 data(indep)
 ```

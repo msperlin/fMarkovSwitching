@@ -1,4 +1,4 @@
 library(testthat)
-library(fMarkovSwitching)
+library(markovswitch)
 
-test_check("fMarkovSwitching")
+test_check("markovswitch")

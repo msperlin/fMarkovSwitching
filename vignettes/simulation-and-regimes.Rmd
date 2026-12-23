@@ -21,7 +21,7 @@ regimes under Normal and Student-*t* error distributions, and then recover the
 underlying parameters with `ms_fit_matrix()`.
 
 ```{r setup}
-library(fMarkovSwitching)
+library(markovswitch)
 ```
 
 ## 1. Two-State Normal Simulation and Estimation

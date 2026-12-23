@@ -1,6 +1,6 @@
 test_that("ms_forecast computes 1-step-ahead conditional mean and std accurately", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   nr <- 150
   m <- ms_fit_matrix(dep[1:nr], indep[1:nr, ], S = c(1, 0, 0), k = 2, dist = "Normal")
@@ -31,8 +31,8 @@ test_that("ms_forecast computes 1-step-ahead conditional mean and std accurately
 })
 
 test_that("ms_forecast works for all-switching and 3-state models", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   nr <- 100
   m_all_s <- ms_fit_matrix(dep[1:nr], indep[1:nr, 1:2], S = c(1, 1), k = 2, dist = "Normal")
@@ -47,8 +47,8 @@ test_that("ms_forecast works for all-switching and 3-state models", {
 })
 
 test_that("ms_forecast validates input model and newdata dimensions", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   m <- ms_fit_matrix(dep[1:80], indep[1:80, ], S = c(1, 0, 0), k = 2, dist = "Normal")
 

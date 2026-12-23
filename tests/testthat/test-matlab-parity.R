@@ -1,6 +1,6 @@
 test_that("GED log-likelihood with K = 0.5 matches Normal log-likelihood exactly", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   d <- as.matrix(dep[1:80])
   x_s <- as.matrix(indep[1:80, 1, drop = FALSE])
@@ -49,7 +49,7 @@ test_that("GED simulation, fitting, switching_dist = FALSE, and printing work", 
 
 test_that("Homoskedastic regimes (switching_sigma = FALSE), OPG SEs, and Hamilton GNP work", {
   e <- new.env()
-  data("gnp_hamilton", package = "fMarkovSwitching", envir = e)
+  data("gnp_hamilton", package = "markovswitch", envir = e)
   expect_length(e$gnp_hamilton, 136)
 
   gnp_growth <- 100 * diff(e$gnp_hamilton) / e$gnp_hamilton[-length(e$gnp_hamilton)]
@@ -71,8 +71,8 @@ test_that("Homoskedastic regimes (switching_sigma = FALSE), OPG SEs, and Hamilto
 })
 
 test_that("Constrained estimation (const_coeff) holds fixed parameters exact", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   const <- list(
     indep_S = matrix(c(0, NA), nrow = 1, ncol = 2),
@@ -91,8 +91,8 @@ test_that("Constrained estimation (const_coeff) holds fixed parameters exact", {
 })
 
 test_that("Selectable optimizers (BFGS, Nelder-Mead, nlminb) all converge", {
-  data(dep, package = "fMarkovSwitching")
-  data(indep, package = "fMarkovSwitching")
+  data(dep, package = "markovswitch")
+  data(indep, package = "markovswitch")
 
   d <- dep[1:100]
   x <- indep[1:100, ]
@@ -167,7 +167,7 @@ test_that("Multivariate MS simulation, fitting (diag & full cov), forecasting, a
 })
 
 test_that("ms_var_fit supports both univariate MS-AR and multivariate MS-VAR", {
-  data(gnp_hamilton, package = "fMarkovSwitching")
+  data(gnp_hamilton, package = "markovswitch")
   gnp_growth <- 100 * diff(gnp_hamilton) / gnp_hamilton[-length(gnp_hamilton)]
 
   fit_ar <- ms_var_fit(gnp_growth, n_lag = 1L, k = 2L, intercept = TRUE)

@@ -16,7 +16,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-This vignette compares `fMarkovSwitching` against six seminal Markov-switching
+This vignette compares `markovswitch` against six seminal Markov-switching
 studies using the bundled historical datasets:
 
 1. **Hamilton (1989)** — US real GNP business cycles (`gnp_hamilton`, 1951Q1--1984Q4).
@@ -27,7 +27,7 @@ studies using the bundled historical datasets:
 6. **Ang & Bekaert (2002)** — Multivariate international equity regimes (`EuStockMarkets`, DAX & FTSE, 1991--1998).
 
 ```{r setup}
-library(fMarkovSwitching)
+library(markovswitch)
 ```
 
 ---
@@ -37,7 +37,7 @@ library(fMarkovSwitching)
 Hamilton (1989, *Econometrica*) modeled quarterly post-war US real GNP growth
 ($100 \Delta \ln Y_t$, 1951Q2--1984Q4) as a 2-regime homoskedastic **MSM-AR(4)**
 process. Below we compare both a 2-step switching-mean model and a direct
-**MSI(2)-AR(4)** model in `fMarkovSwitching` against Hamilton's Table I (p. 372).
+**MSI(2)-AR(4)** model in `markovswitch` against Hamilton's Table I (p. 372).
 
 ```{r hamilton-fit}
 data(gnp_hamilton)
@@ -132,7 +132,7 @@ Engel & Hamilton (1990, *AER*, Table 2, p. 697) estimated a pure 2-regime
 switching-mean and switching-variance model ($y_t = \mu_{S_t} + \sigma_{S_t} \varepsilon_t$)
 on 59 quarterly percentage changes (1973Q3--1988Q1) of the German Mark (`dem`),
 French Franc (`frf`), and British Pound (`gbp`) against the US dollar. Because
-there are no lagged states, `fMarkovSwitching` matches their exact likelihood:
+there are no lagged states, `markovswitch` matches their exact likelihood:
 
 ```{r engel-hamilton}
 data(fx_engel_hamilton)
