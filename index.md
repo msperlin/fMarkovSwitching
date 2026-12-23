@@ -266,22 +266,26 @@ covariance** (`us_macro`, \\T = 176\\, \\k = 2\\): **~0.87 s**
 
 ### 3. Head-to-Head Comparison Against Other CRAN Packages
 
-Fitting the same 2-regime Normal switching mean-and-variance model
-(\\y_t = \mu\_{S_t} + \sigma\_{S_t}\varepsilon_t\\, \\k = 2\\) on
-identical simulated series (median elapsed time over 3 runs; all
-regression packages converge to the same maximized log-likelihood, and
-`fMarkovSwitching` timings include Kim smoothing and Delta-method
-Hessian standard errors):
+Fitting the same \\k\\-regime Normal switching mean-and-variance model
+(\\y_t = \mu\_{S_t} + \sigma\_{S_t}\varepsilon_t\\, \\k \in \\2, 3,
+4\\\\) on identical simulated series (median elapsed time over 3 runs;
+single run for `MSwM`/`MSGARCH` at \\T = 10{,}000, k \ge 3\\):
 
-| Sample Size (\\T\\) | `fMarkovSwitching` (`EM`) | `fMarkovSwitching` (`BFGS`) | `depmixS4` (1.5.4) | `MSwM` (1.5) | `MSGARCH` (2.51)\* | Speedup vs. `depmixS4` | Speedup vs. `MSwM` |
-|---:|---:|---:|---:|---:|---:|---:|---:|
-| 500 | **19 ms** | **25 ms** | 268 ms | 1,418 ms | 704 ms | **14x** (EM) / **11x** (BFGS) | **75x** (EM) / **57x** (BFGS) |
-| 2,000 | **38 ms** | **51 ms** | 333 ms | 4,943 ms | 1,986 ms | **9x** (EM) / **7x** (BFGS) | **130x** (EM) / **97x** (BFGS) |
-| 10,000 | **159 ms** | **188 ms** | 1,536 ms | 28,923 ms | 3,694 ms | **10x** (EM) / **8x** (BFGS) | **182x** (EM) / **154x** (BFGS) |
+| Regimes (\\k\\) | Sample Size (\\T\\) | `fMarkovSwitching` (`EM`) | `fMarkovSwitching` (`BFGS`) | `depmixS4` (1.5.4) | `MSwM` (1.5) | `MSGARCH` (2.51)\* | Speedup vs. `depmixS4` | Speedup vs. `MSwM` |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 500 | **19 ms** | **25 ms** | 268 ms | 1,418 ms | 704 ms | **14x** / **11x** | **75x** / **57x** |
+| 2 | 2,000 | **38 ms** | **51 ms** | 333 ms | 4,943 ms | 1,986 ms | **9x** / **7x** | **130x** / **97x** |
+| 2 | 10,000 | **159 ms** | **188 ms** | 1,536 ms | 28,923 ms | 3,694 ms | **10x** / **8x** | **182x** / **154x** |
+| 3 | 500 | **41 ms** | **84 ms** | 909 ms | 1,959 ms | 1,935 ms | **22x** / **11x** | **48x** / **23x** |
+| 3 | 2,000 | **64 ms** | **152 ms** | 1,670 ms | 6,833 ms | 4,353 ms | **26x** / **11x** | **107x** / **45x** |
+| 3 | 10,000 | **289 ms** | **509 ms** | 6,832 ms | 36,122 ms | 15,279 ms | **24x** / **13x** | **125x** / **71x** |
+| 4 | 500 | **92 ms** | **106 ms** | 717 ms | 2,811 ms | —† | **8x** / **7x** | **31x** / **27x** |
+| 4 | 2,000 | **269 ms** | **290 ms** | 1,737 ms | 10,587 ms | —† | **6x** / **6x** | **39x** / **37x** |
+| 4 | 10,000 | **953 ms** | **1,774 ms** | 8,782 ms | 52,788 ms | 40,231 ms | **9x** / **5x** | **55x** / **30x** |
 
 > **Fairness & Model-Equivalence Note**: `fMarkovSwitching`, `depmixS4`,
-> and `MSwM` all estimate the **exact same** 2-regime Normal switching
-> mean-and-variance model (\\y_t = \mu\_{S_t} +
+> and `MSwM` all estimate the **exact same** \\k\\-regime Normal
+> switching mean-and-variance model (\\y_t = \mu\_{S_t} +
 > \sigma\_{S_t}\varepsilon_t\\) using each package’s default convergence
 > settings on a single CPU thread (`parallelization = FALSE` for
 > `MSwM`), and converge to the same maximized log-likelihood (modulo a
@@ -292,11 +296,13 @@ Hessian standard errors):
 > not compute standard errors by default.
 >
 > *\*`MSGARCH` is **not** an apples-to-apples equivalent model: it is a
-> volatility-focused package that estimates a zero-mean 2-regime Normal
-> `sGARCH(1,1)` model (`CreateSpec` + `FitML`) with GARCH persistence
-> dynamics and a different parameter count rather than a switching mean
-> regression. It is included solely as a rough reference point for a
-> compiled C++ (`Rcpp`) Markov-switching package on the same series.*
+> volatility-focused package that estimates a zero-mean \\k\\-regime
+> Normal `sGARCH(1,1)` model (`CreateSpec` + `FitML`) with GARCH
+> persistence dynamics and a different parameter count rather than a
+> switching mean regression. It is included solely as a rough reference
+> point for a compiled C++ (`Rcpp`) Markov-switching package on the same
+> series. †`MSGARCH::FitML()` threw an optimizer convergence error for
+> \\k = 4\\ at \\T = 500\\ and \\T = 2{,}000\\.*
 
 Reproducible benchmark code
 
@@ -307,33 +313,38 @@ library(MSwM)
 library(depmixS4)
 library(MSGARCH)
 
-for (T_len in c(500, 2000, 10000)) {
-  set.seed(42)
-  coeff <- list(
-    P = matrix(c(0.95, 0.05, 0.05, 0.95), 2, 2),
-    S = c(1),
-    nS_param = matrix(numeric(0), 0, 1),
-    S_param = matrix(c(-1.0, 1.0), 1, 2),
-    sigma = matrix(c(0.5, 1.5), 1, 2)
-  )
-  sim <- ms_simulate(nr = T_len, coeff = coeff, k = 2, dist = "Normal")
-  df <- data.frame(y = as.numeric(sim@dep))
-  lm0 <- lm(y ~ 1, data = df)
+for (k in c(2L, 3L, 4L)) {
+  for (T_len in c(500L, 2000L, 10000L)) {
+    set.seed(42 + k)
+    P <- matrix((1 - 0.92) / (k - 1), k, k); diag(P) <- 0.92
+    coeff <- list(
+      P = P, S = c(1),
+      nS_param = matrix(numeric(0), 0, 1),
+      S_param = matrix(seq(-2.0, 2.0, length.out = k), 1, k),
+      sigma = matrix(seq(0.4, 1.6, length.out = k), 1, k)
+    )
+    sim <- ms_simulate(nr = T_len, coeff = coeff, k = k, dist = "Normal")
+    df <- data.frame(y = as.numeric(sim@dep))
+    lm0 <- lm(y ~ 1, data = df)
 
-  t_em   <- system.time(ms_fit(y ~ 1, data = df, k = 2, optimizer = "EM"))["elapsed"] * 1000
-  t_bfgs <- system.time(ms_fit(y ~ 1, data = df, k = 2, optimizer = "BFGS"))["elapsed"] * 1000
-  t_dep  <- system.time(depmixS4::fit(depmixS4::depmix(y ~ 1, data = df, nstates = 2), verbose = FALSE))["elapsed"] * 1000
-  t_mswm <- system.time(MSwM::msmFit(lm0, k = 2, sw = c(TRUE, TRUE), control = list(parallelization = FALSE)))["elapsed"] * 1000
+    t_em   <- system.time(ms_fit(y ~ 1, data = df, k = k, optimizer = "EM"))[["elapsed"]] * 1000
+    t_bfgs <- system.time(ms_fit(y ~ 1, data = df, k = k, optimizer = "BFGS"))[["elapsed"]] * 1000
+    t_dep  <- system.time(depmixS4::fit(depmixS4::depmix(y ~ 1, data = df, nstates = k), verbose = FALSE))[["elapsed"]] * 1000
+    t_mswm <- system.time(MSwM::msmFit(lm0, k = k, sw = c(TRUE, TRUE), control = list(parallelization = FALSE)))[["elapsed"]] * 1000
 
-  spec_g <- MSGARCH::CreateSpec(
-    variance.spec = list(model = "sGARCH"),
-    distribution.spec = list(distribution = "norm"),
-    switch.spec = list(K = 2)
-  )
-  t_msg <- system.time(MSGARCH::FitML(spec = spec_g, data = df$y))["elapsed"] * 1000
+    spec_g <- MSGARCH::CreateSpec(
+      variance.spec = list(model = "sGARCH"),
+      distribution.spec = list(distribution = "norm"),
+      switch.spec = list(K = k)
+    )
+    t_msg <- tryCatch(
+      system.time(MSGARCH::FitML(spec = spec_g, data = df$y))[["elapsed"]] * 1000,
+      error = function(e) NA_real_
+    )
 
-  cat(sprintf("T=%5d | fMS(EM): %5.0f ms | fMS(BFGS): %5.0f ms | depmixS4: %5.0f ms | MSwM: %6.0f ms | MSGARCH: %5.0f ms\n",
-              T_len, t_em, t_bfgs, t_dep, t_mswm, t_msg))
+    cat(sprintf("k=%d, T=%5d | fMS(EM): %5.0f ms | fMS(BFGS): %5.0f ms | depmixS4: %5.0f ms | MSwM: %6.0f ms | MSGARCH: %6.0f ms\n",
+                k, T_len, t_em, t_bfgs, t_dep, t_mswm, t_msg))
+  }
 }
 ```
 
