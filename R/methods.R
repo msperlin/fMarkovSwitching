@@ -233,6 +233,19 @@ ms_mv_state_means <- function(object) {
 #' @param ... Additional arguments passed to underlying methods (e.g.
 #'   [ms_forecast()]).
 #'
+#' @return
+#' - `print()` and `plot()` return `x` invisibly.
+#' - `summary()` returns an [MS_Model_Summary] object.
+#' - `coef()` returns a named numeric vector of estimated parameters.
+#' - `vcov()` returns the variance-covariance matrix of estimated parameters.
+#' - `confint()` returns a numeric matrix with lower and upper confidence limits.
+#' - `logLik()` returns an object of class `"logLik"`.
+#' - `AIC()`, `BIC()`, and `nobs()` return numeric/integer scalars.
+#' - `fitted()` and `residuals()` return numeric vectors.
+#' - `predict()` returns the forecast list from [ms_forecast()].
+#' - `autoplot()` returns a `ggplot2` object.
+#' - `tidy()`, `glance()`, and `augment()` return data frames.
+#'
 #' @name MS_Model-methods
 NULL
 
@@ -549,6 +562,11 @@ S7::method(plot, MS_Model) <- function(x, ...) {
 #'
 #' @param x An [MS_Simul] object.
 #' @param ... Additional arguments (currently unused).
+#'
+#' @return
+#' - `print()` and `plot()` return `x` invisibly.
+#' - `dim()` returns an integer vector `c(nr, ncol(indep))`.
+#' - `autoplot()` returns a `ggplot2` object.
 #'
 #' @name MS_Simul-methods
 NULL
@@ -952,6 +970,19 @@ S7::method(.ext_augment, MS_MV_Model) <- function(x, ...) {
 #'   For `residuals()`: `"response"`, `"predicted"`, or `"standardized"`.
 #'   For `autoplot()`: `"smooth"` or `"filtered"`.
 #' @param ... Additional arguments passed to underlying methods.
+#'
+#' @return
+#' - `print()` and `plot()` return `x` invisibly.
+#' - `summary()` returns an [MS_Model_Summary] object.
+#' - `coef()` returns a named numeric vector of estimated parameters.
+#' - `vcov()` returns the variance-covariance matrix of estimated parameters.
+#' - `confint()` returns a numeric matrix with lower and upper confidence limits.
+#' - `logLik()` returns an object of class `"logLik"`.
+#' - `AIC()`, `BIC()`, and `nobs()` return numeric/integer scalars.
+#' - `fitted()` and `residuals()` return numeric matrices (`nr x nEq`).
+#' - `predict()` returns the forecast list from [ms_forecast_mv()].
+#' - `autoplot()` returns a `ggplot2` object.
+#' - `tidy()`, `glance()`, and `augment()` return data frames.
 #'
 #' @name MS_MV-methods
 NULL

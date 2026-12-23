@@ -18,6 +18,21 @@ or \code{"standardized"}. For \code{autoplot()}: \code{"smooth"} or \code{"filte
 \item{...}{Additional arguments passed to underlying methods (e.g.
 \code{\link[=ms_forecast]{ms_forecast()}}).}
 }
+\value{
+\itemize{
+\item \code{print()} and \code{plot()} return \code{x} invisibly.
+\item \code{summary()} returns an \link{MS_Model_Summary} object.
+\item \code{coef()} returns a named numeric vector of estimated parameters.
+\item \code{vcov()} returns the variance-covariance matrix of estimated parameters.
+\item \code{confint()} returns a numeric matrix with lower and upper confidence limits.
+\item \code{logLik()} returns an object of class \code{"logLik"}.
+\item \code{AIC()}, \code{BIC()}, and \code{nobs()} return numeric/integer scalars.
+\item \code{fitted()} and \code{residuals()} return numeric vectors.
+\item \code{predict()} returns the forecast list from \code{\link[=ms_forecast]{ms_forecast()}}.
+\item \code{autoplot()} returns a \code{ggplot2} object.
+\item \code{tidy()}, \code{glance()}, and \code{augment()} return data frames.
+}
+}
 \description{
 Standard S7 methods for printing, summarizing, extracting model quantities,
 predicting, plotting, and tidying fitted \link{MS_Model} objects.

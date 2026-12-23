@@ -8,8 +8,6 @@ Authors@R: person(
     email = "marceloperlin@gmail.com",
     role = c("aut", "cre")
   )
-Author: Marcelo Perlin [aut, cre]
-Maintainer: Marcelo Perlin <marceloperlin@gmail.com>
 Description: Provides functions for maximum likelihood and EM estimation,
     simulation, diagnostics, and forecasting of univariate, multivariate, and
     autoregressive (MS-AR / MS-VAR) Markov switching regression models. Supports
@@ -30,7 +28,8 @@ Imports:
     grDevices,
     graphics,
     S7,
-    stats
+    stats,
+    utils
 Suggests:
     generics,
     ggplot2,

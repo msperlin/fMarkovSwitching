@@ -26,3 +26,15 @@ An S7 object of class \link{MS_MV_Simul}.
 Simulates an \code{nEq}-equation Markov switching regression system with
 Multivariate Normal innovations.
 }
+\examples{
+set.seed(42)
+coeff <- list(
+  P = matrix(c(0.9, 0.1, 0.1, 0.9), 2, 2),
+  S = list(c(1, 0), c(1, 0)),
+  nS_param = list(matrix(0.5, 1, 1), matrix(-0.3, 1, 1)),
+  S_param = list(matrix(c(-1, 1), 1, 2), matrix(c(1, -1), 1, 2)),
+  covMat = list(diag(c(0.25, 0.25)), diag(c(1.0, 1.0)))
+)
+sim <- ms_simulate_mv(nr = 150, coeff = coeff, k = 2)
+sim
+}

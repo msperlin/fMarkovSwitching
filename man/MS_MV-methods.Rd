@@ -17,6 +17,21 @@ For \code{autoplot()}: \code{"smooth"} or \code{"filtered"}.}
 
 \item{...}{Additional arguments passed to underlying methods.}
 }
+\value{
+\itemize{
+\item \code{print()} and \code{plot()} return \code{x} invisibly.
+\item \code{summary()} returns an \link{MS_Model_Summary} object.
+\item \code{coef()} returns a named numeric vector of estimated parameters.
+\item \code{vcov()} returns the variance-covariance matrix of estimated parameters.
+\item \code{confint()} returns a numeric matrix with lower and upper confidence limits.
+\item \code{logLik()} returns an object of class \code{"logLik"}.
+\item \code{AIC()}, \code{BIC()}, and \code{nobs()} return numeric/integer scalars.
+\item \code{fitted()} and \code{residuals()} return numeric matrices (\verb{nr x nEq}).
+\item \code{predict()} returns the forecast list from \code{\link[=ms_forecast_mv]{ms_forecast_mv()}}.
+\item \code{autoplot()} returns a \code{ggplot2} object.
+\item \code{tidy()}, \code{glance()}, and \code{augment()} return data frames.
+}
+}
 \description{
 Standard S7 methods for multivariate Markov switching models and simulations.
 }

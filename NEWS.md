@@ -16,6 +16,10 @@
 * **C-Accelerated Density Evaluation**: Moved univariate Normal, Student-t, and GED log-density evaluations into pure C (`univariate_log_densities_c` in `src/hamilton_filter.c`).
 * **New Vignettes & Package Comparison**: Added `vignettes/diagnostics-and-selection.Rmd` and `vignettes/filtering-risk-and-visualization.Rmd`, and expanded `README.md` with a feature comparison against `MSwM`, `MSGARCH`, `depmixS4`, and `NHMSAR`.
 
+## Breaking Changes
+
+* Removed the legacy `MS_Regress_*` wrapper functions (`MS_Regress_Fit()`, `MS_Regress_Simul()`, `MS_Regress_For()`, `MS_Regress_Lik()`) in favor of the modern snake-case API (`ms_fit()`, `ms_fit_matrix()`, `ms_simulate()`, `ms_forecast()`, `ms_loglik()`).
+
 # fMarkovSwitching 2.0.0
 
 ## New Features

@@ -178,7 +178,11 @@ run_multistart <- function(n_starts, worker_fn, parallel = FALSE, progress = FAL
     requireNamespace("parallel", quietly = TRUE)
 
   if (use_parallel) {
-    n_cores <- max(1L, min(n_starts, parallel::detectCores(logical = FALSE) - 1L, 4L))
+    detected <- parallel::detectCores(logical = FALSE)
+    if (is.na(detected) || detected < 2L) {
+      detected <- 1L
+    }
+    n_cores <- max(1L, min(n_starts, detected - 1L, 2L))
     return(parallel::mclapply(seq_len(n_starts), worker_fn, mc.cores = n_cores))
   }
 

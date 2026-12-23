@@ -8,6 +8,13 @@
 
 \item{...}{Additional arguments (currently unused).}
 }
+\value{
+\itemize{
+\item \code{print()} and \code{plot()} return \code{x} invisibly.
+\item \code{dim()} returns an integer vector \code{c(nr, ncol(indep))}.
+\item \code{autoplot()} returns a \code{ggplot2} object.
+}
+}
 \description{
 Standard S7 methods for printing, inspecting dimensions, and plotting
 simulated \link{MS_Simul} objects.

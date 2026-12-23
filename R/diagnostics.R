@@ -201,11 +201,11 @@ ms_lr_test <- function(object, n_boot = 99L, seed = NULL,
   lr_obs <- max(0, 2 * (object@LL - ll_null))
 
   if (!is.null(seed)) {
-    if (exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
-      old_seed <- get(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
-      on.exit(assign(".Random.seed", old_seed, envir = .GlobalEnv), add = TRUE)
+    if (requireNamespace("withr", quietly = TRUE)) {
+      withr::local_seed(seed)
+    } else {
+      set.seed(seed)
     }
-    set.seed(seed)
   }
 
   pb_id <- NULL
