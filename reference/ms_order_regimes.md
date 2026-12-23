@@ -62,5 +62,5 @@ fit <- ms_fit_matrix(dep[1:150], indep[1:150, ], S = c(1, 0, 0), k = 2)
 fit_sorted <- ms_order_regimes(fit, by = "sigma")
 fit_sorted@Coeff$sigma
 #>            [,1]       [,2]
-#> [1,] 0.02246151 0.04301988
+#> [1,] 0.02246259 0.04302318
 ```

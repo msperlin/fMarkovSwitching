@@ -58,28 +58,9 @@ data(indep)
 fit <- ms_fit_matrix(dep[1:100], indep[1:100, ], S = c(1, 0, 0), k = 2)
 lr <- ms_lr_test(fit, n_boot = 9L, seed = 42)
 print(lr)
-#> $statistic
-#> [1] 5.395188
 #> 
-#> $ll_null
-#> [1] 203.0285
-#> 
-#> $ll_alt
-#> [1] 205.726
-#> 
-#> $p_value
-#> [1] 0.2
-#> 
-#> $boot_stats
-#> [1] 8.2100730 0.0000000 0.0000000 2.8903028 1.0300638 0.1227994 3.4047269
-#> [8] 2.7895226 2.5997460
-#> 
-#> $n_boot
-#> [1] 9
-#> 
-#> $k
-#> [1] 2
-#> 
-#> attr(,"class")
-#> [1] "ms_lr_test"
+#> ── Parametric Bootstrap LR Test for Regime Switching ───────────────────────────
+#> • Null: Linear (k = 1) vs. Alternative: Markov Switching (k = 2)
+#> • Log-Likelihood: Null = 203.0285 | Alt = 205.726
+#> • LR Statistic: 5.3952 | Bootstrap p-value: 0.2 (9 replications)
 ```

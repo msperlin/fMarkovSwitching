@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
+    <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -132,185 +133,18 @@ it favors parsimonious models with sharply separated regimes.</p>
 <span>  sort_regimes <span class="op">=</span> <span class="st">"sigma"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">sel</span><span class="op">)</span></span>
-<span><span class="co">#&gt; $table</span></span>
-<span><span class="co">#&gt;       model k   dist n_params    logLik      AIC      BIC     HQIC      ICL</span></span>
-<span><span class="co">#&gt; 1 k1_Normal 1 Normal        2 -674.6122 1353.224 1360.267 1356.059 1360.267</span></span>
-<span><span class="co">#&gt; 2      k1_t 1      t        3 -674.6146 1355.229 1365.793 1359.481 1365.793</span></span>
-<span><span class="co">#&gt; 3      k2_t 2      t        8 -666.9618 1349.924 1378.095 1361.262 1408.750</span></span>
-<span><span class="co">#&gt; 4 k2_Normal 2 Normal        6 -670.5400 1353.080 1374.209 1361.584 1522.602</span></span>
-<span><span class="co">#&gt;         RCM convergence</span></span>
-<span><span class="co">#&gt; 1  0.000000           0</span></span>
-<span><span class="co">#&gt; 2  0.000000           0</span></span>
-<span><span class="co">#&gt; 3  7.476606           0</span></span>
-<span><span class="co">#&gt; 4 36.330315           0</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $best</span></span>
-<span><span class="co">#&gt; $best$LL</span></span>
-<span><span class="co">#&gt; [1] -674.6122</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $best$nParameter</span></span>
-<span><span class="co">#&gt; [1] 2</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $best$nobs</span></span>
-<span><span class="co">#&gt; [1] 250</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $best$k</span></span>
-<span><span class="co">#&gt; [1] 1</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $best$distrib</span></span>
-<span><span class="co">#&gt; [1] "Normal"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $best$coef</span></span>
-<span><span class="co">#&gt; (Intercept) </span></span>
-<span><span class="co">#&gt;   0.6528217 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $best$sigma</span></span>
-<span><span class="co">#&gt; [1] 3.594879</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $best$convergence</span></span>
-<span><span class="co">#&gt; [1] 0</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits</span></span>
-<span><span class="co">#&gt; $fits$k1_Normal</span></span>
-<span><span class="co">#&gt; $fits$k1_Normal$LL</span></span>
-<span><span class="co">#&gt; [1] -674.6122</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits$k1_Normal$nParameter</span></span>
-<span><span class="co">#&gt; [1] 2</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits$k1_Normal$nobs</span></span>
-<span><span class="co">#&gt; [1] 250</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits$k1_Normal$k</span></span>
-<span><span class="co">#&gt; [1] 1</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits$k1_Normal$distrib</span></span>
-<span><span class="co">#&gt; [1] "Normal"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits$k1_Normal$coef</span></span>
-<span><span class="co">#&gt; (Intercept) </span></span>
-<span><span class="co">#&gt;   0.6528217 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits$k1_Normal$sigma</span></span>
-<span><span class="co">#&gt; [1] 3.594879</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits$k1_Normal$convergence</span></span>
-<span><span class="co">#&gt; [1] 0</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits$k2_Normal</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Model (</span><span style="color: #0000BB; font-weight: bold;">&lt;MS_Model&gt;</span><span style="font-weight: bold;">)</span> <span style="color: #00BBBB;">──────────────────────────────</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>, optimizer = <span style="color: #0000BB;">"BFGS"</span>)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">250</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"Normal"</span> | Parameters: <span style="color: #0000BB;">6</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Log-Likelihood: <span style="color: #0000BB;">-670.54</span> | AIC: <span style="color: #0000BB;">1353.0801</span> | BIC: <span style="color: #0000BB;">1374.2088</span> | RCM: <span style="color: #0000BB;">36.33</span></span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Non-Switching Parameters</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> No non-switching parameters in this model.</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Switching Parameters</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Regime 1</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Sigma: 2.0151 (SE = 0.4314)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Regime 2</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Sigma: 3.8550 (SE = 0.2450)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">(Intercept) (col 1)</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 1: 1.7020 (SE = 0.4783, p = 0.000)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 2: 0.3806 (SE = 0.3901, p = 0.330)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Transition Probabilities Matrix</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;       From R1 From R2</span></span>
-<span><span class="co">#&gt; To R1  0.8682  0.0344</span></span>
-<span><span class="co">#&gt; To R2  0.1318  0.9656</span></span>
-<span><span class="co">#&gt; <span style="font-style: italic;">Standard errors of P:</span></span></span>
-<span><span class="co">#&gt;       From R1 From R2</span></span>
-<span><span class="co">#&gt; To R1  0.1156  0.0531</span></span>
-<span><span class="co">#&gt; To R2  0.1156  0.0531</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Expected Regime Durations</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 1: 7.59 periods</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 2: 29.11 periods</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits$k1_t</span></span>
-<span><span class="co">#&gt; $fits$k1_t$LL</span></span>
-<span><span class="co">#&gt; [1] -674.6146</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits$k1_t$nParameter</span></span>
-<span><span class="co">#&gt; [1] 3</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits$k1_t$nobs</span></span>
-<span><span class="co">#&gt; [1] 250</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits$k1_t$k</span></span>
-<span><span class="co">#&gt; [1] 1</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits$k1_t$distrib</span></span>
-<span><span class="co">#&gt; [1] "t"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits$k1_t$coef</span></span>
-<span><span class="co">#&gt; (Intercept) </span></span>
-<span><span class="co">#&gt;   0.6531746 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits$k1_t$sigma</span></span>
-<span><span class="co">#&gt;          </span></span>
-<span><span class="co">#&gt; 3.593767 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits$k1_t$v</span></span>
-<span><span class="co">#&gt;          </span></span>
-<span><span class="co">#&gt; 3001.405 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits$k1_t$convergence</span></span>
-<span><span class="co">#&gt; [1] 0</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $fits$k2_t</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Model (</span><span style="color: #0000BB; font-weight: bold;">&lt;MS_Model&gt;</span><span style="font-weight: bold;">)</span> <span style="color: #00BBBB;">──────────────────────────────</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>, optimizer = <span style="color: #0000BB;">"BFGS"</span>)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">250</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"t"</span> | Parameters: <span style="color: #0000BB;">8</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Log-Likelihood: <span style="color: #0000BB;">-666.9618</span> | AIC: <span style="color: #0000BB;">1349.9237</span> | BIC: <span style="color: #0000BB;">1378.0954</span> | RCM: <span style="color: #0000BB;">7.48</span></span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Non-Switching Parameters</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> No non-switching parameters in this model.</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Switching Parameters</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Regime 1</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Sigma: 1.5319 (SE = 0.4080)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Degrees of freedom (v): 152752.5433 (SE = 44212342.4319)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Regime 2</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Sigma: 3.1361 (SE = 0.2036)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Degrees of freedom (v): 145094.4485 (SE = 14919650.7900)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">(Intercept) (col 1)</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 1: -6.6234 (SE = 0.7331, p = 0.000)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 2: 1.1423 (SE = 0.2671, p = 0.000)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Transition Probabilities Matrix</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;       From R1 From R2</span></span>
-<span><span class="co">#&gt; To R1  0.3352  0.0445</span></span>
-<span><span class="co">#&gt; To R2  0.6648  0.9555</span></span>
-<span><span class="co">#&gt; <span style="font-style: italic;">Standard errors of P:</span></span></span>
-<span><span class="co">#&gt;       From R1 From R2</span></span>
-<span><span class="co">#&gt; To R1  0.1543  0.0279</span></span>
-<span><span class="co">#&gt; To R2  0.1543  0.0279</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Expected Regime Durations</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 1: 1.50 periods</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 2: 22.45 periods</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $criterion</span></span>
-<span><span class="co">#&gt; [1] "ICL"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; attr(,"class")</span></span>
-<span><span class="co">#&gt; [1] "ms_select"</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Model Selection (Ranked by ICL)</span> <span style="color: #00BBBB;">────────────────────────────</span></span></span>
+<span><span class="co">#&gt;      model k   dist n_params  logLik     AIC     BIC    HQIC     ICL   RCM</span></span>
+<span><span class="co">#&gt;  k1_Normal 1 Normal        2 -674.61 1353.22 1360.27 1356.06 1360.27  0.00</span></span>
+<span><span class="co">#&gt;       k1_t 1      t        3 -674.61 1355.23 1365.79 1359.48 1365.79  0.00</span></span>
+<span><span class="co">#&gt;       k2_t 2      t        8 -666.96 1349.92 1378.10 1361.26 1408.75  7.48</span></span>
+<span><span class="co">#&gt;  k2_Normal 2 Normal        6 -670.54 1353.08 1374.21 1361.58 1522.60 36.33</span></span>
+<span><span class="co">#&gt;  convergence</span></span>
+<span><span class="co">#&gt;            0</span></span>
+<span><span class="co">#&gt;            0</span></span>
+<span><span class="co">#&gt;            0</span></span>
+<span><span class="co">#&gt;            0</span></span>
 <span></span>
 <span><span class="co"># Access the winning model directly</span></span>
 <span><span class="va">best_fit</span> <span class="op">&lt;-</span> <span class="va">sel</span><span class="op">$</span><span class="va">best</span></span></code></pre></div>
@@ -339,14 +173,14 @@ estimates:</p>
 <span><span class="co">#&gt; [1] 250</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">fit_sand</span>, level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                       2.5 %    97.5 %</span></span>
-<span><span class="co">#&gt; (Intercept) [R1]  0.3880506 3.0160145</span></span>
-<span><span class="co">#&gt; (Intercept) [R2] -0.7270818 1.4882856</span></span>
-<span><span class="co">#&gt; sigma [R1]        0.9834999 3.0466726</span></span>
-<span><span class="co">#&gt; sigma [R2]        3.2996502 4.4104211</span></span>
-<span><span class="co">#&gt; P[1|1]            0.5277483 1.2086685</span></span>
-<span><span class="co">#&gt; P[2|1]           -0.2086685 0.4722517</span></span>
-<span><span class="co">#&gt; P[1|2]           -0.1451289 0.2138427</span></span>
-<span><span class="co">#&gt; P[2|2]            0.7861573 1.1451289</span></span></code></pre></div>
+<span><span class="co">#&gt; (Intercept) [R1]  0.3880692 3.0159899</span></span>
+<span><span class="co">#&gt; (Intercept) [R2] -0.7270107 1.4882264</span></span>
+<span><span class="co">#&gt; sigma [R1]        0.9835571 3.0466044</span></span>
+<span><span class="co">#&gt; sigma [R2]        3.2996709 4.4103908</span></span>
+<span><span class="co">#&gt; P[1|1]            0.5277686 1.2086523</span></span>
+<span><span class="co">#&gt; P[2|1]           -0.2086523 0.4722314</span></span>
+<span><span class="co">#&gt; P[1|2]           -0.1451144 0.2138260</span></span>
+<span><span class="co">#&gt; P[2|2]            0.7861740 1.1451144</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="global-viterbi-decoding-ms_viterbi">3. Global Viterbi Decoding (<code>ms_viterbi()</code>)<a class="anchor" aria-label="anchor" href="#global-viterbi-decoding-ms_viterbi"></a>
@@ -376,138 +210,12 @@ Probability Integral Transform <span class="math inline">\(u_t = F(y_t
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_pit.html">ms_pit</a></span><span class="op">(</span><span class="va">fit_sand</span>, lags <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">pit</span><span class="op">)</span></span>
-<span><span class="co">#&gt; $pit</span></span>
-<span><span class="co">#&gt;   [1] 0.521516194 0.429151230 0.826935764 0.881765639 0.026685336 0.539780457</span></span>
-<span><span class="co">#&gt;   [7] 0.767990571 0.915680930 0.467031324 0.393759850 0.879026928 0.938045524</span></span>
-<span><span class="co">#&gt;  [13] 0.482465389 0.243509438 0.858040410 0.091647470 0.206994483 0.949941462</span></span>
-<span><span class="co">#&gt;  [19] 0.818134975 0.426035529 0.287695972 0.403373659 0.819313975 0.586200414</span></span>
-<span><span class="co">#&gt;  [25] 0.097609931 0.871000861 0.096250769 0.686849482 0.863695440 0.620823804</span></span>
-<span><span class="co">#&gt;  [31] 0.254495822 0.230199263 0.425158271 0.868624213 0.793650629 0.314484361</span></span>
-<span><span class="co">#&gt;  [37] 0.221031746 0.203995955 0.197541316 0.413405801 0.278581828 0.704232843</span></span>
-<span><span class="co">#&gt;  [43] 0.042549305 0.464913582 0.887963568 0.532023749 0.438068724 0.898852572</span></span>
-<span><span class="co">#&gt;  [49] 0.431284609 0.745814670 0.899026133 0.773223952 0.338992888 0.942306348</span></span>
-<span><span class="co">#&gt;  [55] 0.096917095 0.978003713 0.260787823 0.973717121 0.884985429 0.634025944</span></span>
-<span><span class="co">#&gt;  [61] 0.461790524 0.354578014 0.813015969 0.367130832 0.982628698 0.928076285</span></span>
-<span><span class="co">#&gt;  [67] 0.360697696 0.559243545 0.154146272 0.964151201 0.441709136 0.132036491</span></span>
-<span><span class="co">#&gt;  [73] 0.784738305 0.953497700 0.422616117 0.028200838 0.816718313 0.890977089</span></span>
-<span><span class="co">#&gt;  [79] 0.121032953 0.091880215 0.504569933 0.328490269 0.790124734 0.096223961</span></span>
-<span><span class="co">#&gt;  [85] 0.161786390 0.653332642 0.803259682 0.805288243 0.381373401 0.524048865</span></span>
-<span><span class="co">#&gt;  [91] 0.033678996 0.037974683 0.166877400 0.617992977 0.104580025 0.840343463</span></span>
-<span><span class="co">#&gt;  [97] 0.242648067 0.754217324 0.762249412 0.578401799 0.699395180 0.865006833</span></span>
-<span><span class="co">#&gt; [103] 0.491546043 0.906230855 0.679680302 0.631336211 0.932213218 0.360527423</span></span>
-<span><span class="co">#&gt; [109] 0.289388728 0.309846577 0.836018430 0.577786015 0.239719543 0.797322571</span></span>
-<span><span class="co">#&gt; [115] 0.141718953 0.049191720 0.564993589 0.574877178 0.721316041 0.014591998</span></span>
-<span><span class="co">#&gt; [121] 0.547749100 0.300110850 0.268519939 0.719069715 0.640332137 0.174434148</span></span>
-<span><span class="co">#&gt; [127] 0.710622679 0.034616601 0.426300252 0.825744491 0.866148236 0.940553185</span></span>
-<span><span class="co">#&gt; [133] 0.717593265 0.699998540 0.422281492 0.608730181 0.102390193 0.770823233</span></span>
-<span><span class="co">#&gt; [139] 0.627623789 0.175926826 0.728056977 0.830366338 0.392897703 0.074463172</span></span>
-<span><span class="co">#&gt; [145] 0.613167852 0.355175254 0.032359817 0.007264047 0.009991241 0.934999944</span></span>
-<span><span class="co">#&gt; [151] 0.608406080 0.074399782 0.497682281 0.992676680 0.592284697 0.879687780</span></span>
-<span><span class="co">#&gt; [157] 0.173566098 0.790911773 0.878045810 0.583368512 0.208864351 0.389674709</span></span>
-<span><span class="co">#&gt; [163] 0.882087502 0.300347666 0.765661128 0.285822091 0.687705845 0.709084973</span></span>
-<span><span class="co">#&gt; [169] 0.470069109 0.532177106 0.381531472 0.457607952 0.531399827 0.556951961</span></span>
-<span><span class="co">#&gt; [175] 0.117175601 0.724125940 0.411184036 0.231156721 0.358029901 0.777430433</span></span>
-<span><span class="co">#&gt; [181] 0.271145294 0.155411937 0.787525800 0.234342894 0.043441373 0.589306976</span></span>
-<span><span class="co">#&gt; [187] 0.675044905 0.763797670 0.714722322 0.254333804 0.475216885 0.401213528</span></span>
-<span><span class="co">#&gt; [193] 0.159428130 0.178736940 0.649716202 0.045089195 0.291885780 0.312721270</span></span>
-<span><span class="co">#&gt; [199] 0.013070372 0.379954797 0.869551881 0.468870650 0.405350153 0.973717265</span></span>
-<span><span class="co">#&gt; [205] 0.464552011 0.821556930 0.844014438 0.051744555 0.632549740 0.859137168</span></span>
-<span><span class="co">#&gt; [211] 0.306526982 0.770438109 0.120859074 0.525485977 0.711878760 0.082458988</span></span>
-<span><span class="co">#&gt; [217] 0.171127637 0.548998337 0.974370236 0.580487299 0.532802571 0.237171504</span></span>
-<span><span class="co">#&gt; [223] 0.557030060 0.818476765 0.474545258 0.890376045 0.073156358 0.361765362</span></span>
-<span><span class="co">#&gt; [229] 0.080441532 0.782803219 0.666504876 0.391506859 0.045211981 0.042180599</span></span>
-<span><span class="co">#&gt; [235] 0.822867361 0.208426312 0.842350498 0.144027127 0.267734740 0.014496038</span></span>
-<span><span class="co">#&gt; [241] 0.893494281 0.459823575 0.004694005 0.040339071 0.073715586 0.960031485</span></span>
-<span><span class="co">#&gt; [247] 0.850795204 0.780829431 0.295819814 0.873131258</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $z</span></span>
-<span><span class="co">#&gt;   [1]  0.053959274 -0.178535480  0.942125342  1.183859405 -1.931909536</span></span>
-<span><span class="co">#&gt;   [6]  0.099880641  0.732245302  1.376592924 -0.082734505 -0.269532807</span></span>
-<span><span class="co">#&gt;  [11]  1.170136247  1.538571451 -0.043966912 -0.695058124  1.071556725</span></span>
-<span><span class="co">#&gt;  [16] -1.330678134 -0.816894073  1.644286305  0.908280485 -0.186476561</span></span>
-<span><span class="co">#&gt;  [21] -0.560128278 -0.244624338  0.912753784  0.217781740 -1.295291004</span></span>
-<span><span class="co">#&gt;  [26]  1.131134995 -1.303214509  0.486939739  1.097073827  0.307645108</span></span>
-<span><span class="co">#&gt;  [31] -0.660408615 -0.738190777 -0.188714557  1.119911274  0.819153672</span></span>
-<span><span class="co">#&gt;  [36] -0.483178892 -0.768713361 -0.827432600 -0.850436172 -0.218792613</span></span>
-<span><span class="co">#&gt;  [41] -0.587059635  0.536613938 -1.721839429 -0.088062296  1.215769175</span></span>
-<span><span class="co">#&gt;  [46]  0.080358036 -0.155867519  1.275040648 -0.173104589  0.661376863</span></span>
-<span><span class="co">#&gt;  [51]  1.276022023  0.749506312 -0.415213282  1.574433324 -1.299319835</span></span>
-<span><span class="co">#&gt;  [56]  2.014161561 -0.640918483  1.938471233  1.200283792  0.342535262</span></span>
-<span><span class="co">#&gt;  [61] -0.095923854 -0.372989811  0.889065160 -0.339462072  2.111345749</span></span>
-<span><span class="co">#&gt;  [66]  1.461612492 -0.356594506  0.149051608 -1.018811335  1.801033515</span></span>
-<span><span class="co">#&gt;  [71] -0.146637350 -1.116816057  0.788296337  1.679757025 -0.195205296</span></span>
-<span><span class="co">#&gt;  [76] -1.907919081  0.902929386  1.231741070 -1.169838651 -1.329265385</span></span>
-<span><span class="co">#&gt;  [81]  0.011455374 -0.444085820  0.806854124 -1.303371614 -0.987142512</span></span>
-<span><span class="co">#&gt;  [86]  0.394333660  0.853322230  0.860663297 -0.301875725  0.060318122</span></span>
-<span><span class="co">#&gt;  [91] -1.829277872 -1.774688315 -0.966578475  0.300213844 -1.255878432</span></span>
-<span><span class="co">#&gt;  [96]  0.995870491 -0.697809826  0.687821252  0.713556967  0.197806574</span></span>
-<span><span class="co">#&gt; [101]  0.522661781  1.103094029 -0.021192515  1.317896523  0.466805002</span></span>
-<span><span class="co">#&gt; [106]  0.335394419  1.492479206 -0.357049370 -0.555171360 -0.496285275</span></span>
-<span><span class="co">#&gt; [111]  0.978224826  0.196232783 -0.707205011  0.832095825 -1.072628336</span></span>
-<span><span class="co">#&gt; [116] -1.652741720  0.163642199  0.188805011  0.586755513 -2.180992164</span></span>
-<span><span class="co">#&gt; [121]  0.119976454 -0.524081725 -0.617295435  0.580080148  0.359346723</span></span>
-<span><span class="co">#&gt; [126] -0.936786684  0.555204717 -1.816894936 -0.185801404  0.937481340</span></span>
-<span><span class="co">#&gt; [131]  1.108366589  1.559434273  0.575706665  0.524396314 -0.196060281</span></span>
-<span><span class="co">#&gt; [136]  0.276010974 -1.268049189  0.741560714  0.325566421 -0.930999830</span></span>
-<span><span class="co">#&gt; [141]  0.606947059  0.955613926 -0.271774511 -1.443334219  0.287585173</span></span>
-<span><span class="co">#&gt; [146] -0.371385387 -1.847189824 -2.443933774 -2.326676627  1.514101450</span></span>
-<span><span class="co">#&gt; [151]  0.275167128 -1.443784638 -0.005809692  2.441000354  0.233426025</span></span>
-<span><span class="co">#&gt; [156]  1.173427436 -0.940166436  0.809588962  1.165273307  0.210518550</span></span>
-<span><span class="co">#&gt; [161] -0.810368003 -0.280166954  1.185486889 -0.523400852  0.724632128</span></span>
-<span><span class="co">#&gt; [166] -0.565631687  0.489357937  0.550713551 -0.075096141  0.080743693</span></span>
-<span><span class="co">#&gt; [171] -0.301461054 -0.106461875  0.078789135  0.143245777 -1.189224839</span></span>
-<span><span class="co">#&gt; [176]  0.595142653 -0.224500251 -0.735042777 -0.363729781  0.763543829</span></span>
-<span><span class="co">#&gt; [181] -0.609352842 -1.013494811  0.797865752 -0.724619019 -1.712075549</span></span>
-<span><span class="co">#&gt; [186]  0.225762625  0.453886958  0.718572018  0.567233788 -0.660913781</span></span>
-<span><span class="co">#&gt; [191] -0.062162068 -0.250207281 -0.996810995 -0.920189231  0.384554383</span></span>
-<span><span class="co">#&gt; [196] -1.694457456 -0.547883995 -0.488151493 -2.224114466 -0.305599509</span></span>
-<span><span class="co">#&gt; [201]  1.124275339 -0.078109062 -0.239522689  1.938473584 -0.088972178</span></span>
-<span><span class="co">#&gt; [206]  0.921314715  1.011094664 -1.628168750  0.338614020  1.076450868</span></span>
-<span><span class="co">#&gt; [211] -0.505718949  0.740290439 -1.170703075  0.063927386  0.558881670</span></span>
-<span><span class="co">#&gt; [216] -1.388719784 -0.949718566  0.123131046  1.949300680  0.203140263</span></span>
-<span><span class="co">#&gt; [221]  0.082316720 -0.715430603  0.143443564  0.909575414 -0.063848932</span></span>
-<span><span class="co">#&gt; [226]  1.228530437 -1.452679662 -0.353744026 -1.402107779  0.781695475</span></span>
-<span><span class="co">#&gt; [231]  0.430282372 -0.275393785 -1.693165541 -1.725923380  0.926347771</span></span>
-<span><span class="co">#&gt; [236] -0.811893712  1.004165176 -1.062399737 -0.619678491 -2.183594251</span></span>
-<span><span class="co">#&gt; [241]  1.245327370 -0.100878198 -2.597591550 -1.746764820 -1.448664953</span></span>
-<span><span class="co">#&gt; [246]  1.751051559  1.039850008  0.774997497 -0.536461512  1.141318314</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $ks_test</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  Asymptotic one-sample Kolmogorov-Smirnov test</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; data:  u_ok</span></span>
-<span><span class="co">#&gt; D = 0.050249, p-value = 0.5531</span></span>
-<span><span class="co">#&gt; alternative hypothesis: two-sided</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $lb_test</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  Box-Ljung test</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; data:  z_ok</span></span>
-<span><span class="co">#&gt; X-squared = 4.6236, df = 4, p-value = 0.3281</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $lb_sq_test</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  Box-Ljung test</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; data:  z_ok^2</span></span>
-<span><span class="co">#&gt; X-squared = 3.1534, df = 4, p-value = 0.5325</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $lags</span></span>
-<span><span class="co">#&gt; [1] 4</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $n_obs</span></span>
-<span><span class="co">#&gt; [1] 250</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $distrib</span></span>
-<span><span class="co">#&gt; [1] "Normal"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; attr(,"class")</span></span>
-<span><span class="co">#&gt; [1] "ms_pit"</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Predictive Density Calibration (PIT Diagnostics)</span> <span style="color: #00BBBB;">────────────────────────────</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">250</span> | Distribution: <span style="color: #0000BB;">"Normal"</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> KS Uniformity Test: D = <span style="color: #0000BB;">0.0502</span>, p-value = <span style="color: #0000BB;">0.5531</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Ljung-Box on Quantile Residuals (lag 4): Q = <span style="color: #0000BB;">4.6237</span>, p-value = <span style="color: #0000BB;">0.3281</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Ljung-Box on Squared Quantile Residuals (lag 4): Q = <span style="color: #0000BB;">3.1534</span>, p-value = <span style="color: #0000BB;">0.5325</span></span></span>
 <span></span>
 <span><span class="co"># Visual check: PIT histogram should be roughly uniform on [0, 1]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html" class="external-link">hist</a></span><span class="op">(</span></span>
@@ -532,22 +240,15 @@ effects, and Markov transition misspecification:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">spec</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_spec_tests.html">ms_spec_tests</a></span><span class="op">(</span><span class="va">fit_sand</span>, lags <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">spec</span><span class="op">)</span></span>
-<span><span class="co">#&gt; $table</span></span>
-<span><span class="co">#&gt;                                            test statistic df   p_value</span></span>
-<span><span class="co">#&gt; 1                  Ljung-Box (Residuals, lag 4)  4.547956  4 0.3368989</span></span>
-<span><span class="co">#&gt; 2          Ljung-Box (Squared Residuals, lag 4)  3.375783  4 0.4970152</span></span>
-<span><span class="co">#&gt; 3          Hamilton LM (Autocorrelation, lag 4)  3.571710  4 0.4670587</span></span>
-<span><span class="co">#&gt; 4                     Hamilton LM (ARCH, lag 4)  3.198557  4 0.5251640</span></span>
-<span><span class="co">#&gt; 5 Markov Property LM (Regime Innovation, lag 4)  1.539166  4 0.8196818</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $lags</span></span>
-<span><span class="co">#&gt; [1] 4</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $n_obs</span></span>
-<span><span class="co">#&gt; [1] 250</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; attr(,"class")</span></span>
-<span><span class="co">#&gt; [1] "ms_spec_tests"</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Specification Tests</span> <span style="color: #00BBBB;">────────────────────────────────────────</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">250</span> | Lags: <span style="color: #0000BB;">4</span></span></span>
+<span><span class="co">#&gt;                                           test statistic df p_value</span></span>
+<span><span class="co">#&gt;                   Ljung-Box (Residuals, lag 4)    4.5480  4  0.3369</span></span>
+<span><span class="co">#&gt;           Ljung-Box (Squared Residuals, lag 4)    3.3758  4  0.4970</span></span>
+<span><span class="co">#&gt;           Hamilton LM (Autocorrelation, lag 4)    3.5717  4  0.4671</span></span>
+<span><span class="co">#&gt;                      Hamilton LM (ARCH, lag 4)    3.1985  4  0.5252</span></span>
+<span><span class="co">#&gt;  Markov Property LM (Regime Innovation, lag 4)    1.5392  4  0.8197</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

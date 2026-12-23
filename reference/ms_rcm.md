@@ -39,5 +39,5 @@ data(dep)
 data(indep)
 fit <- ms_fit_matrix(dep[1:150], indep[1:150, ], S = c(1, 0, 0), k = 2)
 ms_rcm(fit)
-#> [1] 51.30887
+#> [1] 51.2993
 ```

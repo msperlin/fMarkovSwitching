@@ -19,7 +19,7 @@ autocorrelation, omitted ARCH effects, and Markov transition misspecification.">
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,7 @@ autocorrelation, omitted ARCH effects, and Markov transition misspecification.">
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
+    <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -101,22 +102,15 @@ frame of test names, statistics, df, and p-values), <code>lags</code>, and <code
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="ms_fit_matrix.html">ms_fit_matrix</a></span><span class="op">(</span><span class="va">dep</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">200</span><span class="op">]</span>, <span class="va">indep</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">200</span>, <span class="op">]</span>, S <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, k <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">spec</span> <span class="op">&lt;-</span> <span class="fu">ms_spec_tests</span><span class="op">(</span><span class="va">fit</span>, lags <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">spec</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $table</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                            test statistic df    p_value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                  Ljung-Box (Residuals, lag 4) 10.002190  4 0.04039081</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2          Ljung-Box (Squared Residuals, lag 4)  2.601269  4 0.62659835</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3          Hamilton LM (Autocorrelation, lag 4)  9.965636  4 0.04101054</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                     Hamilton LM (ARCH, lag 4)  7.989369  4 0.09196839</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 Markov Property LM (Regime Innovation, lag 4)  5.750066  4 0.21860718</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $lags</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $n_obs</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 200</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "ms_spec_tests"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Specification Tests</span> <span style="color: #00BBBB;">────────────────────────────────────────</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">200</span> | Lags: <span style="color: #0000BB;">4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                           test statistic df p_value</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   Ljung-Box (Residuals, lag 4)   10.0024  4  0.0404</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           Ljung-Box (Squared Residuals, lag 4)    2.6018  4  0.6265</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           Hamilton LM (Autocorrelation, lag 4)    9.9659  4  0.0410</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                      Hamilton LM (ARCH, lag 4)    7.9899  4  0.0920</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Markov Property LM (Regime Innovation, lag 4)    5.7507  4  0.2186</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

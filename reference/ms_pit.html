@@ -21,7 +21,7 @@ MS_Model. Under a well-calibrated predictive density, \(u_t\) is i.i.d.
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,6 +47,7 @@ MS_Model. Under a well-calibrated predictive density, \(u_t\) is i.i.d.
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
+    <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -106,120 +107,12 @@ against Uniform(0, 1)), <code>lb_test</code> (Ljung-Box test on <code>z</code>),
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="ms_fit_matrix.html">ms_fit_matrix</a></span><span class="op">(</span><span class="va">dep</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">200</span><span class="op">]</span>, <span class="va">indep</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">200</span>, <span class="op">]</span>, S <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, k <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">pit</span> <span class="op">&lt;-</span> <span class="fu">ms_pit</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">pit</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $pit</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   [1] 0.09449126 0.94706146 0.73711867 0.39071989 0.25225029 0.05007073</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   [7] 0.86805468 0.83271788 0.99768547 0.04340336 0.94422001 0.41751403</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [13] 0.11044515 0.55425349 0.17553202 0.30898627 0.71347228 0.99755401</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [19] 0.08582100 0.09236994 0.63912253 0.77690643 0.50929588 0.48812343</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [25] 0.29139135 0.57551981 0.93049672 0.40025817 0.37670256 0.22557402</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [31] 0.17638561 0.26788372 0.03716995 0.20698426 0.80369587 0.56967704</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [37] 0.80082910 0.05090921 0.31648608 0.05338035 0.99788300 0.54671541</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [43] 0.72474473 0.36964331 0.36901478 0.76984935 0.71086444 0.98859374</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [49] 0.09329054 0.36101605 0.20858224 0.43526888 0.55674075 0.88314891</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [55] 0.78090185 0.09660998 0.16295938 0.56652645 0.16977807 0.41121803</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [61] 0.91724661 0.23207060 0.20708872 0.36019421 0.49889498 0.57908559</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [67] 0.66855099 0.96805204 0.29619575 0.01896497 0.03900739 0.37123268</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [73] 0.92565978 0.68229968 0.86100534 0.54165236 0.36730701 0.43124709</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [79] 0.70277868 0.98402856 0.14963776 0.41146476 0.60640575 0.13511792</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [85] 0.83605879 0.75528355 0.03416892 0.35797613 0.05529617 0.59075731</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [91] 0.85293568 0.09107975 0.71217709 0.09524187 0.64264870 0.10923745</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [97] 0.38785544 0.87960054 0.87711082 0.64609271 0.38594488 0.74452171</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [103] 0.92032364 0.79461242 0.51077322 0.11255588 0.86095374 0.75662786</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [109] 0.56517578 0.89489378 0.40480193 0.15227452 0.94153006 0.61545452</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [115] 0.37773342 0.11148484 0.59990885 0.85577581 0.64799428 0.04973732</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [121] 0.74202985 0.89563044 0.75647753 0.24644599 0.75115560 0.84444833</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [127] 0.45973834 0.06583835 0.68007106 0.08426003 0.03789274 0.10941898</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [133] 0.94083263 0.69192166 0.39377688 0.12975941 0.65229661 0.68255751</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [139] 0.64344302 0.40152444 0.98650224 0.42360743 0.82857833 0.28318673</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [145] 0.20527867 0.38630697 0.94713408 0.51579417 0.70213251 0.48334218</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [151] 0.86339607 0.17137260 0.88290849 0.56991099 0.23784727 0.02344626</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [157] 0.61141756 0.21360863 0.53896193 0.83132460 0.77953707 0.44757791</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [163] 0.70149647 0.43060366 0.10873525 0.29258426 0.83561601 0.62583473</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [169] 0.43961497 0.50070128 0.80684063 0.59930604 0.26163618 0.28431526</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [175] 0.74870551 0.14872640 0.65806100 0.23310743 0.80045752 0.31267287</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [181] 0.17918383 0.87776099 0.90576950 0.60818992 0.40064502 0.17550832</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [187] 0.29344599 0.27714670 0.36834232 0.16132806 0.43615290 0.27537743</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [193] 0.57828078 0.23185762 0.71833916 0.74106585 0.67026419 0.13998882</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [199] 0.01226720 0.14679968</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $z</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   [1] -1.313595021  1.617005576  0.634487607 -0.277443244 -0.667425197</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   [6] -1.644168197  1.117242512  0.964961222  2.831773117 -1.712488255</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [11]  1.591220372 -0.208257319 -1.224164174  0.136415258 -0.932527384</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [16] -0.498725844  0.563557325  2.814062123 -1.366946748 -1.326301433</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [21]  0.356114337  0.761787003  0.023303437 -0.029774556 -0.549324625</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [26]  0.190445073  1.479500661 -0.252678914 -0.314152625 -0.753502464</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [31] -0.929227439 -0.619226077 -1.784515786 -0.816929843  0.854896825</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [36]  0.175551982  0.844586426 -1.636101146 -0.477547705 -1.612925486</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [41]  2.860180034  0.117367065  0.596995271 -0.332798205 -0.334463859</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [46]  0.738350811  0.555911838  2.276559816 -1.320760936 -0.355744254</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [51] -0.811350407 -0.162975445  0.142710907  1.190876228  0.775242647</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [56] -1.301112495 -0.982367633  0.167537567 -0.955042629 -0.224412878</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [61]  1.386786789 -0.732044854 -0.816564344 -0.357939733 -0.002769872</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [66]  0.199554739  0.435915513  1.852905420 -0.535373659 -2.075611045</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [71] -1.762322814 -0.328590319  1.444208123  0.474139218  1.084847224</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [76]  0.104597404 -0.338994304 -0.173200058  0.532409163  2.145124591</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [81] -1.037988243 -0.223778685  0.269963294 -1.102519612  0.978388097</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [86]  0.691211087 -1.822772591 -0.363873797 -1.595536419  0.229493495</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [91]  1.049107528 -1.334135351  0.559756073 -1.309149403  0.365547701</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [96] -1.230593607 -0.284912894  1.172992253  1.160664487  0.374792794</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [101] -0.289903892  0.657348926  1.407251840  0.822530296  0.027007751</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [106] -1.213047248  1.084614288  0.695496389  0.164105059  1.252981519</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [111] -0.240937104 -1.026726973  1.567748289  0.293564156 -0.311439088</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [116] -1.218669468  0.253111177  1.061531616  0.379911063 -1.647405907</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [121]  0.649616008  1.257040103  0.695016529 -0.685716385  0.678130739</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [126]  1.012909624 -0.101092938 -1.507522803  0.467897527 -1.376974725</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [131] -1.775681147 -1.229623964  1.561801558  0.501304723 -0.269488528</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [136] -1.127529134  0.391528281  0.474862499  0.367677185 -0.249403236</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [141]  2.211582574 -0.192673272  0.948562164 -0.573400635 -0.822913216</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [146] -0.288957458  1.617678807  0.039600470  0.530543759 -0.041767098</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [151]  1.095705087 -0.948755054  1.189652460  0.176147559 -0.713244407</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [156] -1.987269623  0.283015605 -0.793962499  0.097818845  0.959412876</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [161]  0.770630704 -0.131783152  0.528709399 -0.174837506 -1.233282166</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [166] -0.545850776  0.976598481  0.320841458 -0.151945483  0.001757838</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [171]  0.866312644  0.251551277 -0.638309291 -0.570069562  0.670421740</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [176] -1.041911301  0.407176995 -0.728651499  0.843256570 -0.488288166</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [181] -0.918479936  1.163866721  1.315145525  0.274604437 -0.251677910</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [186] -0.932619155 -0.543345458 -0.591338849 -0.336246955 -0.989014360</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [191] -0.160730343 -0.596629379  0.197497243 -0.732742908  0.577914740</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [196]  0.646634841  0.440642787 -1.080369584 -2.248655970 -1.050258340</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $ks_test</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 	Asymptotic one-sample Kolmogorov-Smirnov test</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> data:  u_ok</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D = 0.040385, p-value = 0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alternative hypothesis: two-sided</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $lb_test</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 	Box-Ljung test</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> data:  z_ok</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> X-squared = 11.008, df = 4, p-value = 0.02647</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $lb_sq_test</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 	Box-Ljung test</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> data:  z_ok^2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> X-squared = 2.3897, df = 4, p-value = 0.6645</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $lags</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $n_obs</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 200</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $distrib</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Normal"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "ms_pit"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Predictive Density Calibration (PIT Diagnostics)</span> <span style="color: #00BBBB;">────────────────────────────</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">200</span> | Distribution: <span style="color: #0000BB;">"Normal"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> KS Uniformity Test: D = <span style="color: #0000BB;">0.0404</span>, p-value = <span style="color: #0000BB;">0.9002</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Ljung-Box on Quantile Residuals (lag 4): Q = <span style="color: #0000BB;">11.0083</span>, p-value = <span style="color: #0000BB;">0.0265</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Ljung-Box on Squared Quantile Residuals (lag 4): Q = <span style="color: #0000BB;">2.3901</span>, p-value = <span style="color: #0000BB;">0.6644</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -13,6 +13,8 @@ ms_fit_mv(
   S,
   k = 2L,
   diag_cov = TRUE,
+  dist = c("Normal", "t"),
+  tvtp_indep = NULL,
   init_prob = "ergodic",
   std_method = c("hessian", "opg", "sandwich"),
   optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
@@ -50,6 +52,16 @@ ms_fit_mv(
   Logical; if `TRUE` (default), estimate diagonal regime covariance
   matrices; if `FALSE`, estimate full symmetric positive-definite
   covariance matrices via unconstrained Cholesky factors.
+
+- dist:
+
+  Error distribution: `"Normal"` (default) or `"t"` (Multivariate
+  Student-t with regime-specific degrees of freedom `v > 2`).
+
+- tvtp_indep:
+
+  Optional numeric matrix (`nr x n_z`) of covariates driving
+  Time-Varying Transition Probabilities (TVTP).
 
 - init_prob:
 

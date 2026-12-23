@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
+    <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -173,11 +174,11 @@ fix specific coefficients via <code>const_coeff</code>:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_ged</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Summary</span> <span style="color: #00BBBB;">─────────────────────────────────────────</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>)</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Optimization ended with convergence code <span style="color: #0000BB;">1</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">150</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"GED"</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">8</span> | Log-Likelihood: <span style="color: #0000BB;">305.5289</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-595.0578</span> | BIC: <span style="color: #0000BB;">-570.9727</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 2.56, R2 = 13.40 periods</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">8</span> | Log-Likelihood: <span style="color: #0000BB;">305.5288</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-595.0576</span> | BIC: <span style="color: #0000BB;">-570.9725</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 2.57, R2 = 13.35 periods</span></span>
 <span></span>
 <span><span class="co"># Constrained estimation: fix Regime 1 transition column to (0.95, 0.05)</span></span>
 <span><span class="va">const</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -192,8 +193,8 @@ fix specific coefficients via <code>const_coeff</code>:</p>
 <span><span class="op">)</span></span>
 <span><span class="va">fit_const</span><span class="op">@</span><span class="va">Coeff</span><span class="op">$</span><span class="va">P</span></span>
 <span><span class="co">#&gt;      [,1]       [,2]</span></span>
-<span><span class="co">#&gt; [1,] 0.95 0.07828278</span></span>
-<span><span class="co">#&gt; [2,] 0.05 0.92171722</span></span></code></pre></div>
+<span><span class="co">#&gt; [1,] 0.95 0.07819497</span></span>
+<span><span class="co">#&gt; [2,] 0.05 0.92180503</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="multivariate-markov-switching-regression-ms-var">3. Multivariate Markov Switching Regression &amp; MS-VAR<a class="anchor" aria-label="anchor" href="#multivariate-markov-switching-regression-ms-var"></a>

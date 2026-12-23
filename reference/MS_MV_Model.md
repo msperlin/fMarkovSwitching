@@ -32,7 +32,10 @@ MS_MV_Model(
   predProb = NULL,
   Coeff_Std = list(),
   init_prob = "ergodic",
-  time_index = NULL
+  time_index = NULL,
+  distrib = "Normal",
+  tvtp_indep = NULL,
+  call = NULL
 )
 ```
 
@@ -134,6 +137,19 @@ MS_MV_Model(
 
   Optional vector of observation timestamps (`Date`, `POSIXt`, or
   numeric time index).
+
+- distrib:
+
+  Character scalar error distribution (`"Normal"` or `"t"`).
+
+- tvtp_indep:
+
+  Optional numeric matrix of TVTP covariates.
+
+- call:
+
+  Optional matched function call preserved for
+  [`update()`](https://rdrr.io/r/stats/update.html).
 
 ## Value
 

@@ -1,5 +1,62 @@
 # Changelog
 
+## fMarkovSwitching 2.2.0
+
+### New Features
+
+- **Regime-Dependent Impulse Response Functions
+  ([`ms_irf()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_irf.md))**:
+  Added Ehrmann, Ellison & Valla (2003) within-regime IRFs and Monte
+  Carlo state-switching Generalized IRFs (GIRFs) for MS-VAR and MS-AR
+  models, with Krinsky–Robb asymptotic confidence bands and
+  [`print()`](https://rdrr.io/r/base/print.html),
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html), and
+  [`ggplot2::autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  methods.
+- **Exact Hamilton (1989) `MSM-AR` Estimation
+  (`ms_var_fit(..., type = "MSM")`)**: Added exact \\k^{p+1}\\
+  state-space expansion for Markov-Switching Mean autoregressive models
+  (\\y_t - \mu\_{S_t} = \sum\_{\ell=1}^p \phi\_\ell (y\_{t-\ell} -
+  \mu\_{S\_{t-\ell}}) + \sigma\_{S_t} \varepsilon_t\\), reproducing
+  Hamilton (1989) Table I to 4 decimal places.
+- **Rolling & Expanding-Window Backtesting
+  ([`ms_backtest()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_backtest.md))**:
+  Added recursive out-of-sample evaluation with configurable
+  `refit_every` (using
+  [`ms_filter()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_filter.md)
+  between refits), Kupiec (1995) POF and Christoffersen (1998)
+  independence/conditional-coverage VaR tests, and
+  Diebold–Mariano (1995) / Amisano–Giacomini (2007) comparisons against
+  a `k = 1` benchmark, with
+  [`print()`](https://rdrr.io/r/base/print.html),
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html), and
+  [`ggplot2::autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  methods.
+- **Exact Analytical Gradients via Fisher’s Identity**: Implemented
+  exact expected complete-data score gradients for univariate Normal,
+  Student-*t*, and GED models (including TVTP, constraints, missing
+  data, and exact adjoint differentiation of ergodic initial
+  probabilities) for `BFGS`, `nlminb`, and Hessian/sandwich covariance
+  computation.
+- **Skewed Univariate Distributions & Multivariate Student-*t* / TVTP**:
+  Added Fernández–Steel skewed univariate distributions (`"sNormal"`,
+  `"st"`, `"sGED"`) in pure C with full
+  CDF/quantile/VaR/ES/PIT/simulation support, plus Multivariate
+  Student-*t* (`mvt_log_density_c`) and Multivariate TVTP in
+  [`ms_fit_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_mv.md)
+  and
+  [`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md).
+- **Standard R Modeling Generics**: Added
+  [`anova()`](https://rdrr.io/r/stats/anova.html),
+  [`update()`](https://rdrr.io/r/stats/update.html),
+  [`sigma()`](https://rdrr.io/r/stats/sigma.html),
+  [`formula()`](https://rdrr.io/r/stats/formula.html),
+  [`terms()`](https://rdrr.io/r/stats/terms.html), and
+  [`simulate()`](https://rdrr.io/r/stats/simulate.html) S7 methods for
+  `MS_Model` and `MS_MV_Model`, and fixed S7 `print`/`plot` external
+  generic registration so S3 `print.*`/`plot.*` methods dispatch cleanly
+  alongside S7 classes.
+
 ## fMarkovSwitching 2.1.0
 
 ### New Features

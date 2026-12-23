@@ -13,7 +13,7 @@ ms_fit(
   switching = NULL,
   tvtp = NULL,
   k = 2L,
-  dist = c("Normal", "t", "GED"),
+  dist = c("Normal", "t", "GED", "sNormal", "st", "sGED"),
   switching_sigma = TRUE,
   switching_dist = TRUE,
   const_coeff = NULL,

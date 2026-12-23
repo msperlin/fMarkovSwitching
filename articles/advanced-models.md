@@ -95,11 +95,11 @@ fit_ged <- ms_fit_matrix(
 summary(fit_ged)
 #> 
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
-#> ✔ Optimization converged (code 0)
+#> ! Optimization ended with convergence code 1
 #> • Observations: 150 | Regimes: 2 | Distribution: "GED"
-#> • Parameters: 8 | Log-Likelihood: 305.5289
-#> • AIC: -595.0578 | BIC: -570.9727
-#> • Expected regime durations: R1 = 2.56, R2 = 13.40 periods
+#> • Parameters: 8 | Log-Likelihood: 305.5288
+#> • AIC: -595.0576 | BIC: -570.9725
+#> • Expected regime durations: R1 = 2.57, R2 = 13.35 periods
 
 # Constrained estimation: fix Regime 1 transition column to (0.95, 0.05)
 const <- list(
@@ -114,8 +114,8 @@ fit_const <- ms_fit_matrix(
 )
 fit_const@Coeff$P
 #>      [,1]       [,2]
-#> [1,] 0.95 0.07828278
-#> [2,] 0.05 0.92171722
+#> [1,] 0.95 0.07819497
+#> [2,] 0.05 0.92180503
 ```
 
 ## 3. Multivariate Markov Switching Regression & MS-VAR

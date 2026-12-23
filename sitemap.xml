@@ -1,6 +1,7 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://msperlin.github.io/fMarkovSwitching/404.html</loc></url>
 <url><loc>https://msperlin.github.io/fMarkovSwitching/articles/advanced-models.html</loc></url>
+<url><loc>https://msperlin.github.io/fMarkovSwitching/articles/benchmarks.html</loc></url>
 <url><loc>https://msperlin.github.io/fMarkovSwitching/articles/diagnostics-and-selection.html</loc></url>
 <url><loc>https://msperlin.github.io/fMarkovSwitching/articles/estimation-and-forecasting.html</loc></url>
 <url><loc>https://msperlin.github.io/fMarkovSwitching/articles/filtering-risk-and-visualization.html</loc></url>
@@ -26,12 +27,14 @@
 <url><loc>https://msperlin.github.io/fMarkovSwitching/reference/gnp_hamilton.html</loc></url>
 <url><loc>https://msperlin.github.io/fMarkovSwitching/reference/indep.html</loc></url>
 <url><loc>https://msperlin.github.io/fMarkovSwitching/reference/index.html</loc></url>
+<url><loc>https://msperlin.github.io/fMarkovSwitching/reference/ms_backtest.html</loc></url>
 <url><loc>https://msperlin.github.io/fMarkovSwitching/reference/ms_filter.html</loc></url>
 <url><loc>https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.html</loc></url>
 <url><loc>https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_matrix.html</loc></url>
 <url><loc>https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_mv.html</loc></url>
 <url><loc>https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.html</loc></url>
 <url><loc>https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast_mv.html</loc></url>
+<url><loc>https://msperlin.github.io/fMarkovSwitching/reference/ms_irf.html</loc></url>
 <url><loc>https://msperlin.github.io/fMarkovSwitching/reference/ms_loglik.html</loc></url>
 <url><loc>https://msperlin.github.io/fMarkovSwitching/reference/ms_lr_test.html</loc></url>
 <url><loc>https://msperlin.github.io/fMarkovSwitching/reference/ms_order_regimes.html</loc></url>

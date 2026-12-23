@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
+    <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -86,7 +87,10 @@
 <span>  predProb <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  Coeff_Std <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  init_prob <span class="op">=</span> <span class="st">"ergodic"</span>,</span>
-<span>  time_index <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  time_index <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  distrib <span class="op">=</span> <span class="st">"Normal"</span>,</span>
+<span>  tvtp_indep <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  call <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -188,6 +192,18 @@ state probabilities.</p></dd>
 <dt id="arg-time-index">time_index<a class="anchor" aria-label="anchor" href="#arg-time-index"></a></dt>
 <dd><p>Optional vector of observation timestamps (<code>Date</code>, <code>POSIXt</code>,
 or numeric time index).</p></dd>
+
+
+<dt id="arg-distrib">distrib<a class="anchor" aria-label="anchor" href="#arg-distrib"></a></dt>
+<dd><p>Character scalar error distribution (<code>"Normal"</code> or <code>"t"</code>).</p></dd>
+
+
+<dt id="arg-tvtp-indep">tvtp_indep<a class="anchor" aria-label="anchor" href="#arg-tvtp-indep"></a></dt>
+<dd><p>Optional numeric matrix of TVTP covariates.</p></dd>
+
+
+<dt id="arg-call">call<a class="anchor" aria-label="anchor" href="#arg-call"></a></dt>
+<dd><p>Optional matched function call preserved for <code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

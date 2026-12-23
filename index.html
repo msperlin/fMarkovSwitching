@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,6 +55,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
     <li><a class="dropdown-item" href="articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="articles/literature-replications.html">Reproducing Results from the Literature</a></li>
+    <li><a class="dropdown-item" href="articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -183,17 +184,17 @@
 <tr>
 <td><strong>Estimate a model</strong></td>
 <td>
-<code><a href="reference/ms_fit.html">ms_fit()</a></code> (formula), <code><a href="reference/ms_fit_matrix.html">ms_fit_matrix()</a></code> (matrix), <code><a href="reference/ms_var_fit.html">ms_var_fit()</a></code> (MS-AR / MS-VAR), <code><a href="reference/ms_fit_mv.html">ms_fit_mv()</a></code> (multivariate)</td>
+<code><a href="reference/ms_fit.html">ms_fit()</a></code> (formula), <code><a href="reference/ms_fit_matrix.html">ms_fit_matrix()</a></code> (matrix), <code><a href="reference/ms_var_fit.html">ms_var_fit()</a></code> (MSI/MSM MS-AR &amp; MS-VAR), <code><a href="reference/ms_fit_mv.html">ms_fit_mv()</a></code> (multivariate)</td>
 </tr>
 <tr>
 <td><strong>Select <span class="math inline">\(k\)</span> &amp; distribution</strong></td>
 <td>
-<code><a href="reference/ms_select.html">ms_select()</a></code> (AIC, BIC, HQIC, ICL grid)</td>
+<code><a href="reference/ms_select.html">ms_select()</a></code> (AIC, BIC, HQIC, ICL grid), <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> (model comparison)</td>
 </tr>
 <tr>
 <td><strong>Inspect &amp; visualize</strong></td>
 <td>
-<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>, <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>, <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code>, <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">ggplot2::autoplot()</a></code>, <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">generics::tidy()</a></code>, <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">generics::glance()</a></code>, <code><a href="https://generics.r-lib.org/reference/augment.html" class="external-link">generics::augment()</a></code>
+<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>, <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>, <code><a href="https://rdrr.io/r/stats/sigma.html" class="external-link">sigma()</a></code>, <code><a href="https://rdrr.io/r/stats/formula.html" class="external-link">formula()</a></code>, <code><a href="https://rdrr.io/r/stats/terms.html" class="external-link">terms()</a></code>, <code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code>, <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code>, <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">ggplot2::autoplot()</a></code>, <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">generics::tidy()</a></code>, <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">generics::glance()</a></code>, <code><a href="https://generics.r-lib.org/reference/augment.html" class="external-link">generics::augment()</a></code>
 </td>
 </tr>
 <tr>
@@ -208,15 +209,14 @@
 <code><a href="reference/ms_viterbi.html">ms_viterbi()</a></code> (most likely state sequence), <code><a href="reference/ms_filter.html">ms_filter()</a></code> (out-of-sample filtering on frozen parameters)</td>
 </tr>
 <tr>
-<td><strong>Forecast &amp; score</strong></td>
+<td><strong>Forecast, IRF &amp; backtest</strong></td>
 <td>
-<code><a href="reference/ms_forecast.html">ms_forecast()</a></code> / <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> (mean, volatility, quantiles, VaR, ES), <code><a href="reference/ms_forecast_mv.html">ms_forecast_mv()</a></code>, <code><a href="reference/ms_score.html">ms_score()</a></code> (LogS, CRPS, RMSE, MAE)</td>
+<code><a href="reference/ms_forecast.html">ms_forecast()</a></code> / <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> (mean, volatility, quantiles, VaR, ES), <code><a href="reference/ms_forecast_mv.html">ms_forecast_mv()</a></code>, <code><a href="reference/ms_irf.html">ms_irf()</a></code> (regime-dependent &amp; generalized IRFs), <code><a href="reference/ms_score.html">ms_score()</a></code> (LogS, CRPS, RMSE, MAE), <code><a href="reference/ms_backtest.html">ms_backtest()</a></code> (rolling/expanding VaR/ES &amp; DM/AG tests)</td>
 </tr>
 <tr>
 <td><strong>Simulate</strong></td>
 <td>
-<code><a href="reference/ms_simulate.html">ms_simulate()</a></code>, <code><a href="reference/ms_simulate_mv.html">ms_simulate_mv()</a></code>
-</td>
+<code><a href="reference/ms_simulate.html">ms_simulate()</a></code>, <code><a href="reference/ms_simulate_mv.html">ms_simulate_mv()</a></code>, <code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code> (from fitted models)</td>
 </tr>
 </tbody>
 </table>
@@ -251,18 +251,281 @@
 </h2>
 <ul>
 <li>
-<strong>Modern S7 OOP &amp; Tidy Ecosystem</strong>: <code>MS_Model</code>, <code>MS_Simul</code>, <code>MS_Model_Summary</code>, <code>MS_MV_Model</code>, and <code>MS_MV_Simul</code> S7 classes with property validation, standard R generics (<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim()</a></code>, <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>, <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>, <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs()</a></code>, <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code>, <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>, <code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC()</a></code>, <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">ggplot2::autoplot()</a></code>), and <code>generics</code> methods (<code>tidy()</code>, <code>glance()</code>, <code>augment()</code>).</li>
+<strong>Modern S7 OOP &amp; Tidy Ecosystem</strong>: <code>MS_Model</code>, <code>MS_Simul</code>, <code>MS_Model_Summary</code>, <code>MS_MV_Model</code>, and <code>MS_MV_Simul</code> S7 classes with property validation, standard R generics (<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim()</a></code>, <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>, <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>, <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs()</a></code>, <code><a href="https://rdrr.io/r/stats/sigma.html" class="external-link">sigma()</a></code>, <code><a href="https://rdrr.io/r/stats/formula.html" class="external-link">formula()</a></code>, <code><a href="https://rdrr.io/r/stats/terms.html" class="external-link">terms()</a></code>, <code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code>, <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>, <code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code>, <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code>, <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>, <code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC()</a></code>, <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">ggplot2::autoplot()</a></code>), and <code>generics</code> methods (<code>tidy()</code>, <code>glance()</code>, <code>augment()</code>).</li>
 <li>
-<strong>Univariate, Multivariate &amp; MS-VAR Models</strong>: Fit univariate models with <code><a href="reference/ms_fit.html">ms_fit()</a></code> / <code><a href="reference/ms_fit_matrix.html">ms_fit_matrix()</a></code>, multivariate systems with full or diagonal regime covariance matrices via <code><a href="reference/ms_fit_mv.html">ms_fit_mv()</a></code>, and Krolzig-style MS-AR / MS-VAR systems (<code>switching = "all"</code>, <code>"intercept"</code>, <code>"ar"</code>) via <code><a href="reference/ms_var_fit.html">ms_var_fit()</a></code>.</li>
+<strong>Univariate, Multivariate, Exact MSM-AR &amp; MS-VAR Models</strong>: Fit univariate models with <code><a href="reference/ms_fit.html">ms_fit()</a></code> / <code><a href="reference/ms_fit_matrix.html">ms_fit_matrix()</a></code>, multivariate Normal or Student-<em>t</em> systems with full/diagonal regime covariances and TVTP via <code><a href="reference/ms_fit_mv.html">ms_fit_mv()</a></code>, Krolzig-style MSI/MSA MS-AR &amp; MS-VAR systems and <strong>exact Hamilton (1989) MSM(<span class="math inline">\(k\)</span>)-AR(<span class="math inline">\(p\)</span>)</strong> models via <code>ms_var_fit(..., type = "MSM")</code>, and <strong>regime-dependent &amp; generalized Impulse Response Functions</strong> (<code><a href="reference/ms_irf.html">ms_irf()</a></code>).</li>
 <li>
-<strong>Flexible Distributions, TVTP, Constraints &amp; Missing Data</strong>: Supports <code>"Normal"</code>, <code>"t"</code>, and <code>"GED"</code> (Generalized Error Distribution) innovations, Time-Varying Transition Probabilities (<code>tvtp = ~ z1 + z2</code>), optional non-switching variance (<code>switching_sigma = FALSE</code>) and tail parameters (<code>switching_dist = FALSE</code>), fixed-parameter constraints (<code>const_coeff</code>), native <code>NA</code> handling in the Hamilton filter, selectable optimizers (<code>"BFGS"</code>, <code>"Nelder-Mead"</code>, <code>"nlminb"</code>, <code>"EM"</code>, <code>"EM-BFGS"</code>), and Delta-method Hessian, OPG/BHHH, or Huber–White QML <strong>sandwich</strong> standard errors (<code>std_method = "hessian"</code>, <code>"opg"</code>, <code>"sandwich"</code>).</li>
+<strong>Flexible Distributions, Analytical Gradients, TVTP, Constraints &amp; Missing Data</strong>: Supports <code>"Normal"</code>, <code>"t"</code>, <code>"GED"</code>, and Fernández–Steel skewed innovations (<code>"sNormal"</code>, <code>"st"</code>, <code>"sGED"</code>), Time-Varying Transition Probabilities (<code>tvtp = ~ z1 + z2</code>) for both univariate and multivariate models, optional non-switching variance (<code>switching_sigma = FALSE</code>) and tail parameters (<code>switching_dist = FALSE</code>), fixed-parameter constraints (<code>const_coeff</code>), native <code>NA</code> handling in the Hamilton filter, <strong>exact analytical gradients via Fisher’s identity</strong> for <code>BFGS</code>/<code>nlminb</code> and Hessian/sandwich covariance, selectable optimizers (<code>"BFGS"</code>, <code>"Nelder-Mead"</code>, <code>"nlminb"</code>, <code>"EM"</code>, <code>"EM-BFGS"</code>), and Delta-method Hessian, OPG/BHHH, or Huber–White QML <strong>sandwich</strong> standard errors.</li>
 <li>
-<strong>C Acceleration</strong>: Numerically stable log-space Hamilton filter (with ergodic initialization, native <code>NA</code> propagation, and full <span class="math inline">\(t = 1 \dots T\)</span> likelihood), backward Kim (1994) smoother, log-space <strong>Viterbi decoder</strong> (<code><a href="reference/ms_viterbi.html">ms_viterbi()</a></code>), TVTP filter/smoother, univariate &amp; MVN log-densities, and Markov state simulator implemented in pure C (<code>src/hamilton_filter.c</code>) with zero external build dependencies.</li>
+<strong>C Acceleration</strong>: Numerically stable log-space Hamilton filter (with ergodic initialization, native <code>NA</code> propagation, and full <span class="math inline">\(t = 1 \dots T\)</span> likelihood), backward Kim (1994) smoother, log-space <strong>Viterbi decoder</strong> (<code><a href="reference/ms_viterbi.html">ms_viterbi()</a></code>), TVTP filter/smoother, univariate (symmetric &amp; skewed), MVN, and MV Student-<em>t</em> log-densities, and Markov state simulator implemented in pure C (<code>src/hamilton_filter.c</code>) with zero external build dependencies.</li>
 <li>
 <strong>Model Selection &amp; Diagnostics</strong>: Automated model selection grids (<code><a href="reference/ms_select.html">ms_select()</a></code>) ranking <code>k = 1:K</code> and distributions by AIC, BIC, HQIC, and <strong>ICL</strong> (Integrated Completed Likelihood); Ang &amp; Bekaert’s (2002) Regime Classification Measure (<code><a href="reference/ms_rcm.html">ms_rcm()</a></code>); parametric bootstrap Likelihood Ratio Test (<code><a href="reference/ms_lr_test.html">ms_lr_test()</a></code>); 1-step-ahead <strong>PIT density calibration</strong> (<code><a href="reference/ms_pit.html">ms_pit()</a></code>); Hamilton (1996) &amp; Ljung–Box <strong>specification tests</strong> (<code><a href="reference/ms_spec_tests.html">ms_spec_tests()</a></code>); regime ordering (<code><a href="reference/ms_order_regimes.html">ms_order_regimes()</a></code>); and optional parallel multi-start estimation (<code>n_starts</code>, <code>parallel = TRUE</code>).</li>
 <li>
-<strong>Real-Time Filtering, Tail Risk &amp; Out-of-Sample Scoring</strong>: Out-of-sample filtering on frozen parameters via <code><a href="reference/ms_filter.html">ms_filter()</a></code>; 1-step and <em>h</em>-step ahead conditional mean, Law-of-Total-Variance volatility/covariance, regime probabilities, <strong>predictive mixture quantiles</strong>, <strong>Value-at-Risk (VaR)</strong>, and <strong>Expected Shortfall (ES)</strong> via <code><a href="reference/ms_forecast.html">ms_forecast()</a></code>; out-of-sample <strong>Log Predictive Score &amp; CRPS</strong> via <code><a href="reference/ms_score.html">ms_score()</a></code>; and automatic <code>Date</code>/<code>ts</code>/<code>xts</code> time-index preservation with NBER-style recession/regime shading (<code>autoplot(fit, type = "regimes")</code>).</li>
+<strong>Real-Time Filtering, Tail Risk &amp; Out-of-Sample Backtesting</strong>: Out-of-sample filtering on frozen parameters via <code><a href="reference/ms_filter.html">ms_filter()</a></code>; 1-step and <em>h</em>-step ahead conditional mean, Law-of-Total-Variance volatility/covariance, regime probabilities, <strong>predictive mixture quantiles</strong>, <strong>Value-at-Risk (VaR)</strong>, and <strong>Expected Shortfall (ES)</strong> via <code><a href="reference/ms_forecast.html">ms_forecast()</a></code>; out-of-sample <strong>Log Predictive Score &amp; CRPS</strong> via <code><a href="reference/ms_score.html">ms_score()</a></code>; rolling/expanding-window backtesting with Kupiec, Christoffersen, Diebold–Mariano &amp; Amisano–Giacomini tests via <code><a href="reference/ms_backtest.html">ms_backtest()</a></code>; and automatic <code>Date</code>/<code>ts</code>/<code>xts</code> time-index preservation with NBER-style recession/regime shading (<code>autoplot(fit, type = "regimes")</code>).</li>
 </ul>
+</div>
+<div class="section level2">
+<h2 id="speed-benchmarks">Speed Benchmarks<a class="anchor" aria-label="anchor" href="#speed-benchmarks"></a>
+</h2>
+<p>All likelihood filtering, smoothing, Viterbi decoding, and density evaluations run in pure C (<code>src/hamilton_filter.c</code>), paired with exact analytical gradients via Fisher’s identity for <code>BFGS</code> and <code>nlminb</code>. Measured on an AMD Ryzen 3 5400U (Linux, R 4.6.2, GCC 16.2):</p>
+<div class="section level3">
+<h3 id="id_1-hamilton-filter-pure-c-vs-pure-r-loop">1. Hamilton Filter: Pure C vs. Pure R Loop<a class="anchor" aria-label="anchor" href="#id_1-hamilton-filter-pure-c-vs-pure-r-loop"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr>
+<th align="right">Sample Size (<span class="math inline">\(T\)</span>)</th>
+<th align="right">Regimes (<span class="math inline">\(k\)</span>)</th>
+<th align="right">Pure C (<code>fMarkovSwitching</code>)</th>
+<th align="right">Pure R Loop</th>
+<th align="right">Speedup</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="right">500</td>
+<td align="right">2</td>
+<td align="right"><strong>0.06 ms</strong></td>
+<td align="right">4.80 ms</td>
+<td align="right"><strong>80x</strong></td>
+</tr>
+<tr>
+<td align="right">500</td>
+<td align="right">3</td>
+<td align="right"><strong>0.09 ms</strong></td>
+<td align="right">4.30 ms</td>
+<td align="right"><strong>48x</strong></td>
+</tr>
+<tr>
+<td align="right">2,000</td>
+<td align="right">2</td>
+<td align="right"><strong>0.24 ms</strong></td>
+<td align="right">17.50 ms</td>
+<td align="right"><strong>74x</strong></td>
+</tr>
+<tr>
+<td align="right">2,000</td>
+<td align="right">3</td>
+<td align="right"><strong>0.36 ms</strong></td>
+<td align="right">16.90 ms</td>
+<td align="right"><strong>47x</strong></td>
+</tr>
+<tr>
+<td align="right">10,000</td>
+<td align="right">2</td>
+<td align="right"><strong>1.25 ms</strong></td>
+<td align="right">75.67 ms</td>
+<td align="right"><strong>61x</strong></td>
+</tr>
+<tr>
+<td align="right">10,000</td>
+<td align="right">3</td>
+<td align="right"><strong>1.65 ms</strong></td>
+<td align="right">76.33 ms</td>
+<td align="right"><strong>46x</strong></td>
+</tr>
+<tr>
+<td align="right">50,000</td>
+<td align="right">2</td>
+<td align="right"><strong>5.75 ms</strong></td>
+<td align="right">379.00 ms</td>
+<td align="right"><strong>66x</strong></td>
+</tr>
+<tr>
+<td align="right">50,000</td>
+<td align="right">3</td>
+<td align="right"><strong>8.20 ms</strong></td>
+<td align="right">381.00 ms</td>
+<td align="right"><strong>46x</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="id_2-end-to-end-mle-estimation-ms_fit_matrix-normal">2. End-to-End MLE Estimation (<code>ms_fit_matrix</code>, Normal)<a class="anchor" aria-label="anchor" href="#id_2-end-to-end-mle-estimation-ms_fit_matrix-normal"></a>
+</h3>
+<p>Includes parameter optimization, Kim smoothing, and Delta-method standard errors (median elapsed time over 3 runs):</p>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr>
+<th align="right">Sample Size (<span class="math inline">\(T\)</span>)</th>
+<th align="right">Regimes (<span class="math inline">\(k\)</span>)</th>
+<th align="right"><code>optimizer = "EM"</code></th>
+<th align="right"><code>optimizer = "EM-BFGS"</code></th>
+<th align="right">
+<code>optimizer = "BFGS"</code> (analytic grad)</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="right">500</td>
+<td align="right">2</td>
+<td align="right"><strong>15 ms</strong></td>
+<td align="right">34 ms</td>
+<td align="right">41 ms</td>
+</tr>
+<tr>
+<td align="right">500</td>
+<td align="right">3</td>
+<td align="right"><strong>32 ms</strong></td>
+<td align="right">68 ms</td>
+<td align="right">63 ms</td>
+</tr>
+<tr>
+<td align="right">2,000</td>
+<td align="right">2</td>
+<td align="right"><strong>23 ms</strong></td>
+<td align="right">53 ms</td>
+<td align="right">81 ms</td>
+</tr>
+<tr>
+<td align="right">2,000</td>
+<td align="right">3</td>
+<td align="right"><strong>56 ms</strong></td>
+<td align="right">109 ms</td>
+<td align="right">156 ms</td>
+</tr>
+<tr>
+<td align="right">10,000</td>
+<td align="right">2</td>
+<td align="right"><strong>79 ms</strong></td>
+<td align="right">201 ms</td>
+<td align="right">200 ms</td>
+</tr>
+<tr>
+<td align="right">10,000</td>
+<td align="right">3</td>
+<td align="right"><strong>182 ms</strong></td>
+<td align="right">401 ms</td>
+<td align="right">737 ms</td>
+</tr>
+</tbody>
+</table>
+<p>Specialized models on bundled empirical datasets: - <strong>Hamilton (1989) exact <code>MSM(2)-AR(4)</code></strong> (<code>gnp_hamilton</code>, <span class="math inline">\(T = 131\)</span>, <span class="math inline">\(2^5 = 32\)</span> expanded states): <strong>~0.74 s</strong> - <strong>Bivariate <code>MS-VAR(1)</code> with full regime covariance</strong> (<code>us_macro</code>, <span class="math inline">\(T = 176\)</span>, <span class="math inline">\(k = 2\)</span>): <strong>~0.87 s</strong></p>
+</div>
+<div class="section level3">
+<h3 id="id_3-head-to-head-comparison-against-other-cran-packages">3. Head-to-Head Comparison Against Other CRAN Packages<a class="anchor" aria-label="anchor" href="#id_3-head-to-head-comparison-against-other-cran-packages"></a>
+</h3>
+<p>Fitting the same 2-regime Normal switching mean-and-variance model (<span class="math inline">\(y_t = \mu_{S_t} + \sigma_{S_t}\varepsilon_t\)</span>, <span class="math inline">\(k = 2\)</span>) on identical simulated series (median elapsed time over 3 runs; all regression packages converge to the same maximized log-likelihood, and <code>fMarkovSwitching</code> timings include Kim smoothing and Delta-method Hessian standard errors):</p>
+<table class="table">
+<colgroup>
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+</colgroup>
+<thead><tr>
+<th align="right">Sample Size (<span class="math inline">\(T\)</span>)</th>
+<th align="right">
+<code>fMarkovSwitching</code> (<code>EM</code>)</th>
+<th align="right">
+<code>fMarkovSwitching</code> (<code>BFGS</code>)</th>
+<th align="right">
+<code>depmixS4</code> (1.5.4)</th>
+<th align="right">
+<code>MSwM</code> (1.5)</th>
+<th align="right">
+<code>MSGARCH</code> (2.51)*</th>
+<th align="right">Speedup vs. <code>depmixS4</code>
+</th>
+<th align="right">Speedup vs. <code>MSwM</code>
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="right">500</td>
+<td align="right"><strong>19 ms</strong></td>
+<td align="right"><strong>25 ms</strong></td>
+<td align="right">268 ms</td>
+<td align="right">1,418 ms</td>
+<td align="right">704 ms</td>
+<td align="right">
+<strong>14x</strong> (EM) / <strong>11x</strong> (BFGS)</td>
+<td align="right">
+<strong>75x</strong> (EM) / <strong>57x</strong> (BFGS)</td>
+</tr>
+<tr>
+<td align="right">2,000</td>
+<td align="right"><strong>38 ms</strong></td>
+<td align="right"><strong>51 ms</strong></td>
+<td align="right">333 ms</td>
+<td align="right">4,943 ms</td>
+<td align="right">1,986 ms</td>
+<td align="right">
+<strong>9x</strong> (EM) / <strong>7x</strong> (BFGS)</td>
+<td align="right">
+<strong>130x</strong> (EM) / <strong>97x</strong> (BFGS)</td>
+</tr>
+<tr>
+<td align="right">10,000</td>
+<td align="right"><strong>159 ms</strong></td>
+<td align="right"><strong>188 ms</strong></td>
+<td align="right">1,536 ms</td>
+<td align="right">28,923 ms</td>
+<td align="right">3,694 ms</td>
+<td align="right">
+<strong>10x</strong> (EM) / <strong>8x</strong> (BFGS)</td>
+<td align="right">
+<strong>182x</strong> (EM) / <strong>154x</strong> (BFGS)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Fairness &amp; Model-Equivalence Note</strong>: <code>fMarkovSwitching</code>, <code>depmixS4</code>, and <code>MSwM</code> all estimate the <strong>exact same</strong> 2-regime Normal switching mean-and-variance model (<span class="math inline">\(y_t = \mu_{S_t} + \sigma_{S_t}\varepsilon_t\)</span>) using each package’s default convergence settings on a single CPU thread (<code>parallelization = FALSE</code> for <code>MSwM</code>), and converge to the same maximized log-likelihood (modulo a ~0.5 difference at <span class="math inline">\(t = 1\)</span> because <code>fMarkovSwitching</code> uses ergodic initial probabilities by default whereas <code>depmixS4</code> estimates <span class="math inline">\(\pi_0\)</span> freely). Both <code>fMarkovSwitching</code> and <code>MSwM</code> compute Hessian standard errors inside the timed call, whereas <code>depmixS4::fit()</code> does not compute standard errors by default.</p>
+<p><em>*<code>MSGARCH</code> is <strong>not</strong> an apples-to-apples equivalent model: it is a volatility-focused package that estimates a zero-mean 2-regime Normal <code>sGARCH(1,1)</code> model (<code>CreateSpec</code> + <code>FitML</code>) with GARCH persistence dynamics and a different parameter count rather than a switching mean regression. It is included solely as a rough reference point for a compiled C++ (<code>Rcpp</code>) Markov-switching package on the same series.</em></p>
+</blockquote>
+<details><summary>
+Reproducible benchmark code
+</summary><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/fMarkovSwitching/">fMarkovSwitching</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">MSwM</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://depmix.github.io/" class="external-link">depmixS4</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/keblu/MSGARCH" class="external-link">MSGARCH</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">T_len</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">2000</span>, <span class="fl">10000</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
+<span>  <span class="va">coeff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    P <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.95</span>, <span class="fl">0.05</span>, <span class="fl">0.05</span>, <span class="fl">0.95</span><span class="op">)</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>    S <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>,</span>
+<span>    nS_param <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    S_param <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.0</span>, <span class="fl">1.0</span><span class="op">)</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>    sigma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1.5</span><span class="op">)</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ms_simulate.html">ms_simulate</a></span><span class="op">(</span>nr <span class="op">=</span> <span class="va">T_len</span>, coeff <span class="op">=</span> <span class="va">coeff</span>, k <span class="op">=</span> <span class="fl">2</span>, dist <span class="op">=</span> <span class="st">"Normal"</span><span class="op">)</span></span>
+<span>  <span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">sim</span><span class="op">@</span><span class="va">dep</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">lm0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="fl">1</span>, data <span class="op">=</span> <span class="va">df</span><span class="op">)</span></span>
+<span></span>
+<span>  <span class="va">t_em</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="fu"><a href="reference/ms_fit.html">ms_fit</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="fl">1</span>, data <span class="op">=</span> <span class="va">df</span>, k <span class="op">=</span> <span class="fl">2</span>, optimizer <span class="op">=</span> <span class="st">"EM"</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"elapsed"</span><span class="op">]</span> <span class="op">*</span> <span class="fl">1000</span></span>
+<span>  <span class="va">t_bfgs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="fu"><a href="reference/ms_fit.html">ms_fit</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="fl">1</span>, data <span class="op">=</span> <span class="va">df</span>, k <span class="op">=</span> <span class="fl">2</span>, optimizer <span class="op">=</span> <span class="st">"BFGS"</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"elapsed"</span><span class="op">]</span> <span class="op">*</span> <span class="fl">1000</span></span>
+<span>  <span class="va">t_dep</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="fu">depmixS4</span><span class="fu">::</span><span class="fu">fit</span><span class="op">(</span><span class="fu">depmixS4</span><span class="fu">::</span><span class="fu">depmix</span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="fl">1</span>, data <span class="op">=</span> <span class="va">df</span>, nstates <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"elapsed"</span><span class="op">]</span> <span class="op">*</span> <span class="fl">1000</span></span>
+<span>  <span class="va">t_mswm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="fu">MSwM</span><span class="fu">::</span><span class="fu">msmFit</span><span class="op">(</span><span class="va">lm0</span>, k <span class="op">=</span> <span class="fl">2</span>, sw <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="cn">TRUE</span><span class="op">)</span>, control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>parallelization <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"elapsed"</span><span class="op">]</span> <span class="op">*</span> <span class="fl">1000</span></span>
+<span></span>
+<span>  <span class="va">spec_g</span> <span class="op">&lt;-</span> <span class="fu">MSGARCH</span><span class="fu">::</span><span class="fu">CreateSpec</span><span class="op">(</span></span>
+<span>    variance.spec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"sGARCH"</span><span class="op">)</span>,</span>
+<span>    distribution.spec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>distribution <span class="op">=</span> <span class="st">"norm"</span><span class="op">)</span>,</span>
+<span>    switch.spec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>K <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="va">t_msg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="fu">MSGARCH</span><span class="fu">::</span><span class="fu">FitML</span><span class="op">(</span>spec <span class="op">=</span> <span class="va">spec_g</span>, data <span class="op">=</span> <span class="va">df</span><span class="op">$</span><span class="va">y</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"elapsed"</span><span class="op">]</span> <span class="op">*</span> <span class="fl">1000</span></span>
+<span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"T=%5d | fMS(EM): %5.0f ms | fMS(BFGS): %5.0f ms | depmixS4: %5.0f ms | MSwM: %6.0f ms | MSGARCH: %5.0f ms\n"</span>,</span>
+<span>              <span class="va">T_len</span>, <span class="va">t_em</span>, <span class="va">t_bfgs</span>, <span class="va">t_dep</span>, <span class="va">t_mswm</span>, <span class="va">t_msg</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+</details>
+</div>
 </div>
 <div class="section level2">
 <h2 id="comparison-with-other-r-packages">Comparison with Other R Packages<a class="anchor" aria-label="anchor" href="#comparison-with-other-r-packages"></a>
@@ -297,15 +560,24 @@
 <tr>
 <td>Multivariate MS regression &amp; MS-VAR</td>
 <td align="center">
-<strong>Yes</strong> (<code>ms_fit_mv</code>, <code>ms_var_fit</code>)</td>
+<strong>Yes</strong> (<code>ms_fit_mv</code>, <code>ms_var_fit</code>, <code>ms_irf</code>)</td>
 <td align="center">No</td>
 <td align="center">No (univariate)</td>
 <td align="center">Yes (independent/MVN)</td>
 <td align="center">Yes (MS-AR)</td>
 </tr>
 <tr>
+<td>Exact Hamilton (1989) MSM(<span class="math inline">\(k\)</span>)-AR(<span class="math inline">\(p\)</span>)</td>
+<td align="center">
+<strong>Yes</strong> (<code>type = "MSM"</code>)</td>
+<td align="center">No</td>
+<td align="center">No</td>
+<td align="center">No</td>
+<td align="center">No</td>
+</tr>
+<tr>
 <td>Error distributions</td>
-<td align="center"><strong>Normal, Student-<em>t</em>, GED</strong></td>
+<td align="center"><strong>Normal, <em>t</em>, GED + skewed (<code>sNormal</code>, <code>st</code>, <code>sGED</code>), MV-<em>t</em></strong></td>
 <td align="center">Normal, GLM</td>
 <td align="center">Normal, <em>t</em>, GED, skewed</td>
 <td align="center">GLM families</td>
@@ -314,11 +586,38 @@
 <tr>
 <td>Time-varying transition probabilities (TVTP)</td>
 <td align="center">
-<strong>Yes</strong> (<code>tvtp = ~ z</code>)</td>
+<strong>Yes</strong> (univariate &amp; multivariate)</td>
 <td align="center">No</td>
 <td align="center">No</td>
 <td align="center">Yes (<code>transition = ~ z</code>)</td>
 <td align="center">Yes (non-homog.)</td>
+</tr>
+<tr>
+<td>Regime-dependent &amp; generalized IRFs</td>
+<td align="center">
+<strong>Yes</strong> (<code>ms_irf</code>)</td>
+<td align="center">No</td>
+<td align="center">No</td>
+<td align="center">No</td>
+<td align="center">No</td>
+</tr>
+<tr>
+<td>Rolling/expanding VaR/ES backtesting &amp; DM/AG tests</td>
+<td align="center">
+<strong>Yes</strong> (<code>ms_backtest</code>)</td>
+<td align="center">No</td>
+<td align="center">Backtest</td>
+<td align="center">No</td>
+<td align="center">No</td>
+</tr>
+<tr>
+<td>Analytical gradients (Fisher’s identity)</td>
+<td align="center">
+<strong>Yes</strong> (C + exact ergodic adj.)</td>
+<td align="center">No</td>
+<td align="center">No</td>
+<td align="center">Yes (EM)</td>
+<td align="center">No</td>
 </tr>
 <tr>
 <td>Native missing-data (<code>NA</code>) handling in filter</td>
@@ -460,6 +759,8 @@
 <code><a href="articles/advanced-models.html">vignette("advanced-models", package = "fMarkovSwitching")</a></code> — GED, constraints, TVTP, multivariate MS &amp; MS-VAR</li>
 <li>
 <code><a href="articles/literature-replications.html">vignette("literature-replications", package = "fMarkovSwitching")</a></code> — Six classic macro &amp; finance replications</li>
+<li>
+<code><a href="articles/benchmarks.html">vignette("benchmarks", package = "fMarkovSwitching")</a></code> — Computational performance &amp; cross-package speed benchmarks</li>
 </ul>
 </div>
 <div class="section level2">

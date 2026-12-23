@@ -20,10 +20,12 @@ ms_var_fit(
   n_lag = 1L,
   k = 2L,
   intercept = TRUE,
+  type = c("MSI", "MSM"),
   switching = "all",
   switching_sigma = TRUE,
   diag_cov = FALSE,
-  dist = c("Normal", "t", "GED"),
+  dist = c("Normal", "t", "GED", "sNormal", "st", "sGED"),
+  tvtp_indep = NULL,
   init_prob = "ergodic",
   std_method = c("hessian", "opg", "sandwich"),
   optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
@@ -54,6 +56,15 @@ ms_var_fit(
 
   Logical; include an intercept in each equation? Default `TRUE`.
 
+- type:
+
+  Character specifying the autoregressive regime-switching form for
+  univariate MS-AR models: `"MSI"` (default, Markov-Switching Intercept
+  / Krolzig specification) or `"MSM"` (Hamilton 1989 exact
+  Markov-Switching Mean specification \\y_t - \mu\_{S_t} = \sum\_{l=1}^p
+  \phi_l (y\_{t-l} - \mu\_{S\_{t-l}}) + \sigma\_{S_t}\varepsilon_t\\,
+  estimated via exact \\k^{p+1}\\ state-space expansion).
+
 - switching:
 
   Character specifying which mean coefficients switch across regimes:
@@ -74,8 +85,15 @@ ms_var_fit(
 
 - dist:
 
-  Error distribution for univariate MS-AR (`"Normal"`, `"t"`, or
-  `"GED"`). Multivariate MS-VAR uses `"Normal"`.
+  Error distribution for univariate MS-AR (`"Normal"`, `"t"`, `"GED"`,
+  `"sNormal"`, `"st"`, `"sGED"`) or multivariate MS-VAR (`"Normal"` or
+  `"t"`).
+
+- tvtp_indep:
+
+  Optional numeric matrix (`nrow(dep) x n_z` or
+  `(nrow(dep) - n_lag) x n_z`) of covariates driving Time-Varying
+  Transition Probabilities (TVTP).
 
 - init_prob:
 
@@ -137,7 +155,7 @@ summary(fit_ar)
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
 #> ✔ Optimization converged (code 0)
 #> • Observations: 134 | Regimes: 2 | Distribution: "Normal"
-#> • Parameters: 8 | Log-Likelihood: 429.7182
-#> • AIC: -843.4364 | BIC: -820.2536
-#> • Expected regime durations: R1 = 4.02, R2 = 6.06 periods
+#> • Parameters: 8 | Log-Likelihood: 429.719
+#> • AIC: -843.4379 | BIC: -820.2552
+#> • Expected regime durations: R1 = 4.13, R2 = 6.02 periods
 ```

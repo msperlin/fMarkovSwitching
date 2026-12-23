@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
+    <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -169,9 +170,9 @@ distributions, and then recover the underlying parameters with
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Summary</span> <span style="color: #00BBBB;">─────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">250</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"t"</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">10</span> | Log-Likelihood: <span style="color: #0000BB;">67.2019</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-114.4038</span> | BIC: <span style="color: #0000BB;">-79.1892</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 451213.65, R2 = 439.68 periods</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">10</span> | Log-Likelihood: <span style="color: #0000BB;">67.2036</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-114.4071</span> | BIC: <span style="color: #0000BB;">-79.1925</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 485165179.00, R2 = 1.06 periods</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="three-state-normal-simulation-and-estimation">3. Three-State Normal Simulation and Estimation<a class="anchor" aria-label="anchor" href="#three-state-normal-simulation-and-estimation"></a>
@@ -199,9 +200,9 @@ distributions, and then recover the underlying parameters with
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Summary</span> <span style="color: #00BBBB;">─────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">250</span> | Regimes: <span style="color: #0000BB;">3</span> | Distribution: <span style="color: #0000BB;">"Normal"</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">14</span> | Log-Likelihood: <span style="color: #0000BB;">608.8918</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-1189.7836</span> | BIC: <span style="color: #0000BB;">-1140.4831</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 7.05, R2 = 1.04, R3 = 20.15 periods</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">14</span> | Log-Likelihood: <span style="color: #0000BB;">632.3191</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-1236.6382</span> | BIC: <span style="color: #0000BB;">-1187.3378</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 6.10, R2 = 1.01, R3 = 19.47 periods</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="four-state-normal-simulation-and-estimation">4. Four-State Normal Simulation and Estimation<a class="anchor" aria-label="anchor" href="#four-state-normal-simulation-and-estimation"></a>
@@ -227,8 +228,8 @@ distributions, and then recover the underlying parameters with
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Summary</span> <span style="color: #00BBBB;">─────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">250</span> | Regimes: <span style="color: #0000BB;">4</span> | Distribution: <span style="color: #0000BB;">"Normal"</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">22</span> | Log-Likelihood: <span style="color: #0000BB;">504.2869</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-964.5739</span> | BIC: <span style="color: #0000BB;">-887.1017</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">22</span> | Log-Likelihood: <span style="color: #0000BB;">504.287</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-964.5739</span> | BIC: <span style="color: #0000BB;">-887.1018</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 4.03, R2 = 2.26, R3 = 2.50, R4 = 3.92 periods</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

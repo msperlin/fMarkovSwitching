@@ -24,3 +24,5 @@
   MS-VAR](https://msperlin.github.io/fMarkovSwitching/articles/advanced-models.md):
 - [Reproducing Results from the
   Literature](https://msperlin.github.io/fMarkovSwitching/articles/literature-replications.md):
+- [Computational Performance & Cross-Package Speed
+  Benchmarks](https://msperlin.github.io/fMarkovSwitching/articles/benchmarks.md):

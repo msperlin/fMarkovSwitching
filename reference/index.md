@@ -23,6 +23,9 @@ models.
 - [`ms_score()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_score.md)
   : Out-of-Sample Predictive Density and Point Forecast Evaluation
 
+- [`ms_backtest()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_backtest.md)
+  : Rolling or Expanding-Window Out-of-Sample Backtesting
+
 ## Diagnostics & Model Selection
 
 Model selection grids, regime ordering, Viterbi decoding, PIT
@@ -46,14 +49,17 @@ calibration, and specification tests.
 
 ## Multivariate & MS-VAR Models
 
-Multivariate Markov switching regressions and autoregressive / VAR
-wrappers.
+Multivariate Markov switching regressions, autoregressive / VAR
+wrappers, and impulse responses.
 
 - [`ms_fit_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_mv.md)
   : Fit a Multivariate Markov Switching Regression Model
 
 - [`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md)
   : Fit a Markov Switching Autoregressive or VAR Model (MS-AR / MS-VAR)
+
+- [`ms_irf()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_irf.md)
+  : Regime-Dependent Impulse Response Functions (MS-VAR / MS-AR)
 
 - [`ms_simulate_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_simulate_mv.md)
   : Simulate a Multivariate Markov Switching Process

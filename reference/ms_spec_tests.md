@@ -39,20 +39,13 @@ data(indep)
 fit <- ms_fit_matrix(dep[1:200], indep[1:200, ], S = c(1, 0, 0), k = 2)
 spec <- ms_spec_tests(fit, lags = 4)
 print(spec)
-#> $table
-#>                                            test statistic df    p_value
-#> 1                  Ljung-Box (Residuals, lag 4) 10.002190  4 0.04039081
-#> 2          Ljung-Box (Squared Residuals, lag 4)  2.601269  4 0.62659835
-#> 3          Hamilton LM (Autocorrelation, lag 4)  9.965636  4 0.04101054
-#> 4                     Hamilton LM (ARCH, lag 4)  7.989369  4 0.09196839
-#> 5 Markov Property LM (Regime Innovation, lag 4)  5.750066  4 0.21860718
 #> 
-#> $lags
-#> [1] 4
-#> 
-#> $n_obs
-#> [1] 200
-#> 
-#> attr(,"class")
-#> [1] "ms_spec_tests"
+#> ── Markov Switching Specification Tests ────────────────────────────────────────
+#> • Observations: 200 | Lags: 4
+#>                                           test statistic df p_value
+#>                   Ljung-Box (Residuals, lag 4)   10.0024  4  0.0404
+#>           Ljung-Box (Squared Residuals, lag 4)    2.6018  4  0.6265
+#>           Hamilton LM (Autocorrelation, lag 4)    9.9659  4  0.0410
+#>                      Hamilton LM (ARCH, lag 4)    7.9899  4  0.0920
+#>  Markov Property LM (Regime Innovation, lag 4)    5.7507  4  0.2186
 ```

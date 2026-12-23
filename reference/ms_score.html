@@ -19,7 +19,7 @@ Score, CRPS) and point forecast metrics (RMSE and MAE)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,7 @@ Score, CRPS) and point forecast metrics (RMSE and MAE)."></head><body>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
+    <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -116,48 +117,12 @@ is better), <code>rmse</code>, <code>mae</code>, and per-observation vectors <co
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="ms_fit_matrix.html">ms_fit_matrix</a></span><span class="op">(</span><span class="va">dep</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">200</span><span class="op">]</span>, <span class="va">indep</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">200</span>, <span class="op">]</span>, S <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, k <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">sc</span> <span class="op">&lt;-</span> <span class="fu">ms_score</span><span class="op">(</span><span class="va">fit</span>, newdata <span class="op">=</span> <span class="va">indep</span><span class="op">[</span><span class="fl">201</span><span class="op">:</span><span class="fl">250</span>, <span class="op">]</span>, dep <span class="op">=</span> <span class="va">dep</span><span class="op">[</span><span class="fl">201</span><span class="op">:</span><span class="fl">250</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">sc</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $n_obs</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 50</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $log_score</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2.205844</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $crps</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.01455157</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $rmse</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.02677002</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $mae</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.01991413</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $log_ft</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1]  2.00074930  1.99667054  1.58305668  2.33536455  2.64914780  2.74784185</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [7]  2.57973151  1.99042571  2.71925542  2.81202846  2.96803455  2.88936686</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [13]  2.93736871  2.89988506  0.88500419  2.89066647  0.06775386  2.53320176</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [19]  2.71412137 -1.67129247  1.84933493  2.56052025  2.61502294  2.47681626</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [25]  2.85259269  2.93920318  0.29555871  2.10230685  1.84597814  2.43295405</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [31]  2.50152243  2.20880584  1.94432848  2.48735951  1.15369433  2.72602540</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [37]  2.87724707  2.01252670  2.81733908  2.74719805  2.67348460  2.96450469</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [43]  2.93976720  2.99734619  2.94485996  2.23186689 -1.41721286  1.88208603</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [49]  2.51613449  2.58463660</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $crps_t</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 0.017495280 0.017393083 0.026974919 0.012039829 0.007148015 0.007125006</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] 0.009253591 0.016850968 0.008183592 0.006635350 0.004922649 0.006068733</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [13] 0.005728252 0.006335008 0.029433698 0.005472011 0.043455982 0.008557857</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [19] 0.006923060 0.073614862 0.022048583 0.007819444 0.008771007 0.011546217</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [25] 0.005870008 0.005343197 0.035969024 0.014965176 0.018783961 0.009856206</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [31] 0.010898994 0.015245583 0.018611726 0.011549210 0.027722139 0.006943972</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [37] 0.005586676 0.016729293 0.006352320 0.008220791 0.009371606 0.005252406</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [43] 0.005495765 0.004850721 0.005699223 0.015067950 0.057237206 0.020062743</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [49] 0.008339129 0.007756657</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $distrib</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Normal"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "ms_score"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Out-of-Sample Predictive Score Evaluation</span> <span style="color: #00BBBB;">───────────────────────────────────</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Evaluated Observations: <span style="color: #0000BB;">50</span> | Distribution: <span style="color: #0000BB;">"Normal"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Mean Log Predictive Score: <span style="color: #0000BB;">2.2058</span> (higher is better)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Mean CRPS: <span style="color: #0000BB;">0.0146</span> (lower is better)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Point Accuracy: RMSE = <span style="color: #0000BB;">0.0268</span> | MAE = <span style="color: #0000BB;">0.0199</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

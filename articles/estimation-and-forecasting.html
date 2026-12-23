@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
+    <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -113,12 +114,12 @@ remaining two explanatory variables have non-switching slopes
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Model (</span><span style="color: #0000BB; font-weight: bold;">&lt;MS_Model&gt;</span><span style="font-weight: bold;">)</span> <span style="color: #00BBBB;">──────────────────────────────</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>, optimizer = <span style="color: #0000BB;">"BFGS"</span>)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">200</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"Normal"</span> | Parameters: <span style="color: #0000BB;">8</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Log-Likelihood: <span style="color: #0000BB;">448.2331</span> | AIC: <span style="color: #0000BB;">-880.4662</span> | BIC: <span style="color: #0000BB;">-854.0797</span> | RCM: <span style="color: #0000BB;">46.73</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Log-Likelihood: <span style="color: #0000BB;">448.2331</span> | AIC: <span style="color: #0000BB;">-880.4662</span> | BIC: <span style="color: #0000BB;">-854.0797</span> | RCM: <span style="color: #0000BB;">46.74</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Non-Switching Parameters</span> ──</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Column 2: 0.4392 (SE = 0.0615, p = 0.000)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Column 3: 0.0235 (SE = 0.0767, p = 0.760)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Column 3: 0.0235 (SE = 0.0767, p = 0.759)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Switching Parameters</span> ──</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -193,15 +194,15 @@ standard deviation:</p>
 <span><span class="va">fc_1</span></span>
 <span><span class="co">#&gt; $condMean</span></span>
 <span><span class="co">#&gt;              [,1]</span></span>
-<span><span class="co">#&gt; [1,] -0.009338789</span></span>
+<span><span class="co">#&gt; [1,] -0.009335865</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $condStd</span></span>
 <span><span class="co">#&gt;            [,1]</span></span>
-<span><span class="co">#&gt; [1,] 0.03521092</span></span>
+<span><span class="co">#&gt; [1,] 0.03521054</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $stateProb</span></span>
 <span><span class="co">#&gt;           [,1]      [,2]</span></span>
-<span><span class="co">#&gt; [1,] 0.8379721 0.1620279</span></span></code></pre></div>
+<span><span class="co">#&gt; [1,] 0.8379654 0.1620346</span></span></code></pre></div>
 <p>We can also forecast multiple horizons ahead using future covariate
 rows:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
@@ -210,27 +211,27 @@ rows:</p>
 <span><span class="va">fc_5</span></span>
 <span><span class="co">#&gt; $condMean</span></span>
 <span><span class="co">#&gt;              [,1]</span></span>
-<span><span class="co">#&gt; [1,] -0.009338789</span></span>
-<span><span class="co">#&gt; [2,] -0.020516911</span></span>
-<span><span class="co">#&gt; [3,]  0.001488624</span></span>
-<span><span class="co">#&gt; [4,] -0.005558603</span></span>
-<span><span class="co">#&gt; [5,]  0.017362280</span></span>
+<span><span class="co">#&gt; [1,] -0.009335865</span></span>
+<span><span class="co">#&gt; [2,] -0.020514629</span></span>
+<span><span class="co">#&gt; [3,]  0.001490039</span></span>
+<span><span class="co">#&gt; [4,] -0.005556626</span></span>
+<span><span class="co">#&gt; [5,]  0.017364764</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $condStd</span></span>
 <span><span class="co">#&gt;            [,1]</span></span>
-<span><span class="co">#&gt; [1,] 0.03521092</span></span>
-<span><span class="co">#&gt; [2,] 0.03378326</span></span>
-<span><span class="co">#&gt; [3,] 0.03259400</span></span>
-<span><span class="co">#&gt; [4,] 0.03161060</span></span>
-<span><span class="co">#&gt; [5,] 0.03080272</span></span>
+<span><span class="co">#&gt; [1,] 0.03521054</span></span>
+<span><span class="co">#&gt; [2,] 0.03378292</span></span>
+<span><span class="co">#&gt; [3,] 0.03259370</span></span>
+<span><span class="co">#&gt; [4,] 0.03161033</span></span>
+<span><span class="co">#&gt; [5,] 0.03080248</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $stateProb</span></span>
 <span><span class="co">#&gt;           [,1]      [,2]</span></span>
-<span><span class="co">#&gt; [1,] 0.8379721 0.1620279</span></span>
-<span><span class="co">#&gt; [2,] 0.7430424 0.2569576</span></span>
-<span><span class="co">#&gt; [3,] 0.6676694 0.3323306</span></span>
-<span><span class="co">#&gt; [4,] 0.6078242 0.3921758</span></span>
-<span><span class="co">#&gt; [5,] 0.5603079 0.4396921</span></span></code></pre></div>
+<span><span class="co">#&gt; [1,] 0.8379654 0.1620346</span></span>
+<span><span class="co">#&gt; [2,] 0.7430412 0.2569588</span></span>
+<span><span class="co">#&gt; [3,] 0.6676719 0.3323281</span></span>
+<span><span class="co">#&gt; [4,] 0.6078291 0.3921709</span></span>
+<span><span class="co">#&gt; [5,] 0.5603143 0.4396857</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

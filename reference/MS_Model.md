@@ -34,7 +34,8 @@ MS_Model(
   init_prob = "ergodic",
   tvtp_formula = NULL,
   tvtp_indep = NULL,
-  time_index = NULL
+  time_index = NULL,
+  call = NULL
 )
 ```
 
@@ -155,6 +156,11 @@ MS_Model(
 
   Optional vector of observation timestamps (`Date`, `POSIXt`, or
   numeric time index) preserved for plotting and `augment()`.
+
+- call:
+
+  Optional matched function call preserved for
+  [`update()`](https://rdrr.io/r/stats/update.html).
 
 ## Value
 

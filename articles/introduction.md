@@ -98,29 +98,29 @@ modeling generics and `generics` methods (`tidy()`, `glance()`,
 coef(fit)
 #> $sigma
 #>          [,1]     [,2]
-#> [1,] 3.607875 7.994374
+#> [1,] 3.607874 7.994368
 #> 
 #> $indep_nS
 #>      [,1]
 #> 
 #> $indep_S
-#>          [,1]      [,2]
-#> [1,] 0.861362 -2.727936
+#>           [,1]      [,2]
+#> [1,] 0.8613618 -2.727917
 #> 
 #> $P
 #>            [,1]      [,2]
-#> [1,] 0.97843073 0.3184009
-#> [2,] 0.02156927 0.6815991
+#> [1,] 0.97843071 0.3184009
+#> [2,] 0.02156929 0.6815991
 confint(fit)
 #>                        2.5 %      97.5 %
-#> (Intercept) [R1]  0.48142963  1.24129439
-#> (Intercept) [R2] -7.20189312  1.74602208
-#> sigma [R1]        3.25865950  3.95709007
-#> sigma [R2]        4.91101516 11.07773282
-#> P[1|1]            0.94488412  1.01197734
-#> P[2|1]           -0.01197734  0.05511588
-#> P[1|2]           -0.01352027  0.65032207
-#> P[2|2]            0.34967793  1.01352027
+#> (Intercept) [R1]  0.48142934  1.24129428
+#> (Intercept) [R2] -7.20185652  1.74602251
+#> sigma [R1]        3.25865900  3.95708975
+#> sigma [R2]        4.91101494 11.07772021
+#> P[1|1]            0.94488403  1.01197738
+#> P[2|1]           -0.01197738  0.05511597
+#> P[1|2]           -0.01352028  0.65032216
+#> P[2|2]            0.34967784  1.01352028
 c(logLik = as.numeric(logLik(fit)), AIC = AIC(fit), BIC = BIC(fit))
 #>    logLik       AIC       BIC 
 #> -1338.282  2688.563  2713.593
@@ -203,193 +203,21 @@ sel <- ms_select(
   dist = c("Normal", "t")
 )
 print(sel)
-#> $table
-#>       model k   dist n_params    logLik      AIC      BIC     HQIC      ICL
-#> 1      k1_t 1      t        3 -1345.188 2696.377 2708.892 2701.297 2708.892
-#> 2 k2_Normal 2 Normal        6 -1338.282 2688.563 2713.593 2698.403 2844.643
-#> 3      k2_t 2      t        8 -1335.473 2686.947 2720.320 2700.066 2750.537
-#> 4 k1_Normal 1 Normal        2 -1358.612 2721.224 2729.567 2724.504 2729.567
-#>         RCM convergence
-#> 1  0.000000           0
-#> 2 14.146284           0
-#> 3  3.309937           0
-#> 4  0.000000           0
 #> 
-#> $best
-#> $best$LL
-#> [1] -1345.188
-#> 
-#> $best$nParameter
-#> [1] 3
-#> 
-#> $best$nobs
-#> [1] 479
-#> 
-#> $best$k
-#> [1] 1
-#> 
-#> $best$distrib
-#> [1] "t"
-#> 
-#> $best$coef
-#> (Intercept) 
-#>   0.7513438 
-#> 
-#> $best$sigma
-#>          
-#> 3.466055 
-#> 
-#> $best$v
-#>          
-#> 7.049745 
-#> 
-#> $best$convergence
-#> [1] 0
-#> 
-#> 
-#> $fits
-#> $fits$k1_Normal
-#> $fits$k1_Normal$LL
-#> [1] -1358.612
-#> 
-#> $fits$k1_Normal$nParameter
-#> [1] 2
-#> 
-#> $fits$k1_Normal$nobs
-#> [1] 479
-#> 
-#> $fits$k1_Normal$k
-#> [1] 1
-#> 
-#> $fits$k1_Normal$distrib
-#> [1] "Normal"
-#> 
-#> $fits$k1_Normal$coef
-#> (Intercept) 
-#>   0.6328706 
-#> 
-#> $fits$k1_Normal$sigma
-#> [1] 4.126427
-#> 
-#> $fits$k1_Normal$convergence
-#> [1] 0
-#> 
-#> 
-#> $fits$k2_Normal
-#> 
-#> ── Markov Switching Regression Model (<MS_Model>) ──────────────────────────────
-#> ✔ Optimization converged (code 0, optimizer = "BFGS")
-#> • Observations: 479 | Regimes: 2 | Distribution: "Normal" | Parameters: 6
-#> • Log-Likelihood: -1338.2816 | AIC: 2688.5631 | BIC: 2713.5933 | RCM: 14.15
-#> 
-#> ── Non-Switching Parameters ──
-#> 
-#> ℹ No non-switching parameters in this model.
-#> 
-#> ── Switching Parameters ──
-#> 
-#> Regime 1
-#> • Sigma: 7.9944 (SE = 1.5732)
-#> Regime 2
-#> • Sigma: 3.6079 (SE = 0.1782)
-#> (Intercept) (col 1)
-#> • Regime 1: -2.7279 (SE = 2.2827, p = 0.233)
-#> • Regime 2: 0.8614 (SE = 0.1938, p = 0.000)
-#> 
-#> ── Transition Probabilities Matrix ──
-#> 
-#>       From R1 From R2
-#> To R1  0.6816  0.0216
-#> To R2  0.3184  0.9784
-#> Standard errors of P:
-#>       From R1 From R2
-#> To R1  0.1694  0.0171
-#> To R2  0.1694  0.0171
-#> 
-#> ── Expected Regime Durations ──
-#> 
-#> • Regime 1: 3.14 periods
-#> • Regime 2: 46.36 periods
-#> 
-#> $fits$k1_t
-#> $fits$k1_t$LL
-#> [1] -1345.188
-#> 
-#> $fits$k1_t$nParameter
-#> [1] 3
-#> 
-#> $fits$k1_t$nobs
-#> [1] 479
-#> 
-#> $fits$k1_t$k
-#> [1] 1
-#> 
-#> $fits$k1_t$distrib
-#> [1] "t"
-#> 
-#> $fits$k1_t$coef
-#> (Intercept) 
-#>   0.7513438 
-#> 
-#> $fits$k1_t$sigma
-#>          
-#> 3.466055 
-#> 
-#> $fits$k1_t$v
-#>          
-#> 7.049745 
-#> 
-#> $fits$k1_t$convergence
-#> [1] 0
-#> 
-#> 
-#> $fits$k2_t
-#> 
-#> ── Markov Switching Regression Model (<MS_Model>) ──────────────────────────────
-#> ✔ Optimization converged (code 0, optimizer = "BFGS")
-#> • Observations: 479 | Regimes: 2 | Distribution: "t" | Parameters: 8
-#> • Log-Likelihood: -1335.4733 | AIC: 2686.9467 | BIC: 2720.3203 | RCM: 3.31
-#> 
-#> ── Non-Switching Parameters ──
-#> 
-#> ℹ No non-switching parameters in this model.
-#> 
-#> ── Switching Parameters ──
-#> 
-#> Regime 1
-#> • Sigma: 1.3422 (SE = 0.9347)
-#> • Degrees of freedom (v): 1.0001 (SE = 0.0087)
-#> Regime 2
-#> • Sigma: 3.5031 (SE = 0.1854)
-#> • Degrees of freedom (v): 20.1307 (SE = 17.9988)
-#> (Intercept) (col 1)
-#> • Regime 1: -8.7482 (SE = 0.6364, p = 0.000)
-#> • Regime 2: 0.8812 (SE = 0.1764, p = 0.000)
-#> 
-#> ── Transition Probabilities Matrix ──
-#> 
-#>       From R1 From R2
-#> To R1   0.526  0.0132
-#> To R2   0.474  0.9868
-#> Standard errors of P:
-#>       From R1 From R2
-#> To R1  0.1766  0.0077
-#> To R2  0.1766  0.0077
-#> 
-#> ── Expected Regime Durations ──
-#> 
-#> • Regime 1: 2.11 periods
-#> • Regime 2: 75.63 periods
-#> 
-#> 
-#> $criterion
-#> [1] "BIC"
-#> 
-#> attr(,"class")
-#> [1] "ms_select"
+#> ── Markov Switching Model Selection (Ranked by BIC) ────────────────────────────
+#>      model k   dist n_params   logLik     AIC     BIC    HQIC     ICL   RCM
+#>       k1_t 1      t        3 -1345.19 2696.38 2708.89 2701.30 2708.89  0.00
+#>  k2_Normal 2 Normal        6 -1338.28 2688.56 2713.59 2698.40 2844.64 14.15
+#>       k2_t 2      t        8 -1335.47 2686.95 2720.32 2700.07 2750.54  3.31
+#>  k1_Normal 1 Normal        2 -1358.61 2721.22 2729.57 2724.50 2729.57  0.00
+#>  convergence
+#>            0
+#>            0
+#>            0
+#>            0
 
 ms_rcm(fit)
-#> [1] 14.14628
+#> [1] 14.14633
 ```
 
 ## 5. Multi-Step Forecasting & Tail Risk
@@ -412,51 +240,51 @@ fc <- ms_forecast(
 fc
 #> $condMean
 #>           [,1]
-#> [1,] 0.7535367
-#> [2,] 0.7127755
-#> [3,] 0.6858720
-#> [4,] 0.6681148
-#> [5,] 0.6563946
+#> [1,] 0.7535368
+#> [2,] 0.7127759
+#> [3,] 0.6858725
+#> [4,] 0.6681154
+#> [5,] 0.6563952
 #> 
 #> $condStd
 #>          [,1]
-#> [1,] 3.862774
-#> [2,] 3.954091
-#> [3,] 4.012998
-#> [4,] 4.051311
-#> [5,] 4.076359
+#> [1,] 3.862773
+#> [2,] 3.954090
+#> [3,] 4.012997
+#> [4,] 4.051310
+#> [5,] 4.076358
 #> 
 #> $stateProb
 #>           [,1]       [,2]
-#> [1,] 0.9699592 0.03004079
-#> [2,] 0.9586029 0.04139709
-#> [3,] 0.9511074 0.04889259
-#> [4,] 0.9461602 0.05383984
-#> [5,] 0.9428948 0.05710517
+#> [1,] 0.9699592 0.03004084
+#> [2,] 0.9586029 0.04139714
+#> [3,] 0.9511074 0.04889264
+#> [4,] 0.9461601 0.05383989
+#> [5,] 0.9428948 0.05710522
 #> 
 #> $quantiles
 #>          q0.05      q0.5    q0.95
-#> [1,] -5.447123 0.8134340 6.867392
-#> [2,] -5.601179 0.7948599 6.895225
-#> [3,] -5.707017 0.7824591 6.913830
-#> [4,] -5.778760 0.7742118 6.926213
-#> [5,] -5.826954 0.7687408 6.934431
+#> [1,] -5.447122 0.8134339 6.867392
+#> [2,] -5.601177 0.7948599 6.895225
+#> [3,] -5.707015 0.7824592 6.913830
+#> [4,] -5.778758 0.7742119 6.926213
+#> [5,] -5.826952 0.7687410 6.934431
 #> 
 #> $VaR
 #>           [,1]
-#> [1,] -5.447123
-#> [2,] -5.601179
-#> [3,] -5.707017
-#> [4,] -5.778760
-#> [5,] -5.826954
+#> [1,] -5.447122
+#> [2,] -5.601177
+#> [3,] -5.707015
+#> [4,] -5.778758
+#> [5,] -5.826952
 #> 
 #> $ES
 #>           [,1]
-#> [1,] -7.792347
-#> [2,] -8.230472
-#> [3,] -8.513332
-#> [4,] -8.697205
-#> [5,] -8.817317
+#> [1,] -7.792343
+#> [2,] -8.230466
+#> [3,] -8.513324
+#> [4,] -8.697197
+#> [5,] -8.817309
 ```
 
 ## 6. Simulating a Markov Switching Process

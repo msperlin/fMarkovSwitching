@@ -25,7 +25,7 @@ simulation)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,7 @@ simulation)."></head><body>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
     <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
+    <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -90,7 +91,8 @@ simulation).</p>
 <span>  n_sim <span class="op">=</span> <span class="fl">500L</span>,</span>
 <span>  level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  quantiles <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  var_level <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  var_level <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  init_prob <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -146,6 +148,12 @@ TVTP model, the last in-sample TVTP covariate row is held constant.</p></dd>
 5% tail risk) at which to compute Value-at-Risk (<code>VaR</code>) and Expected
 Shortfall (<code>ES</code>).</p></dd>
 
+
+<dt id="arg-init-prob">init_prob<a class="anchor" aria-label="anchor" href="#arg-init-prob"></a></dt>
+<dd><p>Optional numeric probability vector of length <code>k</code> giving the
+current-period state probabilities from which to forecast forward. Defaults
+to the final filtered probability row of <code>object@filtProb</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -166,51 +174,51 @@ Shortfall (<code>ES</code>).</p></dd>
 <span class="r-in"><span>            quantiles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.5</span>, <span class="fl">0.95</span><span class="op">)</span>, var_level <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $condMean</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              [,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.009338789</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.020516911</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  0.001488624</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.005558603</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]  0.017362280</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.009335865</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.020514629</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  0.001490039</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.005556626</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]  0.017364764</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $condStd</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            [,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.03521092</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.03378326</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.03259400</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 0.03161060</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] 0.03080272</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.03521054</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.03378292</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.03259370</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 0.03161033</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] 0.03080248</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $stateProb</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           [,1]      [,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.8379721 0.1620279</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.7430424 0.2569576</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.6676694 0.3323306</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 0.6078242 0.3921758</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] 0.5603079 0.4396921</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.8379654 0.1620346</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.7430412 0.2569588</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.6676719 0.3323281</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 0.6078291 0.3921709</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] 0.5603143 0.4396857</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $quantiles</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            q0.05         q0.5      q0.95</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.06896631 -0.008441065 0.04799491</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.07857883 -0.019341403 0.03401548</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.05507023  0.002781946 0.05364800</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.06072042 -0.004226502 0.04462520</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.03653682  0.018694898 0.06592558</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.06896227 -0.008438662 0.04799801</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.07857510 -0.019339848 0.03401842</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.05506713  0.002782549 0.05365040</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.06071659 -0.004225364 0.04462836</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.03653238  0.018696544 0.06592937</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $VaR</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             [,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.06896631</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.07857883</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.05507023</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.06072042</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.03653682</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.06896227</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.07857510</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.05506713</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.06071659</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.03653238</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $ES</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             [,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.08508770</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.09502706</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.07181854</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.07773648</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.05378499</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.08508360</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.09502323</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.07181531</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.07773249</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.05378033</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 </code></pre></div>
     </div>

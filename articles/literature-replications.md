@@ -229,7 +229,7 @@ knitr::kable(data.frame(
 |:-------------|---------:|-----------:|--------:|--------:|
 | Normal       | -1338.28 |          6 | 2688.56 | 2713.59 |
 | Student-t    | -1335.47 |          8 | 2686.95 | 2720.32 |
-| GED          | -1335.34 |          8 | 2686.69 | 2720.06 |
+| GED          | -1335.46 |          8 | 2686.92 | 2720.30 |
 
 Just as Turner, Startz & Nelson (1989) and Schaller & van Norden (1997)
 found on post-war US equities, a persistent low-volatility bull regime
