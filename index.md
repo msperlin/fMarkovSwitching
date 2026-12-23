@@ -7,13 +7,129 @@ in R.
 
 Originally written by Marcelo Perlin as an R translation of the MATLAB
 [`MS_Regress`](http://www.mathworks.com/matlabcentral/fileexchange/15789)
-package, version 2.0.0 modernizes the package with S7 classes, a formula
-interface, C-accelerated Hamilton filtering and Kim smoothing,
-unconstrained optimization, multi-step forecasting, and `cli`-formatted
-diagnostics.
+package, version 2.x modernizes the package with S7 classes, a formula
+interface, pure-C Hamilton filtering, Kim smoothing, and Viterbi
+decoding, unconstrained optimization, multi-step density/risk
+forecasting, and `cli`-formatted diagnostics.
 
 **Documentation & pkgdown site:**
 <https://msperlin.github.io/fMarkovSwitching/>
+
+## Installation
+
+Install the development version from GitHub:
+
+``` r
+
+# Using pak (recommended)
+pak::pak("msperlin/fMarkovSwitching")
+
+# Or using remotes
+remotes::install_github("msperlin/fMarkovSwitching")
+```
+
+## Quick Start
+
+Fit a 2-regime Normal Markov switching model to monthly S&P 500
+log-returns (`sp500_monthly`), sorting regimes by volatility so Regime 1
+is the low-volatility (“bull”) state and Regime 2 is the high-volatility
+(“bear”) state:
+
+``` r
+
+library(fMarkovSwitching)
+
+data(sp500_monthly)
+
+fit <- ms_fit(
+  ret ~ 1,
+  data = sp500_monthly,
+  k = 2,
+  dist = "Normal",
+  sort_regimes = "sigma"
+)
+
+summary(fit)
+
+# Plot observed returns with shaded high-volatility regime bands
+ggplot2::autoplot(fit, type = "regimes", regime = 2)
+
+# Standard R & tidyverse generics
+coef(fit)
+confint(fit)
+AIC(fit)
+generics::tidy(fit)
+
+# 5-step-ahead forecast with predictive quantiles, 5% VaR, and Expected Shortfall
+ms_forecast(
+  fit,
+  newdata = matrix(1, nrow = 5, ncol = 1),
+  n_ahead = 5,
+  quantiles = c(0.05, 0.50, 0.95),
+  var_level = 0.05
+)
+```
+
+## Formula Recipes (`ms_fit()`)
+
+By default (`switching = NULL`), **all** terms in `formula` and the
+error standard deviation (`switching_sigma = TRUE`) switch across
+regimes. Use `switching`, `switching_sigma`, `dist`, and `tvtp` to
+customize the model:
+
+| Goal | Code |
+|----|----|
+| All coefficients + variance switch (default) | `ms_fit(y ~ x1 + x2, data = df, k = 2)` |
+| Only intercept + variance switch (common slopes) | `ms_fit(y ~ x1 + x2, data = df, switching = ~ 1, k = 2)` |
+| Only slope of `x1` + variance switch | `ms_fit(y ~ x1 + x2, data = df, switching = ~ x1 - 1, k = 2)` |
+| Switching mean with constant variance (Hamilton 1989) | `ms_fit(y ~ 1, data = df, switching_sigma = FALSE, k = 2)` |
+| Heavy-tailed Student-*t* or GED innovations | `ms_fit(y ~ 1, data = df, k = 2, dist = "t")` (or `"GED"`) |
+| Time-varying transition probabilities (TVTP) | `ms_fit(y ~ 1, data = df, tvtp = ~ z1, k = 2)` |
+
+## Which Function Should I Use?
+
+| Task | Functions |
+|----|----|
+| **Estimate a model** | [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md) (formula), [`ms_fit_matrix()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_matrix.md) (matrix), [`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md) (MS-AR / MS-VAR), [`ms_fit_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_mv.md) (multivariate) |
+| **Select \\k\\ & distribution** | [`ms_select()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_select.md) (AIC, BIC, HQIC, ICL grid) |
+| **Inspect & visualize** | [`print()`](https://rdrr.io/r/base/print.html), [`summary()`](https://rdrr.io/r/base/summary.html), [`coef()`](https://rdrr.io/r/stats/coef.html), [`confint()`](https://rdrr.io/r/stats/confint.html), [`vcov()`](https://rdrr.io/r/stats/vcov.html), [`fitted()`](https://rdrr.io/r/stats/fitted.values.html), [`residuals()`](https://rdrr.io/r/stats/residuals.html), [`plot()`](https://rdrr.io/r/graphics/plot.default.html), [`ggplot2::autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html), [`generics::tidy()`](https://generics.r-lib.org/reference/tidy.html), [`generics::glance()`](https://generics.r-lib.org/reference/glance.html), [`generics::augment()`](https://generics.r-lib.org/reference/augment.html) |
+| **Diagnose & test** | [`ms_rcm()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_rcm.md) (regime sharpness), [`ms_pit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_pit.md) (density calibration), [`ms_spec_tests()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_spec_tests.md) (autocorrelation/ARCH/Markov), [`ms_lr_test()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_lr_test.md) (bootstrap LR test), [`ms_order_regimes()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_order_regimes.md) |
+| **Decode & filter** | [`ms_viterbi()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_viterbi.md) (most likely state sequence), [`ms_filter()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_filter.md) (out-of-sample filtering on frozen parameters) |
+| **Forecast & score** | [`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md) / [`predict()`](https://rdrr.io/r/stats/predict.html) (mean, volatility, quantiles, VaR, ES), [`ms_forecast_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast_mv.md), [`ms_score()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_score.md) (LogS, CRPS, RMSE, MAE) |
+| **Simulate** | [`ms_simulate()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_simulate.md), [`ms_simulate_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_simulate_mv.md) |
+
+## Key Concepts for New Users
+
+- **S7 objects (`@` vs. standard generics)**: Fitted objects
+  (`MS_Model`, `MS_MV_Model`) are validated S7 classes. Use standard
+  generics ([`coef()`](https://rdrr.io/r/stats/coef.html),
+  [`summary()`](https://rdrr.io/r/base/summary.html),
+  [`fitted()`](https://rdrr.io/r/stats/fitted.values.html),
+  [`residuals()`](https://rdrr.io/r/stats/residuals.html),
+  [`generics::tidy()`](https://generics.r-lib.org/reference/tidy.html),
+  [`generics::augment()`](https://generics.r-lib.org/reference/augment.html))
+  for day-to-day work, and `@` (not `$`) to access raw slots directly
+  (e.g., `fit@smoothProb`, `fit@filtProb`, `fit@Coeff$P`).
+- **Four ways to look at regimes**:
+  - `fit@predProb` (**predicted**): \\\Pr(S_t = j \mid
+    \mathcal{I}\_{t-1})\\ — 1-step-ahead ex-ante probabilities (no
+    look-ahead).
+  - `fit@filtProb` (**filtered**): \\\Pr(S_t = j \mid \mathcal{I}\_t)\\
+    — real-time probabilities using data up to time \\t\\.
+  - `fit@smoothProb` (**smoothed**): \\\Pr(S_t = j \mid
+    \mathcal{I}\_T)\\ — full-sample retrospective probabilities (best
+    for historical regime dating).
+  - `ms_viterbi(fit)` (**Viterbi**): globally most likely discrete state
+    path \\S\_{1:T}^\*\\.
+- **Label switching**: Regime numbering is arbitrary in mixture models
+  (Regime 1 and Regime 2 can swap across runs). Pass
+  `sort_regimes = "sigma"` (or `"indep_S"`, `"duration"`) to
+  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md),
+  or call `ms_order_regimes(fit, by = "sigma")` afterward.
+- **Transition matrix convention**: `fit@Coeff$P` is
+  **column-stochastic**, meaning \\p\_{ij} = \Pr(S_t = i \mid S\_{t-1} =
+  j)\\ is the probability of moving *from* column \\j\\ *to* row \\i\\,
+  so each column sums to 1.
 
 ## Features
 
@@ -118,14 +234,14 @@ diagnostics.
 
 ### The Mean Equation
 
-The package is designed for general univariate Markov switching
-regressions. Any observed explanatory variables—including intercepts,
-autoregressive lags, or exogenous covariates—can be supplied without
-modifying package code.
+The package supports general Markov switching regressions. Any observed
+explanatory variables—including intercepts, autoregressive lags, or
+exogenous covariates—can be supplied without modifying package code.
 
-The central control for switching effects is the indicator vector `S`
-(or the `switching` formula in
-[`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)),
+The central control for switching effects is the `switching` formula in
+[`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)
+(or the indicator vector `S` in
+[`ms_fit_matrix()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_matrix.md)),
 whose entries are `1` for regime-switching coefficients and `0` for
 non-switching coefficients.
 
@@ -156,14 +272,6 @@ the coefficient on explanatory variable \\i\\ in regime \\S_t\\, -
 degrees of freedom \\v\_{S_t}\\), or Generalized Error Distribution
 (`"GED"`, with scale \\\sigma\_{S_t}\\ and shape \\K\_{S_t}\\).
 
-For the bundled example with `S = c(1, 0, 0)` and \\k = 2\\, the model
-estimates:
-
-\\y_t = \begin{cases} \beta\_{1,1} x\_{1,t} + \beta_2 x\_{2,t} + \beta_3
-x\_{3,t} + \sigma_1 \varepsilon_t & \text{if } S_t = 1 \\ \beta\_{1,2}
-x\_{1,t} + \beta_2 x\_{2,t} + \beta_3 x\_{3,t} + \sigma_2 \varepsilon_t
-& \text{if } S_t = 2 \end{cases}\\
-
 ### Transition Matrix & Expected Regime Durations
 
 Regime transitions are governed by the \\k \times k\\ column-stochastic
@@ -187,74 +295,44 @@ The expected duration of regime \\i\\ is:
 
 \\E\[D_i\] = \frac{1}{1 - p\_{ii}}\\
 
-## Quick Start
-
-### Modern Formula Interface
-
-``` r
-
-library(fMarkovSwitching)
-
-data(dep)
-data(indep)
-df <- data.frame(y = dep[1:250], x1 = indep[1:250, 2], x2 = indep[1:250, 3])
-
-# Fit a 2-regime Normal Markov switching model with switching intercept
-fit <- ms_fit(y ~ x1 + x2, data = df, switching = ~ 1, k = 2, dist = "Normal")
-print(fit)
-summary(fit)
-
-# Standard modeling generics
-logLik(fit)
-AIC(fit)
-BIC(fit)
-coef(fit)
-fitted(fit)
-residuals(fit)
-
-# Multi-step forecast with predictive quantiles, VaR, and Expected Shortfall
-new_df <- data.frame(x1 = indep[251:255, 2], x2 = indep[251:255, 3])
-ms_forecast(fit, newdata = new_df, n_ahead = 5,
-            quantiles = c(0.05, 0.50, 0.95), var_level = 0.05)
-
-# Model selection, diagnostics, Viterbi decoding, and out-of-sample filtering
-sel <- ms_select(y ~ x1 + x2, data = df, switching = ~ 1, k = 1:2, dist = c("Normal", "t"))
-ms_viterbi(fit)
-ms_pit(fit)
-ms_spec_tests(fit)
-confint(fit)
-
-oos_df <- data.frame(y = dep[251:300], x1 = indep[251:300, 2], x2 = indep[251:300, 3])
-ms_filter(fit, newdata = oos_df)
-ms_score(fit, newdata = oos_df)
-```
+## Vignettes & Guides
 
 For fuller walkthroughs, see the [package
 website](https://msperlin.github.io/fMarkovSwitching/) or the package
 vignettes:
 
+- [`vignette("markov-switching-models", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/markov-switching-models.md)
+  — Conceptual introduction: what Markov switching models are and where
+  they are used
 - [`vignette("introduction", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/introduction.md)
+  — End-to-end getting started guide
 - [`vignette("estimation-and-forecasting", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/estimation-and-forecasting.md)
+  — Normal & Student-*t* estimation and forecasting
 - [`vignette("simulation-and-regimes", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/simulation-and-regimes.md)
-- [`vignette("advanced-models", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/advanced-models.md)
+  — Simulating and recovering multi-regime processes
 - [`vignette("diagnostics-and-selection", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/diagnostics-and-selection.md)
+  — Model selection (`ms_select`), PIT, specification tests & Viterbi
 - [`vignette("filtering-risk-and-visualization", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/filtering-risk-and-visualization.md)
+  — Out-of-sample filtering, NAs, VaR/ES & regime shading
+- [`vignette("advanced-models", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/advanced-models.md)
+  — GED, constraints, TVTP, multivariate MS & MS-VAR
 - [`vignette("literature-replications", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/literature-replications.md)
+  — Six classic macro & finance replications
 
 ## Practical Advice for Your Own Data
 
 If numerical optimization has difficulty converging on your dataset:
 
 1.  **Center and scale your series**: Demeaning or rescaling the
-    dependent and explanatory series so they behave around zero is a
-    gentle transformation that improves optimizer conditioning.
+    dependent and explanatory series so they behave around zero improves
+    optimizer conditioning.
 2.  **Keep models parsimonious**: Avoid starting with large numbers of
     regimes (\\k \> 3\\) and many predictors simultaneously. Parameter
-    count grows rapidly with \\k\\ and the number of regressors (e.g.,
-    \\k = 5\\ with 4 switching predictors requires 45+ parameters),
-    which increases the risk of converging to a local maximum.
-3.  **Use multi-start optimization**: Markov switching log-likelihoods
-    are often multimodal. Pass `n_starts = 5` (or higher) to
+    count grows rapidly with \\k\\ and the number of regressors, which
+    increases the risk of converging to a local maximum.
+3.  **Use EM warm-starts and multi-start optimization**: Markov
+    switching log-likelihoods are often multimodal. Pass
+    `optimizer = "EM-BFGS"` and `n_starts = 5` (or higher) to
     [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)
     /
     [`ms_fit_matrix()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_matrix.md)

@@ -36,16 +36,24 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="articles/introduction.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/introduction.html">Introduction to fMarkovSwitching</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Start Here</h6></li>
+    <li><a class="dropdown-item" href="articles/markov-switching-models.html">Introduction to Markov Switching Models</a></li>
+    <li><a class="dropdown-item" href="articles/introduction.html">Introduction to fMarkovSwitching</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Core Workflows</h6></li>
     <li><a class="dropdown-item" href="articles/estimation-and-forecasting.html">Estimation and Forecasting with Normal and Student-t Regimes</a></li>
     <li><a class="dropdown-item" href="articles/simulation-and-regimes.html">Simulating and Recovering Multi-Regime Processes</a></li>
-    <li><a class="dropdown-item" href="articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="articles/diagnostics-and-selection.html">Model Selection, Diagnostics, and Robust Inference</a></li>
     <li><a class="dropdown-item" href="articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
+    <li><a class="dropdown-item" href="articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="articles/literature-replications.html">Reproducing Results from the Literature</a></li>
   </ul>
 </li>
@@ -67,8 +75,177 @@
 <div class="page-header"><h1 id="fmarkovswitching">fMarkovSwitching<a class="anchor" aria-label="anchor" href="#fmarkovswitching"></a>
 </h1></div>
 <p><code>fMarkovSwitching</code> provides maximum likelihood and EM estimation, simulation, diagnostics, and forecasting for univariate, multivariate, and autoregressive (MS-AR / MS-VAR) Markov switching regression models in R.</p>
-<p>Originally written by Marcelo Perlin as an R translation of the MATLAB <a href="http://www.mathworks.com/matlabcentral/fileexchange/15789" class="external-link"><code>MS_Regress</code></a> package, version 2.0.0 modernizes the package with S7 classes, a formula interface, C-accelerated Hamilton filtering and Kim smoothing, unconstrained optimization, multi-step forecasting, and <code>cli</code>-formatted diagnostics.</p>
+<p>Originally written by Marcelo Perlin as an R translation of the MATLAB <a href="http://www.mathworks.com/matlabcentral/fileexchange/15789" class="external-link"><code>MS_Regress</code></a> package, version 2.x modernizes the package with S7 classes, a formula interface, pure-C Hamilton filtering, Kim smoothing, and Viterbi decoding, unconstrained optimization, multi-step density/risk forecasting, and <code>cli</code>-formatted diagnostics.</p>
 <p><strong>Documentation &amp; pkgdown site:</strong> <a href="https://msperlin.github.io/fMarkovSwitching/" class="uri">https://msperlin.github.io/fMarkovSwitching/</a></p>
+<div class="section level2">
+<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
+</h2>
+<p>Install the development version from GitHub:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Using pak (recommended)</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"msperlin/fMarkovSwitching"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Or using remotes</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"msperlin/fMarkovSwitching"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="quick-start">Quick Start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
+</h2>
+<p>Fit a 2-regime Normal Markov switching model to monthly S&amp;P 500 log-returns (<code>sp500_monthly</code>), sorting regimes by volatility so Regime 1 is the low-volatility (“bull”) state and Regime 2 is the high-volatility (“bear”) state:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/fMarkovSwitching/">fMarkovSwitching</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">sp500_monthly</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ms_fit.html">ms_fit</a></span><span class="op">(</span></span>
+<span>  <span class="va">ret</span> <span class="op">~</span> <span class="fl">1</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">sp500_monthly</span>,</span>
+<span>  k <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  dist <span class="op">=</span> <span class="st">"Normal"</span>,</span>
+<span>  sort_regimes <span class="op">=</span> <span class="st">"sigma"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Plot observed returns with shaded high-volatility regime bands</span></span>
+<span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"regimes"</span>, regime <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Standard R &amp; tidyverse generics</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># 5-step-ahead forecast with predictive quantiles, 5% VaR, and Expected Shortfall</span></span>
+<span><span class="fu"><a href="reference/ms_forecast.html">ms_forecast</a></span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  newdata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">1</span>, nrow <span class="op">=</span> <span class="fl">5</span>, ncol <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  n_ahead <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>  quantiles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.50</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
+<span>  var_level <span class="op">=</span> <span class="fl">0.05</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="formula-recipes-ms_fit">Formula Recipes (<code>ms_fit()</code>)<a class="anchor" aria-label="anchor" href="#formula-recipes-ms_fit"></a>
+</h2>
+<p>By default (<code>switching = NULL</code>), <strong>all</strong> terms in <code>formula</code> and the error standard deviation (<code>switching_sigma = TRUE</code>) switch across regimes. Use <code>switching</code>, <code>switching_sigma</code>, <code>dist</code>, and <code>tvtp</code> to customize the model:</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Goal</th>
+<th>Code</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>All coefficients + variance switch (default)</td>
+<td><code>ms_fit(y ~ x1 + x2, data = df, k = 2)</code></td>
+</tr>
+<tr>
+<td>Only intercept + variance switch (common slopes)</td>
+<td><code>ms_fit(y ~ x1 + x2, data = df, switching = ~ 1, k = 2)</code></td>
+</tr>
+<tr>
+<td>Only slope of <code>x1</code> + variance switch</td>
+<td><code>ms_fit(y ~ x1 + x2, data = df, switching = ~ x1 - 1, k = 2)</code></td>
+</tr>
+<tr>
+<td>Switching mean with constant variance (Hamilton 1989)</td>
+<td><code>ms_fit(y ~ 1, data = df, switching_sigma = FALSE, k = 2)</code></td>
+</tr>
+<tr>
+<td>Heavy-tailed Student-<em>t</em> or GED innovations</td>
+<td>
+<code>ms_fit(y ~ 1, data = df, k = 2, dist = "t")</code> (or <code>"GED"</code>)</td>
+</tr>
+<tr>
+<td>Time-varying transition probabilities (TVTP)</td>
+<td><code>ms_fit(y ~ 1, data = df, tvtp = ~ z1, k = 2)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="which-function-should-i-use">Which Function Should I Use?<a class="anchor" aria-label="anchor" href="#which-function-should-i-use"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Task</th>
+<th>Functions</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Estimate a model</strong></td>
+<td>
+<code><a href="reference/ms_fit.html">ms_fit()</a></code> (formula), <code><a href="reference/ms_fit_matrix.html">ms_fit_matrix()</a></code> (matrix), <code><a href="reference/ms_var_fit.html">ms_var_fit()</a></code> (MS-AR / MS-VAR), <code><a href="reference/ms_fit_mv.html">ms_fit_mv()</a></code> (multivariate)</td>
+</tr>
+<tr>
+<td><strong>Select <span class="math inline">\(k\)</span> &amp; distribution</strong></td>
+<td>
+<code><a href="reference/ms_select.html">ms_select()</a></code> (AIC, BIC, HQIC, ICL grid)</td>
+</tr>
+<tr>
+<td><strong>Inspect &amp; visualize</strong></td>
+<td>
+<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>, <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>, <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code>, <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">ggplot2::autoplot()</a></code>, <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">generics::tidy()</a></code>, <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">generics::glance()</a></code>, <code><a href="https://generics.r-lib.org/reference/augment.html" class="external-link">generics::augment()</a></code>
+</td>
+</tr>
+<tr>
+<td><strong>Diagnose &amp; test</strong></td>
+<td>
+<code><a href="reference/ms_rcm.html">ms_rcm()</a></code> (regime sharpness), <code><a href="reference/ms_pit.html">ms_pit()</a></code> (density calibration), <code><a href="reference/ms_spec_tests.html">ms_spec_tests()</a></code> (autocorrelation/ARCH/Markov), <code><a href="reference/ms_lr_test.html">ms_lr_test()</a></code> (bootstrap LR test), <code><a href="reference/ms_order_regimes.html">ms_order_regimes()</a></code>
+</td>
+</tr>
+<tr>
+<td><strong>Decode &amp; filter</strong></td>
+<td>
+<code><a href="reference/ms_viterbi.html">ms_viterbi()</a></code> (most likely state sequence), <code><a href="reference/ms_filter.html">ms_filter()</a></code> (out-of-sample filtering on frozen parameters)</td>
+</tr>
+<tr>
+<td><strong>Forecast &amp; score</strong></td>
+<td>
+<code><a href="reference/ms_forecast.html">ms_forecast()</a></code> / <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> (mean, volatility, quantiles, VaR, ES), <code><a href="reference/ms_forecast_mv.html">ms_forecast_mv()</a></code>, <code><a href="reference/ms_score.html">ms_score()</a></code> (LogS, CRPS, RMSE, MAE)</td>
+</tr>
+<tr>
+<td><strong>Simulate</strong></td>
+<td>
+<code><a href="reference/ms_simulate.html">ms_simulate()</a></code>, <code><a href="reference/ms_simulate_mv.html">ms_simulate_mv()</a></code>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="key-concepts-for-new-users">Key Concepts for New Users<a class="anchor" aria-label="anchor" href="#key-concepts-for-new-users"></a>
+</h2>
+<ul>
+<li>
+<strong>S7 objects (<code>@</code> vs. standard generics)</strong>: Fitted objects (<code>MS_Model</code>, <code>MS_MV_Model</code>) are validated S7 classes. Use standard generics (<code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code>, <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>, <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">generics::tidy()</a></code>, <code><a href="https://generics.r-lib.org/reference/augment.html" class="external-link">generics::augment()</a></code>) for day-to-day work, and <code>@</code> (not <code>$</code>) to access raw slots directly (e.g., <code>fit@smoothProb</code>, <code>fit@filtProb</code>, <code>fit@Coeff$P</code>).</li>
+<li>
+<strong>Four ways to look at regimes</strong>:
+<ul>
+<li>
+<code>fit@predProb</code> (<strong>predicted</strong>): <span class="math inline">\(\Pr(S_t = j \mid \mathcal{I}_{t-1})\)</span> — 1-step-ahead ex-ante probabilities (no look-ahead).</li>
+<li>
+<code>fit@filtProb</code> (<strong>filtered</strong>): <span class="math inline">\(\Pr(S_t = j \mid \mathcal{I}_t)\)</span> — real-time probabilities using data up to time <span class="math inline">\(t\)</span>.</li>
+<li>
+<code>fit@smoothProb</code> (<strong>smoothed</strong>): <span class="math inline">\(\Pr(S_t = j \mid \mathcal{I}_T)\)</span> — full-sample retrospective probabilities (best for historical regime dating).</li>
+<li>
+<code>ms_viterbi(fit)</code> (<strong>Viterbi</strong>): globally most likely discrete state path <span class="math inline">\(S_{1:T}^*\)</span>.</li>
+</ul>
+</li>
+<li>
+<strong>Label switching</strong>: Regime numbering is arbitrary in mixture models (Regime 1 and Regime 2 can swap across runs). Pass <code>sort_regimes = "sigma"</code> (or <code>"indep_S"</code>, <code>"duration"</code>) to <code><a href="reference/ms_fit.html">ms_fit()</a></code>, or call <code>ms_order_regimes(fit, by = "sigma")</code> afterward.</li>
+<li>
+<strong>Transition matrix convention</strong>: <code>fit@Coeff$P</code> is <strong>column-stochastic</strong>, meaning <span class="math inline">\(p_{ij} = \Pr(S_t = i \mid S_{t-1} = j)\)</span> is the probability of moving <em>from</em> column <span class="math inline">\(j\)</span> <em>to</em> row <span class="math inline">\(i\)</span>, so each column sums to 1.</li>
+</ul>
+</div>
 <div class="section level2">
 <h2 id="features">Features<a class="anchor" aria-label="anchor" href="#features"></a>
 </h2>
@@ -232,8 +409,8 @@
 <div class="section level3">
 <h3 id="the-mean-equation">The Mean Equation<a class="anchor" aria-label="anchor" href="#the-mean-equation"></a>
 </h3>
-<p>The package is designed for general univariate Markov switching regressions. Any observed explanatory variables—including intercepts, autoregressive lags, or exogenous covariates—can be supplied without modifying package code.</p>
-<p>The central control for switching effects is the indicator vector <code>S</code> (or the <code>switching</code> formula in <code><a href="reference/ms_fit.html">ms_fit()</a></code>), whose entries are <code>1</code> for regime-switching coefficients and <code>0</code> for non-switching coefficients.</p>
+<p>The package supports general Markov switching regressions. Any observed explanatory variables—including intercepts, autoregressive lags, or exogenous covariates—can be supplied without modifying package code.</p>
+<p>The central control for switching effects is the <code>switching</code> formula in <code><a href="reference/ms_fit.html">ms_fit()</a></code> (or the indicator vector <code>S</code> in <code><a href="reference/ms_fit_matrix.html">ms_fit_matrix()</a></code>), whose entries are <code>1</code> for regime-switching coefficients and <code>0</code> for non-switching coefficients.</p>
 <p>For example, with two explanatory variables <span class="math inline">\((x_{1,t}, x_{2,t})\)</span>:</p>
 <ul>
 <li>
@@ -250,8 +427,6 @@
 </li>
 </ul>
 <p>where: - <span class="math inline">\(S_t \in \{1, \dots, k\}\)</span> is the unobserved regime at time <span class="math inline">\(t\)</span>, - <span class="math inline">\(\sigma_{S_t}\)</span> is the regime-dependent error scale / standard deviation (which switches across regimes by default, or can be held constant via <code>switching_sigma = FALSE</code>), - <span class="math inline">\(\beta_{i, S_t}\)</span> is the coefficient on explanatory variable <span class="math inline">\(i\)</span> in regime <span class="math inline">\(S_t\)</span>, - <span class="math inline">\(\varepsilon_t\)</span> is a zero-mean innovation following a Normal (<code>"Normal"</code>), Student-<em>t</em> (<code>"t"</code>, with scale <span class="math inline">\(\sigma_{S_t}\)</span> and degrees of freedom <span class="math inline">\(v_{S_t}\)</span>), or Generalized Error Distribution (<code>"GED"</code>, with scale <span class="math inline">\(\sigma_{S_t}\)</span> and shape <span class="math inline">\(K_{S_t}\)</span>).</p>
-<p>For the bundled example with <code>S = c(1, 0, 0)</code> and <span class="math inline">\(k = 2\)</span>, the model estimates:</p>
-<p><span class="math display">\[y_t = \begin{cases} \beta_{1,1} x_{1,t} + \beta_2 x_{2,t} + \beta_3 x_{3,t} + \sigma_1 \varepsilon_t &amp; \text{if } S_t = 1 \\ \beta_{1,2} x_{1,t} + \beta_2 x_{2,t} + \beta_3 x_{3,t} + \sigma_2 \varepsilon_t &amp; \text{if } S_t = 2 \end{cases}\]</span></p>
 </div>
 <div class="section level3">
 <h3 id="transition-matrix--expected-regime-durations">Transition Matrix &amp; Expected Regime Durations<a class="anchor" aria-label="anchor" href="#transition-matrix--expected-regime-durations"></a>
@@ -265,57 +440,27 @@
 </div>
 </div>
 <div class="section level2">
-<h2 id="quick-start">Quick Start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
+<h2 id="vignettes--guides">Vignettes &amp; Guides<a class="anchor" aria-label="anchor" href="#vignettes--guides"></a>
 </h2>
-<div class="section level3">
-<h3 id="modern-formula-interface">Modern Formula Interface<a class="anchor" aria-label="anchor" href="#modern-formula-interface"></a>
-</h3>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/fMarkovSwitching/">fMarkovSwitching</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">dep</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">indep</span><span class="op">)</span></span>
-<span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">dep</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">250</span><span class="op">]</span>, x1 <span class="op">=</span> <span class="va">indep</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">250</span>, <span class="fl">2</span><span class="op">]</span>, x2 <span class="op">=</span> <span class="va">indep</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">250</span>, <span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Fit a 2-regime Normal Markov switching model with switching intercept</span></span>
-<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ms_fit.html">ms_fit</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span>, data <span class="op">=</span> <span class="va">df</span>, switching <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span>, k <span class="op">=</span> <span class="fl">2</span>, dist <span class="op">=</span> <span class="st">"Normal"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Standard modeling generics</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Multi-step forecast with predictive quantiles, VaR, and Expected Shortfall</span></span>
-<span><span class="va">new_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x1 <span class="op">=</span> <span class="va">indep</span><span class="op">[</span><span class="fl">251</span><span class="op">:</span><span class="fl">255</span>, <span class="fl">2</span><span class="op">]</span>, x2 <span class="op">=</span> <span class="va">indep</span><span class="op">[</span><span class="fl">251</span><span class="op">:</span><span class="fl">255</span>, <span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/ms_forecast.html">ms_forecast</a></span><span class="op">(</span><span class="va">fit</span>, newdata <span class="op">=</span> <span class="va">new_df</span>, n_ahead <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>            quantiles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.50</span>, <span class="fl">0.95</span><span class="op">)</span>, var_level <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Model selection, diagnostics, Viterbi decoding, and out-of-sample filtering</span></span>
-<span><span class="va">sel</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ms_select.html">ms_select</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span>, data <span class="op">=</span> <span class="va">df</span>, switching <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span>, k <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, dist <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Normal"</span>, <span class="st">"t"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/ms_viterbi.html">ms_viterbi</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/ms_pit.html">ms_pit</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/ms_spec_tests.html">ms_spec_tests</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">oos_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">dep</span><span class="op">[</span><span class="fl">251</span><span class="op">:</span><span class="fl">300</span><span class="op">]</span>, x1 <span class="op">=</span> <span class="va">indep</span><span class="op">[</span><span class="fl">251</span><span class="op">:</span><span class="fl">300</span>, <span class="fl">2</span><span class="op">]</span>, x2 <span class="op">=</span> <span class="va">indep</span><span class="op">[</span><span class="fl">251</span><span class="op">:</span><span class="fl">300</span>, <span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/ms_filter.html">ms_filter</a></span><span class="op">(</span><span class="va">fit</span>, newdata <span class="op">=</span> <span class="va">oos_df</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/ms_score.html">ms_score</a></span><span class="op">(</span><span class="va">fit</span>, newdata <span class="op">=</span> <span class="va">oos_df</span><span class="op">)</span></span></code></pre></div>
 <p>For fuller walkthroughs, see the <a href="https://msperlin.github.io/fMarkovSwitching/">package website</a> or the package vignettes:</p>
 <ul>
-<li><code><a href="articles/introduction.html">vignette("introduction", package = "fMarkovSwitching")</a></code></li>
-<li><code><a href="articles/estimation-and-forecasting.html">vignette("estimation-and-forecasting", package = "fMarkovSwitching")</a></code></li>
-<li><code><a href="articles/simulation-and-regimes.html">vignette("simulation-and-regimes", package = "fMarkovSwitching")</a></code></li>
-<li><code><a href="articles/advanced-models.html">vignette("advanced-models", package = "fMarkovSwitching")</a></code></li>
-<li><code><a href="articles/diagnostics-and-selection.html">vignette("diagnostics-and-selection", package = "fMarkovSwitching")</a></code></li>
-<li><code><a href="articles/filtering-risk-and-visualization.html">vignette("filtering-risk-and-visualization", package = "fMarkovSwitching")</a></code></li>
-<li><code><a href="articles/literature-replications.html">vignette("literature-replications", package = "fMarkovSwitching")</a></code></li>
+<li>
+<code><a href="articles/markov-switching-models.html">vignette("markov-switching-models", package = "fMarkovSwitching")</a></code> — Conceptual introduction: what Markov switching models are and where they are used</li>
+<li>
+<code><a href="articles/introduction.html">vignette("introduction", package = "fMarkovSwitching")</a></code> — End-to-end getting started guide</li>
+<li>
+<code><a href="articles/estimation-and-forecasting.html">vignette("estimation-and-forecasting", package = "fMarkovSwitching")</a></code> — Normal &amp; Student-<em>t</em> estimation and forecasting</li>
+<li>
+<code><a href="articles/simulation-and-regimes.html">vignette("simulation-and-regimes", package = "fMarkovSwitching")</a></code> — Simulating and recovering multi-regime processes</li>
+<li>
+<code><a href="articles/diagnostics-and-selection.html">vignette("diagnostics-and-selection", package = "fMarkovSwitching")</a></code> — Model selection (<code>ms_select</code>), PIT, specification tests &amp; Viterbi</li>
+<li>
+<code><a href="articles/filtering-risk-and-visualization.html">vignette("filtering-risk-and-visualization", package = "fMarkovSwitching")</a></code> — Out-of-sample filtering, NAs, VaR/ES &amp; regime shading</li>
+<li>
+<code><a href="articles/advanced-models.html">vignette("advanced-models", package = "fMarkovSwitching")</a></code> — GED, constraints, TVTP, multivariate MS &amp; MS-VAR</li>
+<li>
+<code><a href="articles/literature-replications.html">vignette("literature-replications", package = "fMarkovSwitching")</a></code> — Six classic macro &amp; finance replications</li>
 </ul>
-</div>
 </div>
 <div class="section level2">
 <h2 id="practical-advice-for-your-own-data">Practical Advice for Your Own Data<a class="anchor" aria-label="anchor" href="#practical-advice-for-your-own-data"></a>
@@ -323,11 +468,11 @@
 <p>If numerical optimization has difficulty converging on your dataset:</p>
 <ol style="list-style-type: decimal">
 <li>
-<strong>Center and scale your series</strong>: Demeaning or rescaling the dependent and explanatory series so they behave around zero is a gentle transformation that improves optimizer conditioning.</li>
+<strong>Center and scale your series</strong>: Demeaning or rescaling the dependent and explanatory series so they behave around zero improves optimizer conditioning.</li>
 <li>
-<strong>Keep models parsimonious</strong>: Avoid starting with large numbers of regimes (<span class="math inline">\(k &gt; 3\)</span>) and many predictors simultaneously. Parameter count grows rapidly with <span class="math inline">\(k\)</span> and the number of regressors (e.g., <span class="math inline">\(k = 5\)</span> with 4 switching predictors requires 45+ parameters), which increases the risk of converging to a local maximum.</li>
+<strong>Keep models parsimonious</strong>: Avoid starting with large numbers of regimes (<span class="math inline">\(k &gt; 3\)</span>) and many predictors simultaneously. Parameter count grows rapidly with <span class="math inline">\(k\)</span> and the number of regressors, which increases the risk of converging to a local maximum.</li>
 <li>
-<strong>Use multi-start optimization</strong>: Markov switching log-likelihoods are often multimodal. Pass <code>n_starts = 5</code> (or higher) to <code><a href="reference/ms_fit.html">ms_fit()</a></code> / <code><a href="reference/ms_fit_matrix.html">ms_fit_matrix()</a></code> to run multiple perturbed starting points and retain the highest log-likelihood solution.</li>
+<strong>Use EM warm-starts and multi-start optimization</strong>: Markov switching log-likelihoods are often multimodal. Pass <code>optimizer = "EM-BFGS"</code> and <code>n_starts = 5</code> (or higher) to <code><a href="reference/ms_fit.html">ms_fit()</a></code> / <code><a href="reference/ms_fit_matrix.html">ms_fit_matrix()</a></code> to run multiple perturbed starting points and retain the highest log-likelihood solution.</li>
 </ol>
 </div>
 <div class="section level2">
