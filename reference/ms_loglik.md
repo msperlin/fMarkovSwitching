@@ -78,3 +78,23 @@ ms_loglik(
 
 A numeric scalar (when `type = "optim"`) or a named list (when
 `type = "filtering"`).
+
+## Examples
+
+``` r
+data(dep)
+data(indep)
+param <- c(0.5, 1.5, 0.2, 0.1, -0.5, 0.5, 0.9, 0.1)
+ll <- ms_loglik(
+  param = param,
+  dep = dep[1:100],
+  indep_S = indep[1:100, 1, drop = FALSE],
+  indep_nS = indep[1:100, 2:3, drop = FALSE],
+  k = 2,
+  S = c(1, 0, 0),
+  dist = "Normal",
+  type = "optim"
+)
+ll
+#> [1] -82.22767
+```

@@ -60,3 +60,24 @@ A named list with `condMean` (`n_ahead x nEq`), `condStd`
 (`n_ahead x nEq`), `condCov` (list of `n_ahead` covariance matrices),
 and `stateProb` (`n_ahead x k`), plus `lower` and `upper` when
 `method = "simulate"`.
+
+## Examples
+
+``` r
+set.seed(42)
+coeff <- list(
+  P = matrix(c(0.9, 0.1, 0.1, 0.9), 2, 2),
+  S = list(c(1, 0), c(1, 0)),
+  nS_param = list(matrix(0.5, 1, 1), matrix(-0.3, 1, 1)),
+  S_param = list(matrix(c(-1, 1), 1, 2), matrix(c(1, -1), 1, 2)),
+  covMat = list(diag(c(0.25, 0.25)), diag(c(1.0, 1.0)))
+)
+sim <- ms_simulate_mv(nr = 150, coeff = coeff, k = 2)
+fit <- ms_fit_mv(sim@dep, sim@indep, S = coeff$S, k = 2, diag_cov = TRUE)
+newdata <- list(matrix(c(1, 0), 1, 2), matrix(c(1, 0), 1, 2))
+fc <- ms_forecast_mv(fit, newdata = newdata, n_ahead = 2)
+fc$condMean
+#>           [,1]       [,2]
+#> [1,] 0.6888711 -0.7819304
+#> [2,] 0.5658731 -0.6534421
+```

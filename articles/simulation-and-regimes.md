@@ -96,7 +96,7 @@ summary(fit_2t)
 #> • Observations: 250 | Regimes: 2 | Distribution: "t"
 #> • Parameters: 10 | Log-Likelihood: 67.2019
 #> • AIC: -114.4038 | BIC: -79.1892
-#> • Expected regime durations: R1 = 453608.70, R2 = 444.83 periods
+#> • Expected regime durations: R1 = 451213.65, R2 = 439.68 periods
 ```
 
 ## 3. Three-State Normal Simulation and Estimation

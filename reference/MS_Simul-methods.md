@@ -16,3 +16,14 @@ objects.
 - ...:
 
   Additional arguments (currently unused).
+
+## Value
+
+- [`print()`](https://rdrr.io/r/base/print.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) return `x`
+  invisibly.
+
+- [`dim()`](https://rdrr.io/r/base/dim.html) returns an integer vector
+  `c(nr, ncol(indep))`.
+
+- `autoplot()` returns a `ggplot2` object.

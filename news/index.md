@@ -65,6 +65,17 @@
   `README.md` with a feature comparison against `MSwM`, `MSGARCH`,
   `depmixS4`, and `NHMSAR`.
 
+### Breaking Changes
+
+- Removed the legacy `MS_Regress_*` wrapper functions
+  (`MS_Regress_Fit()`, `MS_Regress_Simul()`, `MS_Regress_For()`,
+  `MS_Regress_Lik()`) in favor of the modern snake-case API
+  ([`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md),
+  [`ms_fit_matrix()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_matrix.md),
+  [`ms_simulate()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_simulate.md),
+  [`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md),
+  [`ms_loglik()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_loglik.md)).
+
 ## fMarkovSwitching 2.0.0
 
 ### New Features
