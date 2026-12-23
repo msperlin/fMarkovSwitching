@@ -15,7 +15,7 @@ standard R stats::formula and data frame."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">markovswitch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -130,7 +130,9 @@ covariates for Time-Varying Transition Probabilities (TVTP).</p></dd>
 
 
 <dt id="arg-const-coeff">const_coeff<a class="anchor" aria-label="anchor" href="#arg-const-coeff"></a></dt>
-<dd><p>Optional named list of fixed parameter constraints (see <code><a href="ms_fit_matrix.html">ms_fit_matrix()</a></code>).</p></dd>
+<dd><p>Optional named list of fixed parameter constraints
+(<code>indep_nS</code>, <code>indep_S</code>, <code>sigma</code>, <code>v</code>, <code>K</code>, <code>P</code>) where <code>NA</code> entries are
+estimated and numeric entries are held fixed.</p></dd>
 
 
 <dt id="arg-init-prob">init_prob<a class="anchor" aria-label="anchor" href="#arg-init-prob"></a></dt>

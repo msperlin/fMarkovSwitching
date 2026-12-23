@@ -1,7 +1,9 @@
 # Simulate a Markov Switching Regression Process
 
-Simulates a univariate Markov switching regression time series with `k`
-regimes and Normal, Student-t, or GED innovations.
+Simulates a univariate or multivariate Markov switching regression time
+series with `k` regimes. Multivariate simulation is automatically
+selected when `coeff$S` is a list of per-equation switching vectors or
+`coeff$covMat` is supplied.
 
 ## Usage
 
@@ -17,7 +19,7 @@ ms_simulate(nr, coeff, k = 2L, dist = "Normal", init_prob = "ergodic")
 
 - coeff:
 
-  Named list of true model parameters containing:
+  Named list of true model parameters. For univariate models:
 
   - `P`: `k x k` column-stochastic transition probability matrix
 
@@ -31,10 +33,27 @@ ms_simulate(nr, coeff, k = 2L, dist = "Normal", init_prob = "ergodic")
     parameters
 
   - `v`: `1 x k` matrix of degrees of freedom (required when
-    `dist = "t"`)
+    `dist = "t"` or `"st"`)
 
   - `K`: `1 x k` matrix of GED shape parameters (required when
-    `dist = "GED"`)
+    `dist = "GED"` or `"sGED"`)
+
+  - `skew`: `1 x k` matrix of skewness parameters (required for skewed
+    distributions)
+
+  For multivariate models (`nEq >= 2` equations):
+
+  - `P`: `k x k` column-stochastic transition probability matrix
+
+  - `S`: list of `nEq` indicator vectors
+
+  - `nS_param`: list of `nEq` non-switching coefficient matrices
+
+  - `S_param`: list of `nEq` switching coefficient matrices
+    (`n_S_eq x k`)
+
+  - `covMat`: list of `k` positive-definite `nEq x nEq` covariance
+    matrices
 
 - k:
 
@@ -42,7 +61,8 @@ ms_simulate(nr, coeff, k = 2L, dist = "Normal", init_prob = "ergodic")
 
 - dist:
 
-  Error distribution: `"Normal"`, `"t"`, or `"GED"`.
+  Error distribution for univariate simulation: `"Normal"`, `"t"`,
+  `"GED"`, `"sNormal"`, `"st"`, or `"sGED"`.
 
 - init_prob:
 
@@ -52,8 +72,8 @@ ms_simulate(nr, coeff, k = 2L, dist = "Normal", init_prob = "ergodic")
 
 ## Value
 
-An S7 object of class
-[MS_Simul](https://msperlin.github.io/markovswitch/reference/MS_Simul.md).
+An S7 object of class `MS_Simul` (univariate) or `MS_MV_Simul`
+(multivariate).
 
 ## Examples
 

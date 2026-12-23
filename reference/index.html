@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">markovswitch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,7 +59,7 @@
     <div class="section level2">
       <h2 id="univariate-estimation-forecasting">Univariate Estimation &amp; Forecasting<a class="anchor" aria-label="anchor" href="#univariate-estimation-forecasting"></a></h2>
 
-      <div class="section-desc"><p>Modern formula and matrix interfaces for univariate Markov switching models.</p></div>
+      <div class="section-desc"><p>Formula interface, forecasting, out-of-sample filtering, scoring, and backtesting.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -75,17 +75,10 @@
 
         <dt>
 
-          <code><a href="ms_fit_matrix.html">ms_fit_matrix()</a></code>
-
-        </dt>
-        <dd>Fit a Markov Switching Regression Model (Matrix Interface)</dd>
-
-        <dt>
-
           <code><a href="ms_forecast.html">ms_forecast()</a></code>
 
         </dt>
-        <dd>Forecast Conditional Mean, Volatility, Quantiles &amp; Tail Risk from <code>MS_Model</code></dd>
+        <dd>Forecast Conditional Mean, Volatility, Quantiles &amp; Tail Risk</dd>
 
         <dt>
 
@@ -195,24 +188,10 @@
 
         </dt>
         <dd>Regime-Dependent Impulse Response Functions (MS-VAR / MS-AR)</dd>
-
-        <dt>
-
-          <code><a href="ms_simulate_mv.html">ms_simulate_mv()</a></code>
-
-        </dt>
-        <dd>Simulate a Multivariate Markov Switching Process</dd>
-
-        <dt>
-
-          <code><a href="ms_forecast_mv.html">ms_forecast_mv()</a></code>
-
-        </dt>
-        <dd>Forecast from a Fitted Multivariate <code>MS_MV_Model</code></dd>
       </dl></div><div class="section level2">
-      <h2 id="simulation-likelihood">Simulation &amp; Likelihood<a class="anchor" aria-label="anchor" href="#simulation-likelihood"></a></h2>
+      <h2 id="simulation">Simulation<a class="anchor" aria-label="anchor" href="#simulation"></a></h2>
 
-      <div class="section-desc"><p>Process simulation and C-accelerated Hamilton filter log-likelihood evaluation.</p></div>
+      <div class="section-desc"><p>Univariate and multivariate Markov switching process simulation.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -225,17 +204,10 @@
 
         </dt>
         <dd>Simulate a Markov Switching Regression Process</dd>
-
-        <dt>
-
-          <code><a href="ms_loglik.html">ms_loglik()</a></code>
-
-        </dt>
-        <dd>Log-Likelihood and Hamilton Filter for Markov Switching Regression</dd>
       </dl></div><div class="section level2">
-      <h2 id="s-classes-methods">S7 Classes &amp; Methods<a class="anchor" aria-label="anchor" href="#s-classes-methods"></a></h2>
+      <h2 id="s-methods">S7 Methods<a class="anchor" aria-label="anchor" href="#s-methods"></a></h2>
 
-      <div class="section-desc"><p>Validated S7 model/simulation objects and standard R modeling generics.</p></div>
+      <div class="section-desc"><p>Standard R modeling and tidy generics for fitted and simulated S7 objects.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -243,41 +215,6 @@
 
 
       <dl><dt>
-
-          <code><a href="MS_Model.html">MS_Model()</a></code>
-
-        </dt>
-        <dd>S7 Class for Fitted Markov Switching Regression Models</dd>
-
-        <dt>
-
-          <code><a href="MS_Model_Summary.html">MS_Model_Summary()</a></code>
-
-        </dt>
-        <dd>S7 Class for <code>MS_Model</code> Summaries</dd>
-
-        <dt>
-
-          <code><a href="MS_Simul.html">MS_Simul()</a></code>
-
-        </dt>
-        <dd>S7 Class for Simulated Markov Switching Processes</dd>
-
-        <dt>
-
-          <code><a href="MS_MV_Model.html">MS_MV_Model()</a></code>
-
-        </dt>
-        <dd>S7 Class for Multivariate Markov Switching Regression &amp; MS-VAR Models</dd>
-
-        <dt>
-
-          <code><a href="MS_MV_Simul.html">MS_MV_Simul()</a></code>
-
-        </dt>
-        <dd>S7 Class for Simulated Multivariate Markov Switching Processes</dd>
-
-        <dt>
 
           <code><a href="MS_Model-methods.html">MS_Model-methods</a></code>
 

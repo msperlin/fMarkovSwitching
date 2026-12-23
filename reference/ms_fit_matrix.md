@@ -129,19 +129,3 @@ ms_fit_matrix(
 
 An S7 object of class
 [MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md).
-
-## Examples
-
-``` r
-data(dep)
-data(indep)
-fit <- ms_fit_matrix(dep[1:200], indep[1:200, ], S = c(1, 0, 0), k = 2)
-summary(fit)
-#> 
-#> ── Markov Switching Regression Summary ─────────────────────────────────────────
-#> ✔ Optimization converged (code 0)
-#> • Observations: 200 | Regimes: 2 | Distribution: "Normal"
-#> • Parameters: 8 | Log-Likelihood: 448.2331
-#> • AIC: -880.4662 | BIC: -854.0797
-#> • Expected regime durations: R1 = 7.79, R2 = 12.87 periods
-```

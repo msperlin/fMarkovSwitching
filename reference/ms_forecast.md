@@ -1,12 +1,12 @@
-# Forecast Conditional Mean, Volatility, Quantiles & Tail Risk from `MS_Model`
+# Forecast Conditional Mean, Volatility, Quantiles & Tail Risk
 
 Computes 1-step or multi-step ahead forecasts of the conditional mean,
-conditional standard deviation (including between-regime variance via
-the Law of Total Variance), regime probabilities, and optional
+conditional standard deviation (and covariance matrices for multivariate
+models, including between-regime variance via the Law of Total
+Variance), regime probabilities, and (for univariate models) optional
 predictive quantiles, Value-at-Risk (`VaR`), and Expected Shortfall
-(`ES`) from a fitted
-[MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
-object. For MS-AR models fitted with
+(`ES`) from a fitted `MS_Model` or `MS_MV_Model` object. For MS-AR /
+MS-VAR models fitted with
 [`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md),
 omitting `newdata` performs dynamic multi-step forecasting (analytic
 recursive or Monte Carlo simulation).
@@ -32,16 +32,15 @@ ms_forecast(
 
 - object:
 
-  An S7 object of class
-  [MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md).
+  An S7 object of class `MS_Model` or `MS_MV_Model`.
 
 - newdata:
 
-  Optional matrix of new explanatory variables (1 row for 1-step ahead,
-  or `n_ahead` rows for multi-step ahead), or a data frame when `object`
-  was fitted via
-  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md).
-  May be omitted (`NULL`) for MS-AR models fitted via
+  Optional matrix or data frame of new explanatory variables (1 row for
+  1-step ahead, or `n_ahead` rows for multi-step ahead), or for
+  `MS_MV_Model`, a list of `nEq` matrices (or a single matrix shared
+  across equations). May be omitted (`NULL`) for MS-AR / MS-VAR models
+  fitted via
   [`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md)
   to run dynamic multi-step forecasting.
 
@@ -117,8 +116,9 @@ A named list with:
 ``` r
 data(dep)
 data(indep)
-fit <- ms_fit_matrix(dep[1:200], indep[1:200, ], S = c(1, 0, 0), k = 2)
-ms_forecast(fit, newdata = indep[201:205, ], n_ahead = 5,
+df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
+fit <- ms_fit(y ~ x1 + x2, data = df[1:200, ], switching = ~ 1, k = 2)
+ms_forecast(fit, newdata = df[201:205, ], n_ahead = 5,
             quantiles = c(0.05, 0.5, 0.95), var_level = 0.05)
 #> $condMean
 #>              [,1]

@@ -58,7 +58,8 @@ with permuted regime labels.
 ``` r
 data(dep)
 data(indep)
-fit <- ms_fit_matrix(dep[1:150], indep[1:150, ], S = c(1, 0, 0), k = 2)
+df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
+fit <- ms_fit(y ~ x1 + x2, data = df[1:150, ], switching = ~ 1, k = 2)
 fit_sorted <- ms_order_regimes(fit, by = "sigma")
 fit_sorted@Coeff$sigma
 #>            [,1]       [,2]

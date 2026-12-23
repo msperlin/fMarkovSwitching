@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">markovswitch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -179,11 +179,11 @@ directly from the last in-sample filtered state probability:</p>
 Filter<a class="anchor" aria-label="anchor" href="#native-missing-data-na-handling-in-the-hamilton-filter"></a>
 </h2>
 <p>Real-world macro and financial series frequently contain gaps or
-ragged-edge observations. <code><a href="../reference/ms_fit.html">ms_fit()</a></code> and
-<code><a href="../reference/ms_fit_matrix.html">ms_fit_matrix()</a></code> handle <code>NA</code> values in the
-dependent variable natively inside the C Hamilton filter: at missing
-dates, the log-likelihood contribution is skipped (<code>0</code>) and
-state probabilities propagate purely through the transition matrix <span class="math inline">\(P\)</span>:</p>
+ragged-edge observations. <code><a href="../reference/ms_fit.html">ms_fit()</a></code> handles <code>NA</code>
+values in the dependent variable natively inside the C Hamilton filter:
+at missing dates, the log-likelihood contribution is skipped
+(<code>0</code>) and state probabilities propagate purely through the
+transition matrix <span class="math inline">\(P\)</span>:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">df_gap</span> <span class="op">&lt;-</span> <span class="va">train_df</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">150</span>, <span class="op">]</span></span>
 <span><span class="va">df_gap</span><span class="op">$</span><span class="va">ret</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">26</span>, <span class="fl">75</span>, <span class="fl">110</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA_real_</span></span>

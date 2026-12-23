@@ -5,9 +5,13 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Simulate a Markov Switching Regression Process — ms_simulate"><meta name="description" content="Simulates a univariate Markov switching regression time series with k
-regimes and Normal, Student-t, or GED innovations."><meta property="og:description" content="Simulates a univariate Markov switching regression time series with k
-regimes and Normal, Student-t, or GED innovations."></head><body>
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Simulate a Markov Switching Regression Process — ms_simulate"><meta name="description" content="Simulates a univariate or multivariate Markov switching regression time
+series with k regimes. Multivariate simulation is automatically selected
+when coeff$S is a list of per-equation switching vectors or coeff$covMat
+is supplied."><meta property="og:description" content="Simulates a univariate or multivariate Markov switching regression time
+series with k regimes. Multivariate simulation is automatically selected
+when coeff$S is a list of per-equation switching vectors or coeff$covMat
+is supplied."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -15,7 +19,7 @@ regimes and Normal, Student-t, or GED innovations."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">markovswitch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,8 +65,10 @@ regimes and Normal, Student-t, or GED innovations."></head><body>
     </div>
 
     <div class="ref-description section level2">
-    <p>Simulates a univariate Markov switching regression time series with <code>k</code>
-regimes and Normal, Student-t, or GED innovations.</p>
+    <p>Simulates a univariate or multivariate Markov switching regression time
+series with <code>k</code> regimes. Multivariate simulation is automatically selected
+when <code>coeff$S</code> is a list of per-equation switching vectors or <code>coeff$covMat</code>
+is supplied.</p>
     </div>
 
     <div class="section level2">
@@ -79,13 +85,19 @@ regimes and Normal, Student-t, or GED innovations.</p>
 
 
 <dt id="arg-coeff">coeff<a class="anchor" aria-label="anchor" href="#arg-coeff"></a></dt>
-<dd><p>Named list of true model parameters containing:</p><ul><li><p><code>P</code>: <code>k x k</code> column-stochastic transition probability matrix</p></li>
+<dd><p>Named list of true model parameters. For univariate models:</p><ul><li><p><code>P</code>: <code>k x k</code> column-stochastic transition probability matrix</p></li>
 <li><p><code>S</code>: indicator vector (<code>1</code> = switching, <code>0</code> = non-switching)</p></li>
 <li><p><code>nS_param</code>: <code>n_nS x 1</code> matrix of non-switching coefficients</p></li>
 <li><p><code>S_param</code>: <code>n_S x k</code> matrix of switching coefficients</p></li>
 <li><p><code>sigma</code>: <code>1 x k</code> matrix of regime scale/standard deviation parameters</p></li>
-<li><p><code>v</code>: <code>1 x k</code> matrix of degrees of freedom (required when <code>dist = "t"</code>)</p></li>
-<li><p><code>K</code>: <code>1 x k</code> matrix of GED shape parameters (required when <code>dist = "GED"</code>)</p></li>
+<li><p><code>v</code>: <code>1 x k</code> matrix of degrees of freedom (required when <code>dist = "t"</code> or <code>"st"</code>)</p></li>
+<li><p><code>K</code>: <code>1 x k</code> matrix of GED shape parameters (required when <code>dist = "GED"</code> or <code>"sGED"</code>)</p></li>
+<li><p><code>skew</code>: <code>1 x k</code> matrix of skewness parameters (required for skewed distributions)</p></li>
+</ul><p>For multivariate models (<code>nEq &gt;= 2</code> equations):</p><ul><li><p><code>P</code>: <code>k x k</code> column-stochastic transition probability matrix</p></li>
+<li><p><code>S</code>: list of <code>nEq</code> indicator vectors</p></li>
+<li><p><code>nS_param</code>: list of <code>nEq</code> non-switching coefficient matrices</p></li>
+<li><p><code>S_param</code>: list of <code>nEq</code> switching coefficient matrices (<code>n_S_eq x k</code>)</p></li>
+<li><p><code>covMat</code>: list of <code>k</code> positive-definite <code>nEq x nEq</code> covariance matrices</p></li>
 </ul></dd>
 
 
@@ -94,7 +106,8 @@ regimes and Normal, Student-t, or GED innovations.</p>
 
 
 <dt id="arg-dist">dist<a class="anchor" aria-label="anchor" href="#arg-dist"></a></dt>
-<dd><p>Error distribution: <code>"Normal"</code>, <code>"t"</code>, or <code>"GED"</code>.</p></dd>
+<dd><p>Error distribution for univariate simulation: <code>"Normal"</code>, <code>"t"</code>,
+<code>"GED"</code>, <code>"sNormal"</code>, <code>"st"</code>, or <code>"sGED"</code>.</p></dd>
 
 
 <dt id="arg-init-prob">init_prob<a class="anchor" aria-label="anchor" href="#arg-init-prob"></a></dt>
@@ -105,7 +118,8 @@ a numeric probability vector of length <code>k</code>.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An S7 object of class <a href="MS_Simul.html">MS_Simul</a>.</p>
+    <p>An S7 object of class <code>MS_Simul</code> (univariate) or <code>MS_MV_Simul</code>
+(multivariate).</p>
     </div>
 
     <div class="section level2">

@@ -2,27 +2,17 @@
 
 ## Univariate Estimation & Forecasting
 
-Modern formula and matrix interfaces for univariate Markov switching
-models.
+Formula interface, forecasting, out-of-sample filtering, scoring, and
+backtesting.
 
 - [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)
   : Fit a Markov Switching Regression Model (Formula Interface)
-
-- [`ms_fit_matrix()`](https://msperlin.github.io/markovswitch/reference/ms_fit_matrix.md)
-  : Fit a Markov Switching Regression Model (Matrix Interface)
-
 - [`ms_forecast()`](https://msperlin.github.io/markovswitch/reference/ms_forecast.md)
-  :
-
-  Forecast Conditional Mean, Volatility, Quantiles & Tail Risk from
-  `MS_Model`
-
+  : Forecast Conditional Mean, Volatility, Quantiles & Tail Risk
 - [`ms_filter()`](https://msperlin.github.io/markovswitch/reference/ms_filter.md)
   : Filter New Observations Using a Frozen Markov Switching Model
-
 - [`ms_score()`](https://msperlin.github.io/markovswitch/reference/ms_score.md)
   : Out-of-Sample Predictive Density and Point Forecast Evaluation
-
 - [`ms_backtest()`](https://msperlin.github.io/markovswitch/reference/ms_backtest.md)
   : Rolling or Expanding-Window Out-of-Sample Backtesting
 
@@ -54,52 +44,22 @@ wrappers, and impulse responses.
 
 - [`ms_fit_mv()`](https://msperlin.github.io/markovswitch/reference/ms_fit_mv.md)
   : Fit a Multivariate Markov Switching Regression Model
-
 - [`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md)
   : Fit a Markov Switching Autoregressive or VAR Model (MS-AR / MS-VAR)
-
 - [`ms_irf()`](https://msperlin.github.io/markovswitch/reference/ms_irf.md)
   : Regime-Dependent Impulse Response Functions (MS-VAR / MS-AR)
 
-- [`ms_simulate_mv()`](https://msperlin.github.io/markovswitch/reference/ms_simulate_mv.md)
-  : Simulate a Multivariate Markov Switching Process
+## Simulation
 
-- [`ms_forecast_mv()`](https://msperlin.github.io/markovswitch/reference/ms_forecast_mv.md)
-  :
-
-  Forecast from a Fitted Multivariate `MS_MV_Model`
-
-## Simulation & Likelihood
-
-Process simulation and C-accelerated Hamilton filter log-likelihood
-evaluation.
+Univariate and multivariate Markov switching process simulation.
 
 - [`ms_simulate()`](https://msperlin.github.io/markovswitch/reference/ms_simulate.md)
   : Simulate a Markov Switching Regression Process
-- [`ms_loglik()`](https://msperlin.github.io/markovswitch/reference/ms_loglik.md)
-  : Log-Likelihood and Hamilton Filter for Markov Switching Regression
 
-## S7 Classes & Methods
+## S7 Methods
 
-Validated S7 model/simulation objects and standard R modeling generics.
-
-- [`MS_Model()`](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
-  : S7 Class for Fitted Markov Switching Regression Models
-
-- [`MS_Model_Summary()`](https://msperlin.github.io/markovswitch/reference/MS_Model_Summary.md)
-  :
-
-  S7 Class for `MS_Model` Summaries
-
-- [`MS_Simul()`](https://msperlin.github.io/markovswitch/reference/MS_Simul.md)
-  : S7 Class for Simulated Markov Switching Processes
-
-- [`MS_MV_Model()`](https://msperlin.github.io/markovswitch/reference/MS_MV_Model.md)
-  : S7 Class for Multivariate Markov Switching Regression & MS-VAR
-  Models
-
-- [`MS_MV_Simul()`](https://msperlin.github.io/markovswitch/reference/MS_MV_Simul.md)
-  : S7 Class for Simulated Multivariate Markov Switching Processes
+Standard R modeling and tidy generics for fitted and simulated S7
+objects.
 
 - [`MS_Model-methods`](https://msperlin.github.io/markovswitch/reference/MS_Model-methods.md)
   :

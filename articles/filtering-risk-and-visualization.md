@@ -102,9 +102,7 @@ head(data.frame(
 Real-world macro and financial series frequently contain gaps or
 ragged-edge observations.
 [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)
-and
-[`ms_fit_matrix()`](https://msperlin.github.io/markovswitch/reference/ms_fit_matrix.md)
-handle `NA` values in the dependent variable natively inside the C
+handles `NA` values in the dependent variable natively inside the C
 Hamilton filter: at missing dates, the log-likelihood contribution is
 skipped (`0`) and state probabilities propagate purely through the
 transition matrix \\P\\:

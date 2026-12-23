@@ -8,8 +8,6 @@ switching specifications (intercept-only MSI, autoregressive-only MSA,
 or all coefficients switching), homoskedastic or heteroskedastic
 regimes, and dynamic multi-step forecasting via
 [`ms_forecast()`](https://msperlin.github.io/markovswitch/reference/ms_forecast.md)
-/
-[`ms_forecast_mv()`](https://msperlin.github.io/markovswitch/reference/ms_forecast_mv.md)
 / [`predict()`](https://rdrr.io/r/stats/predict.html).
 
 ## Usage

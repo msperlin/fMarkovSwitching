@@ -3,7 +3,7 @@
 This vignette shows how to simulate Markov switching processes with 2,
 3, and 4 regimes under Normal and Student-*t* error distributions, and
 then recover the underlying parameters with
-[`ms_fit_matrix()`](https://msperlin.github.io/markovswitch/reference/ms_fit_matrix.md).
+[`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md).
 
 ``` r
 
@@ -62,7 +62,8 @@ plot(sim_2n)
 ``` r
 
 
-fit_2n <- ms_fit_matrix(sim_2n@dep, sim_2n@indep, S = S, k = k, dist = "Normal")
+df_2n <- data.frame(y = as.numeric(sim_2n@dep), x1 = sim_2n@indep[, 1], x2 = sim_2n@indep[, 2], x3 = sim_2n@indep[, 3])
+fit_2n <- ms_fit(y ~ 0 + x1 + x2 + x3, data = df_2n, switching = ~ 0 + x1, k = k, dist = "Normal")
 summary(fit_2n)
 #> 
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
@@ -88,15 +89,16 @@ coeff_2t <- list(
 )
 
 sim_2t <- ms_simulate(nr = 250, coeff = coeff_2t, k = 2, dist = "t")
-fit_2t <- ms_fit_matrix(sim_2t@dep, sim_2t@indep, S = coeff_2t$S, k = 2, dist = "t")
+df_2t <- data.frame(y = as.numeric(sim_2t@dep), x1 = sim_2t@indep[, 1], x2 = sim_2t@indep[, 2], x3 = sim_2t@indep[, 3])
+fit_2t <- ms_fit(y ~ 0 + x1 + x2 + x3, data = df_2t, switching = ~ 0 + x1, k = 2, dist = "t")
 summary(fit_2t)
 #> 
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
 #> ✔ Optimization converged (code 0)
 #> • Observations: 250 | Regimes: 2 | Distribution: "t"
-#> • Parameters: 10 | Log-Likelihood: 67.1779
-#> • AIC: -114.3557 | BIC: -79.1411
-#> • Expected regime durations: R1 = 696558.14, R2 = 149.85 periods
+#> • Parameters: 10 | Log-Likelihood: 67.2036
+#> • AIC: -114.4071 | BIC: -79.1925
+#> • Expected regime durations: R1 = 485165179.00, R2 = 1.06 periods
 ```
 
 ## 3. Three-State Normal Simulation and Estimation
@@ -119,15 +121,16 @@ coeff_3n <- list(
 )
 
 sim_3n <- ms_simulate(nr = 250, coeff = coeff_3n, k = k3, dist = "Normal")
-fit_3n <- ms_fit_matrix(sim_3n@dep, sim_3n@indep, S = coeff_3n$S, k = k3, dist = "Normal")
+df_3n <- data.frame(y = as.numeric(sim_3n@dep), x1 = sim_3n@indep[, 1], x2 = sim_3n@indep[, 2], x3 = sim_3n@indep[, 3])
+fit_3n <- ms_fit(y ~ 0 + x1 + x2 + x3, data = df_3n, switching = ~ 0 + x1, k = k3, dist = "Normal")
 summary(fit_3n)
 #> 
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
 #> ✔ Optimization converged (code 0)
 #> • Observations: 250 | Regimes: 3 | Distribution: "Normal"
-#> • Parameters: 14 | Log-Likelihood: 632.3511
-#> • AIC: -1236.7022 | BIC: -1187.4018
-#> • Expected regime durations: R1 = 7.04, R2 = 1.00, R3 = 19.69 periods
+#> • Parameters: 14 | Log-Likelihood: 632.3191
+#> • AIC: -1236.6382 | BIC: -1187.3378
+#> • Expected regime durations: R1 = 6.10, R2 = 1.01, R3 = 19.47 periods
 ```
 
 ## 4. Four-State Normal Simulation and Estimation
@@ -148,7 +151,8 @@ coeff_4n <- list(
 )
 
 sim_4n <- ms_simulate(nr = 250, coeff = coeff_4n, k = k4, dist = "Normal")
-fit_4n <- ms_fit_matrix(sim_4n@dep, sim_4n@indep, S = coeff_4n$S, k = k4, dist = "Normal")
+df_4n <- data.frame(y = as.numeric(sim_4n@dep), x1 = sim_4n@indep[, 1], x2 = sim_4n@indep[, 2], x3 = sim_4n@indep[, 3])
+fit_4n <- ms_fit(y ~ 0 + x1 + x2 + x3, data = df_4n, switching = ~ 0 + x1, k = k4, dist = "Normal")
 summary(fit_4n)
 #> 
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────

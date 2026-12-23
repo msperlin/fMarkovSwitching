@@ -68,7 +68,7 @@ simulations.
 
 - [`predict()`](https://rdrr.io/r/stats/predict.html) returns the
   forecast list from
-  [`ms_forecast_mv()`](https://msperlin.github.io/markovswitch/reference/ms_forecast_mv.md).
+  [`ms_forecast()`](https://msperlin.github.io/markovswitch/reference/ms_forecast.md).
 
 - `autoplot()` returns a `ggplot2` object.
 

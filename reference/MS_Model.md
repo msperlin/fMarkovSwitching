@@ -1,9 +1,7 @@
 # S7 Class for Fitted Markov Switching Regression Models
 
 Represents the output of
-[`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)
-or
-[`ms_fit_matrix()`](https://msperlin.github.io/markovswitch/reference/ms_fit_matrix.md).
+[`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md).
 
 ## Usage
 

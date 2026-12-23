@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">markovswitch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,7 +76,7 @@
 <div class="page-header"><h1 id="markovswitch">markovswitch<a class="anchor" aria-label="anchor" href="#markovswitch"></a>
 </h1></div>
 <p><code>markovswitch</code> provides maximum likelihood and EM estimation, simulation, diagnostics, and forecasting for univariate, multivariate, and autoregressive (MS-AR / MS-VAR) Markov switching regression models in R.</p>
-<p>Originally written by Marcelo Perlin as an R translation of the MATLAB <a href="http://www.mathworks.com/matlabcentral/fileexchange/15789" class="external-link"><code>MS_Regress</code></a> package, version 2.x modernizes the package with S7 classes, a formula interface, pure-C Hamilton filtering, Kim smoothing, and Viterbi decoding, unconstrained optimization, multi-step density/risk forecasting, and <code>cli</code>-formatted diagnostics.</p>
+<p><code>markovswitch</code> is a modernized port and successor of <strong><code>fMarkovSwitching</code></strong> (originally written by Marcelo Perlin as an R translation of the MATLAB <a href="http://www.mathworks.com/matlabcentral/fileexchange/15789" class="external-link"><code>MS_Regress</code></a> package). It rebuilds the package from the ground up with a snake-case <code>ms_*</code> API, S7 classes, a formula interface, pure-C Hamilton filtering, Kim smoothing, and Viterbi decoding, unconstrained optimization, multi-step density/risk forecasting, and <code>cli</code>-formatted diagnostics.</p>
 <p><strong>Documentation &amp; pkgdown site:</strong> <a href="https://msperlin.github.io/markovswitch/" class="uri">https://msperlin.github.io/markovswitch/</a></p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -184,7 +184,7 @@
 <tr>
 <td><strong>Estimate a model</strong></td>
 <td>
-<code><a href="reference/ms_fit.html">ms_fit()</a></code> (formula), <code><a href="reference/ms_fit_matrix.html">ms_fit_matrix()</a></code> (matrix), <code><a href="reference/ms_var_fit.html">ms_var_fit()</a></code> (MSI/MSM MS-AR &amp; MS-VAR), <code><a href="reference/ms_fit_mv.html">ms_fit_mv()</a></code> (multivariate)</td>
+<code><a href="reference/ms_fit.html">ms_fit()</a></code> (formula), <code><a href="reference/ms_var_fit.html">ms_var_fit()</a></code> (MSI/MSM MS-AR &amp; MS-VAR), <code><a href="reference/ms_fit_mv.html">ms_fit_mv()</a></code> (multivariate)</td>
 </tr>
 <tr>
 <td><strong>Select <span class="math inline">\(k\)</span> &amp; distribution</strong></td>
@@ -211,12 +211,12 @@
 <tr>
 <td><strong>Forecast, IRF &amp; backtest</strong></td>
 <td>
-<code><a href="reference/ms_forecast.html">ms_forecast()</a></code> / <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> (mean, volatility, quantiles, VaR, ES), <code><a href="reference/ms_forecast_mv.html">ms_forecast_mv()</a></code>, <code><a href="reference/ms_irf.html">ms_irf()</a></code> (regime-dependent &amp; generalized IRFs), <code><a href="reference/ms_score.html">ms_score()</a></code> (LogS, CRPS, RMSE, MAE), <code><a href="reference/ms_backtest.html">ms_backtest()</a></code> (rolling/expanding VaR/ES &amp; DM/AG tests)</td>
+<code><a href="reference/ms_forecast.html">ms_forecast()</a></code> / <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> (univariate &amp; multivariate mean, volatility, quantiles, VaR, ES), <code><a href="reference/ms_irf.html">ms_irf()</a></code> (regime-dependent &amp; generalized IRFs), <code><a href="reference/ms_score.html">ms_score()</a></code> (LogS, CRPS, RMSE, MAE), <code><a href="reference/ms_backtest.html">ms_backtest()</a></code> (rolling/expanding VaR/ES &amp; DM/AG tests)</td>
 </tr>
 <tr>
 <td><strong>Simulate</strong></td>
 <td>
-<code><a href="reference/ms_simulate.html">ms_simulate()</a></code>, <code><a href="reference/ms_simulate_mv.html">ms_simulate_mv()</a></code>, <code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code> (from fitted models)</td>
+<code><a href="reference/ms_simulate.html">ms_simulate()</a></code> (univariate &amp; multivariate), <code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code> (from fitted models)</td>
 </tr>
 </tbody>
 </table>
@@ -253,7 +253,7 @@
 <li>
 <strong>Modern S7 OOP &amp; Tidy Ecosystem</strong>: <code>MS_Model</code>, <code>MS_Simul</code>, <code>MS_Model_Summary</code>, <code>MS_MV_Model</code>, and <code>MS_MV_Simul</code> S7 classes with property validation, standard R generics (<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim()</a></code>, <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>, <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>, <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs()</a></code>, <code><a href="https://rdrr.io/r/stats/sigma.html" class="external-link">sigma()</a></code>, <code><a href="https://rdrr.io/r/stats/formula.html" class="external-link">formula()</a></code>, <code><a href="https://rdrr.io/r/stats/terms.html" class="external-link">terms()</a></code>, <code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code>, <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>, <code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code>, <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code>, <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>, <code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC()</a></code>, <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">ggplot2::autoplot()</a></code>), and <code>generics</code> methods (<code>tidy()</code>, <code>glance()</code>, <code>augment()</code>).</li>
 <li>
-<strong>Univariate, Multivariate, Exact MSM-AR &amp; MS-VAR Models</strong>: Fit univariate models with <code><a href="reference/ms_fit.html">ms_fit()</a></code> / <code><a href="reference/ms_fit_matrix.html">ms_fit_matrix()</a></code>, multivariate Normal or Student-<em>t</em> systems with full/diagonal regime covariances and TVTP via <code><a href="reference/ms_fit_mv.html">ms_fit_mv()</a></code>, Krolzig-style MSI/MSA MS-AR &amp; MS-VAR systems and <strong>exact Hamilton (1989) MSM(<span class="math inline">\(k\)</span>)-AR(<span class="math inline">\(p\)</span>)</strong> models via <code>ms_var_fit(..., type = "MSM")</code>, and <strong>regime-dependent &amp; generalized Impulse Response Functions</strong> (<code><a href="reference/ms_irf.html">ms_irf()</a></code>).</li>
+<strong>Univariate, Multivariate, Exact MSM-AR &amp; MS-VAR Models</strong>: Fit univariate models with <code><a href="reference/ms_fit.html">ms_fit()</a></code>, multivariate Normal or Student-<em>t</em> systems with full/diagonal regime covariances and TVTP via <code><a href="reference/ms_fit_mv.html">ms_fit_mv()</a></code>, Krolzig-style MSI/MSA MS-AR &amp; MS-VAR systems and <strong>exact Hamilton (1989) MSM(<span class="math inline">\(k\)</span>)-AR(<span class="math inline">\(p\)</span>)</strong> models via <code>ms_var_fit(..., type = "MSM")</code>, and <strong>regime-dependent &amp; generalized Impulse Response Functions</strong> (<code><a href="reference/ms_irf.html">ms_irf()</a></code>).</li>
 <li>
 <strong>Flexible Distributions, Analytical Gradients, TVTP, Constraints &amp; Missing Data</strong>: Supports <code>"Normal"</code>, <code>"t"</code>, <code>"GED"</code>, and Fernández–Steel skewed innovations (<code>"sNormal"</code>, <code>"st"</code>, <code>"sGED"</code>), Time-Varying Transition Probabilities (<code>tvtp = ~ z1 + z2</code>) for both univariate and multivariate models, optional non-switching variance (<code>switching_sigma = FALSE</code>) and tail parameters (<code>switching_dist = FALSE</code>), fixed-parameter constraints (<code>const_coeff</code>), native <code>NA</code> handling in the Hamilton filter, <strong>exact analytical gradients via Fisher’s identity</strong> for <code>BFGS</code>/<code>nlminb</code> and Hessian/sandwich covariance, selectable optimizers (<code>"BFGS"</code>, <code>"Nelder-Mead"</code>, <code>"nlminb"</code>, <code>"EM"</code>, <code>"EM-BFGS"</code>), and Delta-method Hessian, OPG/BHHH, or Huber–White QML <strong>sandwich</strong> standard errors.</li>
 <li>
@@ -347,7 +347,7 @@
 </table>
 </div>
 <div class="section level3">
-<h3 id="id_2-end-to-end-mle-estimation-ms_fit_matrix-normal">2. End-to-End MLE Estimation (<code>ms_fit_matrix</code>, Normal)<a class="anchor" aria-label="anchor" href="#id_2-end-to-end-mle-estimation-ms_fit_matrix-normal"></a>
+<h3 id="id_2-end-to-end-mle-estimation-ms_fit-normal">2. End-to-End MLE Estimation (<code>ms_fit</code>, Normal)<a class="anchor" aria-label="anchor" href="#id_2-end-to-end-mle-estimation-ms_fit-normal"></a>
 </h3>
 <p>Includes parameter optimization, Kim smoothing, and Delta-method standard errors (median elapsed time over 3 runs):</p>
 <table class="table">
@@ -815,7 +815,7 @@ Reproducible benchmark code
 <h3 id="the-mean-equation">The Mean Equation<a class="anchor" aria-label="anchor" href="#the-mean-equation"></a>
 </h3>
 <p>The package supports general Markov switching regressions. Any observed explanatory variables—including intercepts, autoregressive lags, or exogenous covariates—can be supplied without modifying package code.</p>
-<p>The central control for switching effects is the <code>switching</code> formula in <code><a href="reference/ms_fit.html">ms_fit()</a></code> (or the indicator vector <code>S</code> in <code><a href="reference/ms_fit_matrix.html">ms_fit_matrix()</a></code>), whose entries are <code>1</code> for regime-switching coefficients and <code>0</code> for non-switching coefficients.</p>
+<p>The central control for switching effects is the <code>switching</code> formula in <code><a href="reference/ms_fit.html">ms_fit()</a></code> (or the indicator vector <code>S</code> in <code><a href="reference/ms_fit_mv.html">ms_fit_mv()</a></code> / <code><a href="reference/ms_simulate.html">ms_simulate()</a></code>), whose entries are <code>1</code> for regime-switching coefficients and <code>0</code> for non-switching coefficients.</p>
 <p>For example, with two explanatory variables <span class="math inline">\((x_{1,t}, x_{2,t})\)</span>:</p>
 <ul>
 <li>
@@ -879,7 +879,7 @@ Reproducible benchmark code
 <li>
 <strong>Keep models parsimonious</strong>: Avoid starting with large numbers of regimes (<span class="math inline">\(k &gt; 3\)</span>) and many predictors simultaneously. Parameter count grows rapidly with <span class="math inline">\(k\)</span> and the number of regressors, which increases the risk of converging to a local maximum.</li>
 <li>
-<strong>Use EM warm-starts and multi-start optimization</strong>: Markov switching log-likelihoods are often multimodal. Pass <code>optimizer = "EM-BFGS"</code> and <code>n_starts = 5</code> (or higher) to <code><a href="reference/ms_fit.html">ms_fit()</a></code> / <code><a href="reference/ms_fit_matrix.html">ms_fit_matrix()</a></code> to run multiple perturbed starting points and retain the highest log-likelihood solution.</li>
+<strong>Use EM warm-starts and multi-start optimization</strong>: Markov switching log-likelihoods are often multimodal. Pass <code>optimizer = "EM-BFGS"</code> and <code>n_starts = 5</code> (or higher) to <code><a href="reference/ms_fit.html">ms_fit()</a></code> to run multiple perturbed starting points and retain the highest log-likelihood solution.</li>
 </ol>
 </div>
 <div class="section level2">

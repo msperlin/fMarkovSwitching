@@ -160,7 +160,7 @@ set.seed(1990)
 eh_rows <- lapply(c("DEM", "FRF", "GBP"), function(ccy) {
   col <- tolower(ccy)
   y <- 100 * diff(log(fx_engel_hamilton[[col]]))
-  fit <- ms_fit_matrix(y, matrix(1, length(y), 1), S = 1, k = 2, n_starts = 8)
+  fit <- ms_fit(y ~ 1, data = data.frame(y = y), k = 2, n_starts = 8)
   ord <- order(fit@Coeff$indep_S[1, ], decreasing = TRUE)
   r <- eh_ref[[ccy]]
   data.frame(
@@ -229,7 +229,7 @@ knitr::kable(data.frame(
 |:-------------|---------:|-----------:|--------:|--------:|
 | Normal       | -1338.28 |          6 | 2688.56 | 2713.59 |
 | Student-t    | -1335.47 |          8 | 2686.95 | 2720.32 |
-| GED          | -1333.77 |          8 | 2683.54 | 2716.91 |
+| GED          | -1335.46 |          8 | 2686.92 | 2720.30 |
 
 Just as Turner, Startz & Nelson (1989) and Schaller & van Norden (1997)
 found on post-war US equities, a persistent low-volatility bull regime
@@ -254,10 +254,9 @@ g_gdp <- 100 * diff(log(us_macro$gdp))
 dates_gdp <- us_macro$date[-1]
 
 set.seed(1999)
-fit_kn <- ms_fit_matrix(
-  dep = g_gdp,
-  indep = matrix(1, nrow = length(g_gdp), ncol = 1),
-  S = 1,
+fit_kn <- ms_fit(
+  y ~ 1,
+  data = data.frame(y = g_gdp),
   k = 2,
   const_coeff = list(P = matrix(c(NA, NA, 0, 1), nrow = 2, ncol = 2)),
   init_prob = "first",
@@ -321,7 +320,7 @@ knitr::kable(data.frame(
 | Specification               |  logLik | Parameters |    AIC |    BIC |
 |:----------------------------|--------:|-----------:|-------:|-------:|
 | MSIH(2)-VAR(1) Full Cov     | -233.74 |         20 | 507.47 | 570.88 |
-| MSIH(2)-VAR(1) Diagonal Cov | -254.10 |         18 | 544.21 | 601.28 |
+| MSIH(2)-VAR(1) Diagonal Cov | -253.69 |         18 | 543.38 | 600.45 |
 
 The full-covariance `MSIH(2)-VAR(1)` strongly outperforms the diagonal
 specification on both AIC and BIC, capturing Okun’s-law negative

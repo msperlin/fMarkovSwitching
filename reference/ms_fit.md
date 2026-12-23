@@ -69,8 +69,9 @@ ms_fit(
 
 - const_coeff:
 
-  Optional named list of fixed parameter constraints (see
-  [`ms_fit_matrix()`](https://msperlin.github.io/markovswitch/reference/ms_fit_matrix.md)).
+  Optional named list of fixed parameter constraints (`indep_nS`,
+  `indep_S`, `sigma`, `v`, `K`, `P`) where `NA` entries are estimated
+  and numeric entries are held fixed.
 
 - init_prob:
 

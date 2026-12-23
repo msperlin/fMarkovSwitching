@@ -83,11 +83,11 @@ via `const_coeff`:
 
 data(dep)
 data(indep)
+df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
 
-fit_ged <- ms_fit_matrix(
-  dep = dep[1:150],
-  indep = indep[1:150, 1, drop = FALSE],
-  S = 1,
+fit_ged <- ms_fit(
+  y ~ 1,
+  data = df[1:150, ],
   k = 2,
   dist = "GED",
   optimizer = "nlminb"
@@ -97,18 +97,18 @@ summary(fit_ged)
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
 #> ! Optimization ended with convergence code 1
 #> • Observations: 150 | Regimes: 2 | Distribution: "GED"
-#> • Parameters: 8 | Log-Likelihood: 305.5287
-#> • AIC: -595.0574 | BIC: -570.9723
-#> • Expected regime durations: R1 = 2.57, R2 = 13.36 periods
+#> • Parameters: 8 | Log-Likelihood: 305.5288
+#> • AIC: -595.0576 | BIC: -570.9725
+#> • Expected regime durations: R1 = 2.57, R2 = 13.35 periods
 
 # Constrained estimation: fix Regime 1 transition column to (0.95, 0.05)
 const <- list(
   P = matrix(c(0.95, 0.05, NA, NA), nrow = 2, ncol = 2)
 )
-fit_const <- ms_fit_matrix(
-  dep = dep[1:150],
-  indep = indep[1:150, ],
-  S = c(1, 0, 0),
+fit_const <- ms_fit(
+  y ~ x1 + x2,
+  data = df[1:150, ],
+  switching = ~ 1,
   k = 2,
   const_coeff = const
 )
@@ -135,7 +135,7 @@ coeff_mv <- list(
   )
 )
 
-sim_mv <- ms_simulate_mv(nr = 150, coeff = coeff_mv, k = 2)
+sim_mv <- ms_simulate(nr = 150, coeff = coeff_mv, k = 2)
 fit_mv <- ms_fit_mv(sim_mv@dep, sim_mv@indep, S = coeff_mv$S, k = 2, diag_cov = FALSE)
 print(fit_mv)
 #> 

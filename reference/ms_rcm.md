@@ -37,7 +37,8 @@ A numeric scalar in `[0, 100]`.
 ``` r
 data(dep)
 data(indep)
-fit <- ms_fit_matrix(dep[1:150], indep[1:150, ], S = c(1, 0, 0), k = 2)
+df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
+fit <- ms_fit(y ~ x1 + x2, data = df[1:150, ], switching = ~ 1, k = 2)
 ms_rcm(fit)
 #> [1] 51.2993
 ```

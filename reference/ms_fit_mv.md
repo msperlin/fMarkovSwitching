@@ -120,7 +120,7 @@ coeff <- list(
   S_param = list(matrix(c(0.5, -0.5), 1, 2), matrix(c(-0.3, 0.4), 1, 2)),
   covMat = list(diag(c(0.04, 0.04)), diag(c(0.25, 0.25)))
 )
-sim <- ms_simulate_mv(nr = 150, coeff = coeff, k = 2)
+sim <- ms_simulate(nr = 150, coeff = coeff, k = 2)
 fit <- ms_fit_mv(sim@dep, sim@indep, S = coeff$S, k = 2, diag_cov = TRUE)
 print(fit)
 #> 

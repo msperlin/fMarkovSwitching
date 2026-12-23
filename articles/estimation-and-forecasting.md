@@ -13,18 +13,19 @@ data(indep)
 
 ## 1. Fitting a 2-State Normal Model
 
-We fit a 2-regime model on the first 200 observations where the first
-column (intercept) and error variance switch across regimes while the
-remaining two explanatory variables have non-switching slopes
-(`S = c(1, 0, 0)`):
+We fit a 2-regime model on the first 200 observations where the
+intercept and error variance switch across regimes (`switching = ~ 1`)
+while the remaining two explanatory variables have non-switching slopes:
 
 ``` r
 
 idx <- 200
-fit_norm <- ms_fit_matrix(
-  dep = dep[1:idx],
-  indep = indep[1:idx, ],
-  S = c(1, 0, 0),
+df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
+
+fit_norm <- ms_fit(
+  y ~ x1 + x2,
+  data = df[1:idx, ],
+  switching = ~ 1,
   k = 2,
   dist = "Normal"
 )
@@ -38,8 +39,8 @@ print(fit_norm)
 #> 
 #> ── Non-Switching Parameters ──
 #> 
-#> • Column 2: 0.4392 (SE = 0.0615, p = 0.000)
-#> • Column 3: 0.0235 (SE = 0.0767, p = 0.759)
+#> • x1 (col 2): 0.4392 (SE = 0.0615, p = 0.000)
+#> • x2 (col 3): 0.0235 (SE = 0.0767, p = 0.759)
 #> 
 #> ── Switching Parameters ──
 #> 
@@ -47,7 +48,7 @@ print(fit_norm)
 #> • Sigma: 0.0375 (SE = 0.0045)
 #> Regime 2
 #> • Sigma: 0.0183 (SE = 0.0018)
-#> consVec (col 1)
+#> (Intercept) (col 1)
 #> • Regime 1: -0.0047 (SE = 0.0050, p = 0.352)
 #> • Regime 2: 0.0029 (SE = 0.0020, p = 0.154)
 #> 
@@ -78,10 +79,10 @@ both models via information criteria:
 
 ``` r
 
-fit_t <- ms_fit_matrix(
-  dep = dep[1:idx],
-  indep = indep[1:idx, ],
-  S = c(1, 0, 0),
+fit_t <- ms_fit(
+  y ~ x1 + x2,
+  data = df[1:idx, ],
+  switching = ~ 1,
   k = 2,
   dist = "t"
 )
@@ -114,8 +115,7 @@ deviation:
 
 ``` r
 
-new_x_1 <- matrix(indep[idx + 1, ], nrow = 1)
-fc_1 <- ms_forecast(fit_norm, newdata = new_x_1, n_ahead = 1)
+fc_1 <- ms_forecast(fit_norm, newdata = df[idx + 1, , drop = FALSE], n_ahead = 1)
 fc_1
 #> $condMean
 #>              [,1]
@@ -135,8 +135,7 @@ rows:
 
 ``` r
 
-new_x_5 <- indep[(idx + 1):(idx + 5), , drop = FALSE]
-fc_5 <- predict(fit_norm, newdata = new_x_5, n_ahead = 5)
+fc_5 <- predict(fit_norm, newdata = df[(idx + 1):(idx + 5), ], n_ahead = 5)
 fc_5
 #> $condMean
 #>              [,1]

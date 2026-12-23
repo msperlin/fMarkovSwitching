@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">markovswitch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -95,16 +95,18 @@ ex-ante conditional mean and volatility forecasts.</p>
 <div class="section level2">
 <h2 id="fitting-a-2-state-normal-model">1. Fitting a 2-State Normal Model<a class="anchor" aria-label="anchor" href="#fitting-a-2-state-normal-model"></a>
 </h2>
-<p>We fit a 2-regime model on the first 200 observations where the first
-column (intercept) and error variance switch across regimes while the
-remaining two explanatory variables have non-switching slopes
-(<code>S = c(1, 0, 0)</code>):</p>
+<p>We fit a 2-regime model on the first 200 observations where the
+intercept and error variance switch across regimes
+(<code>switching = ~ 1</code>) while the remaining two explanatory
+variables have non-switching slopes:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">idx</span> <span class="op">&lt;-</span> <span class="fl">200</span></span>
-<span><span class="va">fit_norm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_fit_matrix.html">ms_fit_matrix</a></span><span class="op">(</span></span>
-<span>  dep <span class="op">=</span> <span class="va">dep</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="va">idx</span><span class="op">]</span>,</span>
-<span>  indep <span class="op">=</span> <span class="va">indep</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="va">idx</span>, <span class="op">]</span>,</span>
-<span>  S <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">dep</span><span class="op">)</span>, x1 <span class="op">=</span> <span class="va">indep</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, x2 <span class="op">=</span> <span class="va">indep</span><span class="op">[</span>, <span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit_norm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_fit.html">ms_fit</a></span><span class="op">(</span></span>
+<span>  <span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">df</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="va">idx</span>, <span class="op">]</span>,</span>
+<span>  switching <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span>,</span>
 <span>  k <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  dist <span class="op">=</span> <span class="st">"Normal"</span></span>
 <span><span class="op">)</span></span>
@@ -118,8 +120,8 @@ remaining two explanatory variables have non-switching slopes
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Non-Switching Parameters</span> ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Column 2: 0.4392 (SE = 0.0615, p = 0.000)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Column 3: 0.0235 (SE = 0.0767, p = 0.759)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> x1 (col 2): 0.4392 (SE = 0.0615, p = 0.000)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> x2 (col 3): 0.0235 (SE = 0.0767, p = 0.759)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Switching Parameters</span> ──</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -127,7 +129,7 @@ remaining two explanatory variables have non-switching slopes
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Sigma: 0.0375 (SE = 0.0045)</span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Regime 2</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Sigma: 0.0183 (SE = 0.0018)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">consVec (col 1)</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">(Intercept) (col 1)</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 1: -0.0047 (SE = 0.0050, p = 0.352)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 2: 0.0029 (SE = 0.0020, p = 0.154)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -155,10 +157,10 @@ remaining two explanatory variables have non-switching slopes
 regimes. We can switch the innovation distribution to <code>"t"</code>
 and compare both models via information criteria:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_fit_matrix.html">ms_fit_matrix</a></span><span class="op">(</span></span>
-<span>  dep <span class="op">=</span> <span class="va">dep</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="va">idx</span><span class="op">]</span>,</span>
-<span>  indep <span class="op">=</span> <span class="va">indep</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="va">idx</span>, <span class="op">]</span>,</span>
-<span>  S <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="va">fit_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_fit.html">ms_fit</a></span><span class="op">(</span></span>
+<span>  <span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">df</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="va">idx</span>, <span class="op">]</span>,</span>
+<span>  switching <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span>,</span>
 <span>  k <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  dist <span class="op">=</span> <span class="st">"t"</span></span>
 <span><span class="op">)</span></span>
@@ -189,8 +191,7 @@ and compare both models via information criteria:</p>
 compute a 1-step-ahead forecast for the conditional mean and conditional
 standard deviation:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">new_x_1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="va">indep</span><span class="op">[</span><span class="va">idx</span> <span class="op">+</span> <span class="fl">1</span>, <span class="op">]</span>, nrow <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">fc_1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_forecast.html">ms_forecast</a></span><span class="op">(</span><span class="va">fit_norm</span>, newdata <span class="op">=</span> <span class="va">new_x_1</span>, n_ahead <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">fc_1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_forecast.html">ms_forecast</a></span><span class="op">(</span><span class="va">fit_norm</span>, newdata <span class="op">=</span> <span class="va">df</span><span class="op">[</span><span class="va">idx</span> <span class="op">+</span> <span class="fl">1</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span>, n_ahead <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">fc_1</span></span>
 <span><span class="co">#&gt; $condMean</span></span>
 <span><span class="co">#&gt;              [,1]</span></span>
@@ -206,8 +207,7 @@ standard deviation:</p>
 <p>We can also forecast multiple horizons ahead using future covariate
 rows:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">new_x_5</span> <span class="op">&lt;-</span> <span class="va">indep</span><span class="op">[</span><span class="op">(</span><span class="va">idx</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">:</span><span class="op">(</span><span class="va">idx</span> <span class="op">+</span> <span class="fl">5</span><span class="op">)</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
-<span><span class="va">fc_5</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit_norm</span>, newdata <span class="op">=</span> <span class="va">new_x_5</span>, n_ahead <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">fc_5</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit_norm</span>, newdata <span class="op">=</span> <span class="va">df</span><span class="op">[</span><span class="op">(</span><span class="va">idx</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">:</span><span class="op">(</span><span class="va">idx</span> <span class="op">+</span> <span class="fl">5</span><span class="op">)</span>, <span class="op">]</span>, n_ahead <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">fc_5</span></span>
 <span><span class="co">#&gt; $condMean</span></span>
 <span><span class="co">#&gt;              [,1]</span></span>
