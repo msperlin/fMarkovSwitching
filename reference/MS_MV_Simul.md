@@ -1,7 +1,7 @@
 # S7 Class for Simulated Multivariate Markov Switching Processes
 
 Represents the output of
-[`ms_simulate_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_simulate_mv.md).
+[`ms_simulate_mv()`](https://msperlin.github.io/markovswitch/reference/ms_simulate_mv.md).
 
 ## Usage
 

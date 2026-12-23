@@ -1,9 +1,9 @@
 # S7 Class for `MS_Model` Summaries
 
 Returned by [`summary()`](https://rdrr.io/r/base/summary.html) on an
-[MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md)
+[MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
 or
-[MS_MV_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_MV_Model.md)
+[MS_MV_Model](https://msperlin.github.io/markovswitch/reference/MS_MV_Model.md)
 object.
 
 ## Usage

@@ -4,7 +4,7 @@ Performs a recursive expanding-window or fixed-length rolling-window
 out-of-sample evaluation of a univariate Markov switching regression
 model. Re-estimates parameters every `refit_every` observations and
 updates state probabilities in real time via
-[`ms_filter()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_filter.md)
+[`ms_filter()`](https://msperlin.github.io/markovswitch/reference/ms_filter.md)
 between refits. Computes 1-step-ahead point forecasts, Value-at-Risk
 (VaR), Expected Shortfall (ES), predictive log scores, Kupiec (1995) and
 Christoffersen (1998) VaR backtests, and optional Diebold-Mariano (1995)
@@ -38,7 +38,7 @@ ms_backtest(
 - formula:
 
   A two-sided model formula (see
-  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)).
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)).
 
 - data:
 
@@ -47,12 +47,12 @@ ms_backtest(
 - switching:
 
   Optional switching specification passed to
-  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md).
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md).
 
 - tvtp:
 
   Optional TVTP formula passed to
-  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md).
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md).
 
 - k:
 
@@ -61,7 +61,7 @@ ms_backtest(
 - dist:
 
   Error distribution passed to
-  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md).
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md).
 
 - window_type:
 
@@ -78,7 +78,7 @@ ms_backtest(
   the model parameters (default `1L`). Values `> 1` accelerate long
   backtests by freezing parameters between refits and updating state
   probabilities via
-  [`ms_filter()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_filter.md).
+  [`ms_filter()`](https://msperlin.github.io/markovswitch/reference/ms_filter.md).
 
 - var_level:
 
@@ -94,7 +94,7 @@ ms_backtest(
 - optimizer:
 
   Optimization algorithm passed to
-  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)
   (default `"BFGS"`).
 
 - n_starts:
@@ -108,7 +108,7 @@ ms_backtest(
 - ...:
 
   Additional arguments passed to
-  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md).
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md).
 
 ## Value
 

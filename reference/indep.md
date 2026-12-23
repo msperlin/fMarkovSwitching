@@ -2,7 +2,7 @@
 
 A numeric matrix with 1000 rows and 3 columns representing explanatory
 variables (an intercept column `consVec` and two covariates) paired with
-[dep](https://msperlin.github.io/fMarkovSwitching/reference/dep.md).
+[dep](https://msperlin.github.io/markovswitch/reference/dep.md).
 
 ## Usage
 
@@ -16,7 +16,7 @@ A numeric matrix with 1000 rows and 3 columns.
 
 ## Source
 
-Simulated data bundled with `fMarkovSwitching`.
+Simulated data bundled with `markovswitch`.
 
 ## Examples
 

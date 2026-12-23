@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Introduction to Markov Switching Models • fMarkovSwitching</title>
+<title>Introduction to Markov Switching Models • markovswitch</title>
 <!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
   window.MathJax = {
     chtml: {
@@ -23,7 +23,7 @@
 
     <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
 
-    <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
+    <a class="navbar-brand me-2" href="../index.html">markovswitch</a>
 
     <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
@@ -42,7 +42,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Start Here</h6></li>
     <li><a class="dropdown-item" href="../articles/markov-switching-models.html">Introduction to Markov Switching Models</a></li>
-    <li><a class="dropdown-item" href="../articles/introduction.html">Introduction to fMarkovSwitching</a></li>
+    <li><a class="dropdown-item" href="../articles/introduction.html">Introduction to markovswitch</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core Workflows</h6></li>
     <li><a class="dropdown-item" href="../articles/estimation-and-forecasting.html">Estimation and Forecasting with Normal and Student-t Regimes</a></li>
@@ -62,7 +62,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/msperlin/fMarkovSwitching/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/msperlin/markovswitch/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -79,7 +79,7 @@
       <h1>Introduction to Markov Switching Models</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/msperlin/fMarkovSwitching/blob/main/vignettes/markov-switching-models.Rmd" class="external-link"><code>vignettes/markov-switching-models.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/msperlin/markovswitch/blob/main/vignettes/markov-switching-models.Rmd" class="external-link"><code>vignettes/markov-switching-models.Rmd</code></a></small>
       <div class="d-none name"><code>markov-switching-models.Rmd</code></div>
     </div>
 
@@ -118,12 +118,12 @@ time directly from the data.</p>
 <h2 id="seeing-regimes-in-real-data">Seeing Regimes in Real Data<a class="anchor" aria-label="anchor" href="#seeing-regimes-in-real-data"></a>
 </h2>
 <p>Before looking at any equations, consider monthly S&amp;P 500 returns
-from 1950 to 1989 (bundled in <code>fMarkovSwitching</code> as
+from 1950 to 1989 (bundled in <code>markovswitch</code> as
 <code>sp500_monthly</code>). A simple 2-regime model separates the
 series into a calm regime and a high-volatility regime
 automatically:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/fMarkovSwitching/">fMarkovSwitching</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/markovswitch/">markovswitch</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">sp500_monthly</span><span class="op">)</span></span>
 <span></span>
@@ -197,7 +197,7 @@ which regime <span class="math inline">\(j\)</span> prevailed
 yesterday:</p>
 <p><span class="math display">\[p_{ij} = \Pr(S_t = i \mid S_{t-1} =
 j)\]</span></p>
-<p>These probabilities are collected in the <span class="math inline">\(k \times k\)</span> transition matrix <span class="math inline">\(P\)</span> (in <code>fMarkovSwitching</code>, each
+<p>These probabilities are collected in the <span class="math inline">\(k \times k\)</span> transition matrix <span class="math inline">\(P\)</span> (in <code>markovswitch</code>, each
 <strong>column</strong> sums to 1):</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">fit</span><span class="op">@</span><span class="va">Coeff</span><span class="op">$</span><span class="va">P</span>, <span class="fl">3</span><span class="op">)</span></span>
@@ -229,7 +229,7 @@ leading indicators (such as yield-curve slopes or credit spreads).</p>
 </h2>
 <p>Because <span class="math inline">\(S_t\)</span> is unobserved,
 estimation relies on three classic algorithms (all implemented in C
-inside <code>fMarkovSwitching</code>):</p>
+inside <code>markovswitch</code>):</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>Hamilton Filter (<code>fit@filtProb</code>)</strong>: Walks
@@ -364,7 +364,7 @@ with TVTP covariates.</li>
 <td>The system <strong>repeatedly</strong> alternates between 2–4
 distinct states (mean, slopes, and/or volatility)</td>
 <td><strong>Markov switching model
-(<code>fMarkovSwitching</code>)</strong></td>
+(<code>markovswitch</code>)</strong></td>
 </tr>
 </tbody>
 </table>
@@ -399,21 +399,21 @@ shine, head to the hands-on walkthroughs:</p>
 <ul>
 <li>
 <strong>Package quick start</strong>:
-<code><a href="../articles/introduction.html">vignette("introduction", package = "fMarkovSwitching")</a></code>
+<code><a href="../articles/introduction.html">vignette("introduction", package = "markovswitch")</a></code>
 </li>
 <li>
 <strong>Normal &amp; Student-<em>t</em> estimation and
 forecasting</strong>:
-<code><a href="../articles/estimation-and-forecasting.html">vignette("estimation-and-forecasting", package = "fMarkovSwitching")</a></code>
+<code><a href="../articles/estimation-and-forecasting.html">vignette("estimation-and-forecasting", package = "markovswitch")</a></code>
 </li>
 <li>
 <strong>Model selection &amp; diagnostics</strong>:
-<code><a href="../articles/diagnostics-and-selection.html">vignette("diagnostics-and-selection", package = "fMarkovSwitching")</a></code>
+<code><a href="../articles/diagnostics-and-selection.html">vignette("diagnostics-and-selection", package = "markovswitch")</a></code>
 </li>
 <li>
 <strong>Classic empirical replications (Hamilton 1989, Engel &amp;
 Hamilton 1990, Krolzig 1997, Ang &amp; Bekaert 2002)</strong>:
-<code><a href="../articles/literature-replications.html">vignette("literature-replications", package = "fMarkovSwitching")</a></code>
+<code><a href="../articles/literature-replications.html">vignette("literature-replications", package = "markovswitch")</a></code>
 </li>
 </ul>
 </div>

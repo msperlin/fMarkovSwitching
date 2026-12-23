@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Computational Performance &amp; Cross-Package Speed Benchmarks • fMarkovSwitching</title>
+<title>Computational Performance &amp; Cross-Package Speed Benchmarks • markovswitch</title>
 <!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
   window.MathJax = {
     chtml: {
@@ -23,7 +23,7 @@
 
     <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
 
-    <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
+    <a class="navbar-brand me-2" href="../index.html">markovswitch</a>
 
     <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
@@ -42,7 +42,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Start Here</h6></li>
     <li><a class="dropdown-item" href="../articles/markov-switching-models.html">Introduction to Markov Switching Models</a></li>
-    <li><a class="dropdown-item" href="../articles/introduction.html">Introduction to fMarkovSwitching</a></li>
+    <li><a class="dropdown-item" href="../articles/introduction.html">Introduction to markovswitch</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core Workflows</h6></li>
     <li><a class="dropdown-item" href="../articles/estimation-and-forecasting.html">Estimation and Forecasting with Normal and Student-t Regimes</a></li>
@@ -62,7 +62,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/msperlin/fMarkovSwitching/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/msperlin/markovswitch/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -79,7 +79,7 @@
       <h1>Computational Performance &amp; Cross-Package Speed Benchmarks</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/msperlin/fMarkovSwitching/blob/main/vignettes/benchmarks.Rmd" class="external-link"><code>vignettes/benchmarks.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/msperlin/markovswitch/blob/main/vignettes/benchmarks.Rmd" class="external-link"><code>vignettes/benchmarks.Rmd</code></a></small>
       <div class="d-none name"><code>benchmarks.Rmd</code></div>
     </div>
 
@@ -93,8 +93,7 @@ become a major bottleneck for long time series, multi-start
 optimization, bootstrap likelihood-ratio tests
 (<code><a href="../reference/ms_lr_test.html">ms_lr_test()</a></code>), and rolling out-of-sample backtests
 (<code><a href="../reference/ms_backtest.html">ms_backtest()</a></code>).</p>
-<p><code>fMarkovSwitching</code> addresses this with two design
-choices:</p>
+<p><code>markovswitch</code> addresses this with two design choices:</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>Zero-dependency pure-C core</strong>
@@ -123,7 +122,7 @@ log-likelihood matrices across <span class="math inline">\(T \in \{500,
 2{,}000, 10{,}000, 50{,}000\}\)</span> and <span class="math inline">\(k
 \in \{2, 3\}\)</span>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/fMarkovSwitching/">fMarkovSwitching</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/markovswitch/">markovswitch</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">hamilton_filter_r</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">log_lik</span>, <span class="va">P</span>, <span class="va">init_prob</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">nr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">log_lik</span><span class="op">)</span></span>
@@ -153,7 +152,7 @@ log-likelihood matrices across <span class="math inline">\(T \in \{500,
 <span>    <span class="va">reps_c</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">T_len</span> <span class="op">&lt;=</span> <span class="fl">2000L</span><span class="op">)</span> <span class="fl">200L</span> <span class="kw">else</span> <span class="fl">20L</span></span>
 <span>    <span class="va">reps_r</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">T_len</span> <span class="op">&lt;=</span> <span class="fl">2000L</span><span class="op">)</span> <span class="fl">10L</span> <span class="kw">else</span> <span class="fl">3L</span></span>
 <span>    <span class="va">t_c</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span></span>
-<span>      <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">reps_c</span><span class="op">)</span><span class="op">)</span> <span class="fu">fMarkovSwitching</span><span class="fu">:::</span><span class="fu">hamilton_filter_cpp</span><span class="op">(</span><span class="va">ll_mat</span>, <span class="va">P</span>, <span class="va">ip</span><span class="op">)</span></span>
+<span>      <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">reps_c</span><span class="op">)</span><span class="op">)</span> <span class="fu">markovswitch</span><span class="fu">:::</span><span class="fu">hamilton_filter_cpp</span><span class="op">(</span><span class="va">ll_mat</span>, <span class="va">P</span>, <span class="va">ip</span><span class="op">)</span></span>
 <span>    <span class="op">)</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">1000</span> <span class="op">/</span> <span class="va">reps_c</span></span>
 <span>    <span class="va">t_r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span></span>
 <span>      <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">reps_r</span><span class="op">)</span><span class="op">)</span> <span class="fu">hamilton_filter_r</span><span class="op">(</span><span class="va">ll_mat</span>, <span class="va">P</span>, <span class="va">ip</span><span class="op">)</span></span>
@@ -240,7 +239,7 @@ sample sizes, filtering <span class="math inline">\(T =
 2\)</span> in <strong>5.75 ms</strong>.</p>
 </div>
 <div class="section level2">
-<h2 id="optimizers-inside-fmarkovswitching">2. Optimizers Inside <code>fMarkovSwitching</code><a class="anchor" aria-label="anchor" href="#optimizers-inside-fmarkovswitching"></a>
+<h2 id="optimizers-inside-markovswitch">2. Optimizers Inside <code>markovswitch</code><a class="anchor" aria-label="anchor" href="#optimizers-inside-markovswitch"></a>
 </h2>
 <p>Users can choose between closed-form Baum–Welch <code>"EM"</code>,
 analytical-gradient <code>"BFGS"</code>, or hybrid
@@ -331,9 +330,9 @@ probabilities and Delta-method Hessian standard errors:</p>
 <div class="section level2">
 <h2 id="cross-package-speed-comparison-on-cran">3. Cross-Package Speed Comparison on CRAN<a class="anchor" aria-label="anchor" href="#cross-package-speed-comparison-on-cran"></a>
 </h2>
-<p>To contextualize <code>fMarkovSwitching</code> within the R
-ecosystem, we benchmarked a simple <span class="math inline">\(k\)</span>-regime Normal switching
-mean-and-variance model:</p>
+<p>To contextualize <code>markovswitch</code> within the R ecosystem, we
+benchmarked a simple <span class="math inline">\(k\)</span>-regime
+Normal switching mean-and-variance model:</p>
 <p><span class="math display">\[y_t = \mu_{S_t} + \sigma_{S_t}
 \varepsilon_t, \qquad \varepsilon_t \sim \mathcal{N}(0, 1), \qquad S_t
 \in \{1, \dots, k\}\]</span></p>
@@ -344,23 +343,23 @@ AMD Ryzen 3 5400U (Linux, R 4.6.2, GCC 16.2, median elapsed time over 3
 runs, single-threaded; single run for
 <code>MSwM</code>/<code>MSGARCH</code> at <span class="math inline">\(T
 = 10{,}000, k \ge 3\)</span>).</p>
-<table class="table">
+<table style="width:100%;" class="table">
 <colgroup>
 <col width="1%">
 <col width="3%">
-<col width="16%">
-<col width="17%">
-<col width="12%">
-<col width="8%">
-<col width="11%">
+<col width="14%">
 <col width="15%">
 <col width="12%">
+<col width="9%">
+<col width="12%">
+<col width="16%">
+<col width="13%">
 </colgroup>
 <thead><tr class="header">
 <th align="right">k</th>
 <th align="right">T</th>
-<th align="right">fMarkovSwitching (EM, ms)</th>
-<th align="right">fMarkovSwitching (BFGS, ms)</th>
+<th align="right">markovswitch (EM, ms)</th>
+<th align="right">markovswitch (BFGS, ms)</th>
 <th align="right">depmixS4 1.5.4 (ms)</th>
 <th align="right">MSwM 1.5 (ms)</th>
 <th align="right">MSGARCH 2.51* (ms)</th>
@@ -480,7 +479,7 @@ runs, single-threaded; single run for
 <p>For transparent and reproducible benchmarking:</p>
 <ol style="list-style-type: decimal">
 <li>
-<strong>Exact model equivalence (<code>fMarkovSwitching</code>,
+<strong>Exact model equivalence (<code>markovswitch</code>,
 <code>depmixS4</code>, <code>MSwM</code>)</strong>: All three packages
 estimate the exact same <span class="math inline">\(k\)</span>-regime
 Normal switching mean-and-variance model (<span class="math inline">\(y_t = \mu_{S_t} +
@@ -489,13 +488,12 @@ convergence criteria on a single CPU thread
 (<code>parallelization = FALSE</code> in <code>MSwM</code>), and
 converge to the same maximized log-likelihood (modulo a ~0.5 difference
 at <span class="math inline">\(t = 1\)</span> because
-<code>fMarkovSwitching</code> uses ergodic initial state probabilities
-<span class="math inline">\(\pi_0\)</span> by default whereas
+<code>markovswitch</code> uses ergodic initial state probabilities <span class="math inline">\(\pi_0\)</span> by default whereas
 <code>depmixS4</code> estimates <span class="math inline">\(\pi_0\)</span> as a free parameter).</li>
 <li>
 <strong>Standard error computation</strong>: Both
-<code>fMarkovSwitching</code> and <code>MSwM</code> compute Hessian
-standard errors <em>inside</em> the timed call, whereas
+<code>markovswitch</code> and <code>MSwM</code> compute Hessian standard
+errors <em>inside</em> the timed call, whereas
 <code>depmixS4::fit()</code> does not compute standard errors by default
 (requiring a separate <code>standardError()</code> call). Thus the
 reported speedup over <code>depmixS4</code> is conservative.</li>
@@ -525,7 +523,7 @@ convergence error (shown as <code>---</code> in the table).</li>
 <code>MSwM</code>, <code>depmixS4</code>, and <code>MSGARCH</code> from
 CRAN):</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/fMarkovSwitching/">fMarkovSwitching</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/markovswitch/">markovswitch</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">MSwM</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://depmix.github.io/" class="external-link">depmixS4</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/keblu/MSGARCH" class="external-link">MSGARCH</a></span><span class="op">)</span></span>

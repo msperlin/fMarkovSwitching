@@ -1,6 +1,6 @@
-# fMarkovSwitching
+# markovswitch
 
-`fMarkovSwitching` provides maximum likelihood and EM estimation,
+`markovswitch` provides maximum likelihood and EM estimation,
 simulation, diagnostics, and forecasting for univariate, multivariate,
 and autoregressive (MS-AR / MS-VAR) Markov switching regression models
 in R.
@@ -13,7 +13,7 @@ decoding, unconstrained optimization, multi-step density/risk
 forecasting, and `cli`-formatted diagnostics.
 
 **Documentation & pkgdown site:**
-<https://msperlin.github.io/fMarkovSwitching/>
+<https://msperlin.github.io/markovswitch/>
 
 ## Installation
 
@@ -22,10 +22,10 @@ Install the development version from GitHub:
 ``` r
 
 # Using pak (recommended)
-pak::pak("msperlin/fMarkovSwitching")
+pak::pak("msperlin/markovswitch")
 
 # Or using remotes
-remotes::install_github("msperlin/fMarkovSwitching")
+remotes::install_github("msperlin/markovswitch")
 ```
 
 ## Quick Start
@@ -37,7 +37,7 @@ is the low-volatility (“bull”) state and Regime 2 is the high-volatility
 
 ``` r
 
-library(fMarkovSwitching)
+library(markovswitch)
 
 data(sp500_monthly)
 
@@ -90,13 +90,13 @@ customize the model:
 
 | Task | Functions |
 |----|----|
-| **Estimate a model** | [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md) (formula), [`ms_fit_matrix()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_matrix.md) (matrix), [`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md) (MSI/MSM MS-AR & MS-VAR), [`ms_fit_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_mv.md) (multivariate) |
-| **Select \\k\\ & distribution** | [`ms_select()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_select.md) (AIC, BIC, HQIC, ICL grid), [`anova()`](https://rdrr.io/r/stats/anova.html) (model comparison) |
+| **Estimate a model** | [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md) (formula), [`ms_fit_matrix()`](https://msperlin.github.io/markovswitch/reference/ms_fit_matrix.md) (matrix), [`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md) (MSI/MSM MS-AR & MS-VAR), [`ms_fit_mv()`](https://msperlin.github.io/markovswitch/reference/ms_fit_mv.md) (multivariate) |
+| **Select \\k\\ & distribution** | [`ms_select()`](https://msperlin.github.io/markovswitch/reference/ms_select.md) (AIC, BIC, HQIC, ICL grid), [`anova()`](https://rdrr.io/r/stats/anova.html) (model comparison) |
 | **Inspect & visualize** | [`print()`](https://rdrr.io/r/base/print.html), [`summary()`](https://rdrr.io/r/base/summary.html), [`coef()`](https://rdrr.io/r/stats/coef.html), [`confint()`](https://rdrr.io/r/stats/confint.html), [`vcov()`](https://rdrr.io/r/stats/vcov.html), [`sigma()`](https://rdrr.io/r/stats/sigma.html), [`formula()`](https://rdrr.io/r/stats/formula.html), [`terms()`](https://rdrr.io/r/stats/terms.html), [`update()`](https://rdrr.io/r/stats/update.html), [`fitted()`](https://rdrr.io/r/stats/fitted.values.html), [`residuals()`](https://rdrr.io/r/stats/residuals.html), [`plot()`](https://rdrr.io/r/graphics/plot.default.html), [`ggplot2::autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html), [`generics::tidy()`](https://generics.r-lib.org/reference/tidy.html), [`generics::glance()`](https://generics.r-lib.org/reference/glance.html), [`generics::augment()`](https://generics.r-lib.org/reference/augment.html) |
-| **Diagnose & test** | [`ms_rcm()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_rcm.md) (regime sharpness), [`ms_pit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_pit.md) (density calibration), [`ms_spec_tests()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_spec_tests.md) (autocorrelation/ARCH/Markov), [`ms_lr_test()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_lr_test.md) (bootstrap LR test), [`ms_order_regimes()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_order_regimes.md) |
-| **Decode & filter** | [`ms_viterbi()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_viterbi.md) (most likely state sequence), [`ms_filter()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_filter.md) (out-of-sample filtering on frozen parameters) |
-| **Forecast, IRF & backtest** | [`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md) / [`predict()`](https://rdrr.io/r/stats/predict.html) (mean, volatility, quantiles, VaR, ES), [`ms_forecast_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast_mv.md), [`ms_irf()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_irf.md) (regime-dependent & generalized IRFs), [`ms_score()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_score.md) (LogS, CRPS, RMSE, MAE), [`ms_backtest()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_backtest.md) (rolling/expanding VaR/ES & DM/AG tests) |
-| **Simulate** | [`ms_simulate()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_simulate.md), [`ms_simulate_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_simulate_mv.md), [`simulate()`](https://rdrr.io/r/stats/simulate.html) (from fitted models) |
+| **Diagnose & test** | [`ms_rcm()`](https://msperlin.github.io/markovswitch/reference/ms_rcm.md) (regime sharpness), [`ms_pit()`](https://msperlin.github.io/markovswitch/reference/ms_pit.md) (density calibration), [`ms_spec_tests()`](https://msperlin.github.io/markovswitch/reference/ms_spec_tests.md) (autocorrelation/ARCH/Markov), [`ms_lr_test()`](https://msperlin.github.io/markovswitch/reference/ms_lr_test.md) (bootstrap LR test), [`ms_order_regimes()`](https://msperlin.github.io/markovswitch/reference/ms_order_regimes.md) |
+| **Decode & filter** | [`ms_viterbi()`](https://msperlin.github.io/markovswitch/reference/ms_viterbi.md) (most likely state sequence), [`ms_filter()`](https://msperlin.github.io/markovswitch/reference/ms_filter.md) (out-of-sample filtering on frozen parameters) |
+| **Forecast, IRF & backtest** | [`ms_forecast()`](https://msperlin.github.io/markovswitch/reference/ms_forecast.md) / [`predict()`](https://rdrr.io/r/stats/predict.html) (mean, volatility, quantiles, VaR, ES), [`ms_forecast_mv()`](https://msperlin.github.io/markovswitch/reference/ms_forecast_mv.md), [`ms_irf()`](https://msperlin.github.io/markovswitch/reference/ms_irf.md) (regime-dependent & generalized IRFs), [`ms_score()`](https://msperlin.github.io/markovswitch/reference/ms_score.md) (LogS, CRPS, RMSE, MAE), [`ms_backtest()`](https://msperlin.github.io/markovswitch/reference/ms_backtest.md) (rolling/expanding VaR/ES & DM/AG tests) |
+| **Simulate** | [`ms_simulate()`](https://msperlin.github.io/markovswitch/reference/ms_simulate.md), [`ms_simulate_mv()`](https://msperlin.github.io/markovswitch/reference/ms_simulate_mv.md), [`simulate()`](https://rdrr.io/r/stats/simulate.html) (from fitted models) |
 
 ## Key Concepts for New Users
 
@@ -124,7 +124,7 @@ customize the model:
 - **Label switching**: Regime numbering is arbitrary in mixture models
   (Regime 1 and Regime 2 can swap across runs). Pass
   `sort_regimes = "sigma"` (or `"indep_S"`, `"duration"`) to
-  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md),
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md),
   or call `ms_order_regimes(fit, by = "sigma")` afterward.
 - **Transition matrix convention**: `fit@Coeff$P` is
   **column-stochastic**, meaning \\p\_{ij} = \Pr(S_t = i \mid S\_{t-1} =
@@ -160,17 +160,17 @@ customize the model:
   and `generics` methods (`tidy()`, `glance()`, `augment()`).
 - **Univariate, Multivariate, Exact MSM-AR & MS-VAR Models**: Fit
   univariate models with
-  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)
   /
-  [`ms_fit_matrix()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_matrix.md),
+  [`ms_fit_matrix()`](https://msperlin.github.io/markovswitch/reference/ms_fit_matrix.md),
   multivariate Normal or Student-*t* systems with full/diagonal regime
   covariances and TVTP via
-  [`ms_fit_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_mv.md),
+  [`ms_fit_mv()`](https://msperlin.github.io/markovswitch/reference/ms_fit_mv.md),
   Krolzig-style MSI/MSA MS-AR & MS-VAR systems and **exact
   Hamilton (1989) MSM(\\k\\)-AR(\\p\\)** models via
   `ms_var_fit(..., type = "MSM")`, and **regime-dependent & generalized
   Impulse Response Functions**
-  ([`ms_irf()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_irf.md)).
+  ([`ms_irf()`](https://msperlin.github.io/markovswitch/reference/ms_irf.md)).
 - **Flexible Distributions, Analytical Gradients, TVTP, Constraints &
   Missing Data**: Supports `"Normal"`, `"t"`, `"GED"`, and
   Fernández–Steel skewed innovations (`"sNormal"`, `"st"`, `"sGED"`),
@@ -187,40 +187,40 @@ customize the model:
   ergodic initialization, native `NA` propagation, and full \\t = 1
   \dots T\\ likelihood), backward Kim (1994) smoother, log-space
   **Viterbi decoder**
-  ([`ms_viterbi()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_viterbi.md)),
+  ([`ms_viterbi()`](https://msperlin.github.io/markovswitch/reference/ms_viterbi.md)),
   TVTP filter/smoother, univariate (symmetric & skewed), MVN, and MV
   Student-*t* log-densities, and Markov state simulator implemented in
   pure C (`src/hamilton_filter.c`) with zero external build
   dependencies.
 - **Model Selection & Diagnostics**: Automated model selection grids
-  ([`ms_select()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_select.md))
+  ([`ms_select()`](https://msperlin.github.io/markovswitch/reference/ms_select.md))
   ranking `k = 1:K` and distributions by AIC, BIC, HQIC, and **ICL**
   (Integrated Completed Likelihood); Ang & Bekaert’s (2002) Regime
   Classification Measure
-  ([`ms_rcm()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_rcm.md));
+  ([`ms_rcm()`](https://msperlin.github.io/markovswitch/reference/ms_rcm.md));
   parametric bootstrap Likelihood Ratio Test
-  ([`ms_lr_test()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_lr_test.md));
+  ([`ms_lr_test()`](https://msperlin.github.io/markovswitch/reference/ms_lr_test.md));
   1-step-ahead **PIT density calibration**
-  ([`ms_pit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_pit.md));
+  ([`ms_pit()`](https://msperlin.github.io/markovswitch/reference/ms_pit.md));
   Hamilton (1996) & Ljung–Box **specification tests**
-  ([`ms_spec_tests()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_spec_tests.md));
+  ([`ms_spec_tests()`](https://msperlin.github.io/markovswitch/reference/ms_spec_tests.md));
   regime ordering
-  ([`ms_order_regimes()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_order_regimes.md));
+  ([`ms_order_regimes()`](https://msperlin.github.io/markovswitch/reference/ms_order_regimes.md));
   and optional parallel multi-start estimation (`n_starts`,
   `parallel = TRUE`).
 - **Real-Time Filtering, Tail Risk & Out-of-Sample Backtesting**:
   Out-of-sample filtering on frozen parameters via
-  [`ms_filter()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_filter.md);
+  [`ms_filter()`](https://msperlin.github.io/markovswitch/reference/ms_filter.md);
   1-step and *h*-step ahead conditional mean, Law-of-Total-Variance
   volatility/covariance, regime probabilities, **predictive mixture
   quantiles**, **Value-at-Risk (VaR)**, and **Expected Shortfall (ES)**
   via
-  [`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md);
+  [`ms_forecast()`](https://msperlin.github.io/markovswitch/reference/ms_forecast.md);
   out-of-sample **Log Predictive Score & CRPS** via
-  [`ms_score()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_score.md);
+  [`ms_score()`](https://msperlin.github.io/markovswitch/reference/ms_score.md);
   rolling/expanding-window backtesting with Kupiec, Christoffersen,
   Diebold–Mariano & Amisano–Giacomini tests via
-  [`ms_backtest()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_backtest.md);
+  [`ms_backtest()`](https://msperlin.github.io/markovswitch/reference/ms_backtest.md);
   and automatic `Date`/`ts`/`xts` time-index preservation with
   NBER-style recession/regime shading
   (`autoplot(fit, type = "regimes")`).
@@ -234,7 +234,7 @@ Measured on an AMD Ryzen 3 5400U (Linux, R 4.6.2, GCC 16.2):
 
 ### 1. Hamilton Filter: Pure C vs. Pure R Loop
 
-| Sample Size (\\T\\) | Regimes (\\k\\) | Pure C (`fMarkovSwitching`) | Pure R Loop | Speedup |
+| Sample Size (\\T\\) | Regimes (\\k\\) | Pure C (`markovswitch`) | Pure R Loop | Speedup |
 |---:|---:|---:|---:|---:|
 | 500 | 2 | **0.06 ms** | 4.80 ms | **80x** |
 | 500 | 3 | **0.09 ms** | 4.30 ms | **48x** |
@@ -271,7 +271,7 @@ Fitting the same \\k\\-regime Normal switching mean-and-variance model
 4\\\\) on identical simulated series (median elapsed time over 3 runs;
 single run for `MSwM`/`MSGARCH` at \\T = 10{,}000, k \ge 3\\):
 
-| Regimes (\\k\\) | Sample Size (\\T\\) | `fMarkovSwitching` (`EM`) | `fMarkovSwitching` (`BFGS`) | `depmixS4` (1.5.4) | `MSwM` (1.5) | `MSGARCH` (2.51)\* | Speedup vs. `depmixS4` | Speedup vs. `MSwM` |
+| Regimes (\\k\\) | Sample Size (\\T\\) | `markovswitch` (`EM`) | `markovswitch` (`BFGS`) | `depmixS4` (1.5.4) | `MSwM` (1.5) | `MSGARCH` (2.51)\* | Speedup vs. `depmixS4` | Speedup vs. `MSwM` |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 2 | 500 | **19 ms** | **25 ms** | 268 ms | 1,418 ms | 704 ms | **14x** / **11x** | **75x** / **57x** |
 | 2 | 2,000 | **38 ms** | **51 ms** | 333 ms | 4,943 ms | 1,986 ms | **9x** / **7x** | **130x** / **97x** |
@@ -283,15 +283,15 @@ single run for `MSwM`/`MSGARCH` at \\T = 10{,}000, k \ge 3\\):
 | 4 | 2,000 | **269 ms** | **290 ms** | 1,737 ms | 10,587 ms | —† | **6x** / **6x** | **39x** / **37x** |
 | 4 | 10,000 | **953 ms** | **1,774 ms** | 8,782 ms | 52,788 ms | 40,231 ms | **9x** / **5x** | **55x** / **30x** |
 
-> **Fairness & Model-Equivalence Note**: `fMarkovSwitching`, `depmixS4`,
-> and `MSwM` all estimate the **exact same** \\k\\-regime Normal
-> switching mean-and-variance model (\\y_t = \mu\_{S_t} +
+> **Fairness & Model-Equivalence Note**: `markovswitch`, `depmixS4`, and
+> `MSwM` all estimate the **exact same** \\k\\-regime Normal switching
+> mean-and-variance model (\\y_t = \mu\_{S_t} +
 > \sigma\_{S_t}\varepsilon_t\\) using each package’s default convergence
 > settings on a single CPU thread (`parallelization = FALSE` for
 > `MSwM`), and converge to the same maximized log-likelihood (modulo a
-> ~0.5 difference at \\t = 1\\ because `fMarkovSwitching` uses ergodic
+> ~0.5 difference at \\t = 1\\ because `markovswitch` uses ergodic
 > initial probabilities by default whereas `depmixS4` estimates
-> \\\pi_0\\ freely). Both `fMarkovSwitching` and `MSwM` compute Hessian
+> \\\pi_0\\ freely). Both `markovswitch` and `MSwM` compute Hessian
 > standard errors inside the timed call, whereas `depmixS4::fit()` does
 > not compute standard errors by default.
 >
@@ -308,7 +308,7 @@ Reproducible benchmark code
 
 ``` r
 
-library(fMarkovSwitching)
+library(markovswitch)
 library(MSwM)
 library(depmixS4)
 library(MSGARCH)
@@ -350,7 +350,7 @@ for (k in c(2L, 3L, 4L)) {
 
 ## Comparison with Other R Packages
 
-| Feature | `fMarkovSwitching` | `MSwM` | `MSGARCH` | `depmixS4` | `NHMSAR` |
+| Feature | `markovswitch` | `MSwM` | `MSGARCH` | `depmixS4` | `NHMSAR` |
 |----|:--:|:--:|:--:|:--:|:--:|
 | General MS regression (switching & non-switching \\X\\) | **Yes** (formula & matrix) | Yes (`lm`/`glm`) | No (volatility focus) | Yes (GLM responses) | AR focus |
 | Multivariate MS regression & MS-VAR | **Yes** (`ms_fit_mv`, `ms_var_fit`, `ms_irf`) | No | No (univariate) | Yes (independent/MVN) | Yes (MS-AR) |
@@ -379,9 +379,9 @@ explanatory variables—including intercepts, autoregressive lags, or
 exogenous covariates—can be supplied without modifying package code.
 
 The central control for switching effects is the `switching` formula in
-[`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)
+[`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)
 (or the indicator vector `S` in
-[`ms_fit_matrix()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_matrix.md)),
+[`ms_fit_matrix()`](https://msperlin.github.io/markovswitch/reference/ms_fit_matrix.md)),
 whose entries are `1` for regime-switching coefficients and `0` for
 non-switching coefficients.
 
@@ -438,27 +438,27 @@ The expected duration of regime \\i\\ is:
 ## Vignettes & Guides
 
 For fuller walkthroughs, see the [package
-website](https://msperlin.github.io/fMarkovSwitching/) or the package
+website](https://msperlin.github.io/markovswitch/) or the package
 vignettes:
 
-- [`vignette("markov-switching-models", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/markov-switching-models.md)
+- [`vignette("markov-switching-models", package = "markovswitch")`](https://msperlin.github.io/markovswitch/articles/markov-switching-models.md)
   — Conceptual introduction: what Markov switching models are and where
   they are used
-- [`vignette("introduction", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/introduction.md)
+- [`vignette("introduction", package = "markovswitch")`](https://msperlin.github.io/markovswitch/articles/introduction.md)
   — End-to-end getting started guide
-- [`vignette("estimation-and-forecasting", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/estimation-and-forecasting.md)
+- [`vignette("estimation-and-forecasting", package = "markovswitch")`](https://msperlin.github.io/markovswitch/articles/estimation-and-forecasting.md)
   — Normal & Student-*t* estimation and forecasting
-- [`vignette("simulation-and-regimes", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/simulation-and-regimes.md)
+- [`vignette("simulation-and-regimes", package = "markovswitch")`](https://msperlin.github.io/markovswitch/articles/simulation-and-regimes.md)
   — Simulating and recovering multi-regime processes
-- [`vignette("diagnostics-and-selection", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/diagnostics-and-selection.md)
+- [`vignette("diagnostics-and-selection", package = "markovswitch")`](https://msperlin.github.io/markovswitch/articles/diagnostics-and-selection.md)
   — Model selection (`ms_select`), PIT, specification tests & Viterbi
-- [`vignette("filtering-risk-and-visualization", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/filtering-risk-and-visualization.md)
+- [`vignette("filtering-risk-and-visualization", package = "markovswitch")`](https://msperlin.github.io/markovswitch/articles/filtering-risk-and-visualization.md)
   — Out-of-sample filtering, NAs, VaR/ES & regime shading
-- [`vignette("advanced-models", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/advanced-models.md)
+- [`vignette("advanced-models", package = "markovswitch")`](https://msperlin.github.io/markovswitch/articles/advanced-models.md)
   — GED, constraints, TVTP, multivariate MS & MS-VAR
-- [`vignette("literature-replications", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/literature-replications.md)
+- [`vignette("literature-replications", package = "markovswitch")`](https://msperlin.github.io/markovswitch/articles/literature-replications.md)
   — Six classic macro & finance replications
-- [`vignette("benchmarks", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/benchmarks.md)
+- [`vignette("benchmarks", package = "markovswitch")`](https://msperlin.github.io/markovswitch/articles/benchmarks.md)
   — Computational performance & cross-package speed benchmarks
 
 ## Practical Advice for Your Own Data
@@ -475,9 +475,9 @@ If numerical optimization has difficulty converging on your dataset:
 3.  **Use EM warm-starts and multi-start optimization**: Markov
     switching log-likelihoods are often multimodal. Pass
     `optimizer = "EM-BFGS"` and `n_starts = 5` (or higher) to
-    [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)
+    [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)
     /
-    [`ms_fit_matrix()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_matrix.md)
+    [`ms_fit_matrix()`](https://msperlin.github.io/markovswitch/reference/ms_fit_matrix.md)
     to run multiple perturbed starting points and retain the highest
     log-likelihood solution.
 

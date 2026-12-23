@@ -1,9 +1,9 @@
 # S7 Class for Multivariate Markov Switching Regression & MS-VAR Models
 
 Represents the output of
-[`ms_fit_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_mv.md)
+[`ms_fit_mv()`](https://msperlin.github.io/markovswitch/reference/ms_fit_mv.md)
 or
-[`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md)
+[`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md)
 (when `ncol(dep) > 1`).
 
 ## Usage

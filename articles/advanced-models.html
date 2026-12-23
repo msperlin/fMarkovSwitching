@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR • fMarkovSwitching</title>
+<title>Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR • markovswitch</title>
 <!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
   window.MathJax = {
     chtml: {
@@ -23,7 +23,7 @@
 
     <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
 
-    <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
+    <a class="navbar-brand me-2" href="../index.html">markovswitch</a>
 
     <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
@@ -42,7 +42,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Start Here</h6></li>
     <li><a class="dropdown-item" href="../articles/markov-switching-models.html">Introduction to Markov Switching Models</a></li>
-    <li><a class="dropdown-item" href="../articles/introduction.html">Introduction to fMarkovSwitching</a></li>
+    <li><a class="dropdown-item" href="../articles/introduction.html">Introduction to markovswitch</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core Workflows</h6></li>
     <li><a class="dropdown-item" href="../articles/estimation-and-forecasting.html">Estimation and Forecasting with Normal and Student-t Regimes</a></li>
@@ -62,7 +62,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/msperlin/fMarkovSwitching/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/msperlin/markovswitch/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -79,7 +79,7 @@
       <h1>Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/msperlin/fMarkovSwitching/blob/main/vignettes/advanced-models.Rmd" class="external-link"><code>vignettes/advanced-models.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/msperlin/markovswitch/blob/main/vignettes/advanced-models.Rmd" class="external-link"><code>vignettes/advanced-models.Rmd</code></a></small>
       <div class="d-none name"><code>advanced-models.Rmd</code></div>
     </div>
 
@@ -94,7 +94,7 @@
 MS regressions (<code><a href="../reference/ms_fit_mv.html">ms_fit_mv()</a></code>), and MS-VAR
 (<code><a href="../reference/ms_var_fit.html">ms_var_fit()</a></code>).</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/fMarkovSwitching/">fMarkovSwitching</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/markovswitch/">markovswitch</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="hamilton-1989-us-gnp-model-homoskedastic-regimes">1. Hamilton (1989) US GNP Model (Homoskedastic Regimes)<a class="anchor" aria-label="anchor" href="#hamilton-1989-us-gnp-model-homoskedastic-regimes"></a>
 </h2>
@@ -176,9 +176,9 @@ fix specific coefficients via <code>const_coeff</code>:</p>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Summary</span> <span style="color: #00BBBB;">─────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Optimization ended with convergence code <span style="color: #0000BB;">1</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">150</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"GED"</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">8</span> | Log-Likelihood: <span style="color: #0000BB;">305.5288</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-595.0576</span> | BIC: <span style="color: #0000BB;">-570.9725</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 2.57, R2 = 13.35 periods</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">8</span> | Log-Likelihood: <span style="color: #0000BB;">305.5287</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-595.0574</span> | BIC: <span style="color: #0000BB;">-570.9723</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 2.57, R2 = 13.36 periods</span></span>
 <span></span>
 <span><span class="co"># Constrained estimation: fix Regime 1 transition column to (0.95, 0.05)</span></span>
 <span><span class="va">const</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>

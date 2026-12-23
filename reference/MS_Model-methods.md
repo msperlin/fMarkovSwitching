@@ -2,7 +2,7 @@
 
 Standard S7 methods for printing, summarizing, extracting model
 quantities, predicting, plotting, and tidying fitted
-[MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md)
+[MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
 objects.
 
 ## Arguments
@@ -10,7 +10,7 @@ objects.
 - x, object:
 
   An
-  [MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md)
+  [MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
   object.
 
 - newdata:
@@ -18,7 +18,7 @@ objects.
   Optional matrix or data frame of new explanatory variables for
   [`predict()`](https://rdrr.io/r/stats/predict.html). May be omitted
   for MS-AR models fitted with
-  [`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md).
+  [`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md).
 
 - n_ahead:
 
@@ -35,7 +35,7 @@ objects.
 - ...:
 
   Additional arguments passed to underlying methods (e.g.
-  [`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md)).
+  [`ms_forecast()`](https://msperlin.github.io/markovswitch/reference/ms_forecast.md)).
 
 ## Value
 
@@ -44,7 +44,7 @@ objects.
   invisibly.
 
 - [`summary()`](https://rdrr.io/r/base/summary.html) returns an
-  [MS_Model_Summary](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model_Summary.md)
+  [MS_Model_Summary](https://msperlin.github.io/markovswitch/reference/MS_Model_Summary.md)
   object.
 
 - [`coef()`](https://rdrr.io/r/stats/coef.html) returns a named numeric
@@ -70,7 +70,7 @@ objects.
 
 - [`predict()`](https://rdrr.io/r/stats/predict.html) returns the
   forecast list from
-  [`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md).
+  [`ms_forecast()`](https://msperlin.github.io/markovswitch/reference/ms_forecast.md).
 
 - `autoplot()` returns a `ggplot2` object.
 

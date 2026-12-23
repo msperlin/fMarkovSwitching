@@ -1,11 +1,11 @@
 # Regime-Dependent Impulse Response Functions (MS-VAR / MS-AR)
 
 Computes regime-dependent impulse response functions for a fitted MS-VAR
-([MS_MV_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_MV_Model.md))
+([MS_MV_Model](https://msperlin.github.io/markovswitch/reference/MS_MV_Model.md))
 or MS-AR
-([MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md))
+([MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md))
 estimated via
-[`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md).
+[`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md).
 Supports both within-regime IRFs conditional on remaining in regime
 \\j\\ (Ehrmann, Ellison & Valla, 2003) and state-switching Generalized
 IRFs (GIRFs) where future regimes evolve according to the Markov
@@ -31,11 +31,11 @@ ms_irf(
 - object:
 
   A fitted
-  [MS_MV_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_MV_Model.md)
+  [MS_MV_Model](https://msperlin.github.io/markovswitch/reference/MS_MV_Model.md)
   or
-  [MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md)
+  [MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
   produced by
-  [`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md).
+  [`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md).
 
 - n_ahead:
 

@@ -8,16 +8,16 @@ simulations.
 - x, object:
 
   An
-  [MS_MV_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_MV_Model.md)
+  [MS_MV_Model](https://msperlin.github.io/markovswitch/reference/MS_MV_Model.md)
   or
-  [MS_MV_Simul](https://msperlin.github.io/fMarkovSwitching/reference/MS_MV_Simul.md)
+  [MS_MV_Simul](https://msperlin.github.io/markovswitch/reference/MS_MV_Simul.md)
   object.
 
 - newdata:
 
   Optional list of matrices (or single matrix) of new explanatory
   variables. May be omitted for MS-VAR models fitted with
-  [`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md).
+  [`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md).
 
 - n_ahead:
 
@@ -42,7 +42,7 @@ simulations.
   invisibly.
 
 - [`summary()`](https://rdrr.io/r/base/summary.html) returns an
-  [MS_Model_Summary](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model_Summary.md)
+  [MS_Model_Summary](https://msperlin.github.io/markovswitch/reference/MS_Model_Summary.md)
   object.
 
 - [`coef()`](https://rdrr.io/r/stats/coef.html) returns a named numeric
@@ -68,7 +68,7 @@ simulations.
 
 - [`predict()`](https://rdrr.io/r/stats/predict.html) returns the
   forecast list from
-  [`ms_forecast_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast_mv.md).
+  [`ms_forecast_mv()`](https://msperlin.github.io/markovswitch/reference/ms_forecast_mv.md).
 
 - `autoplot()` returns a `ggplot2` object.
 

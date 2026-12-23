@@ -53,7 +53,7 @@ ms_simulate(nr, coeff, k = 2L, dist = "Normal", init_prob = "ergodic")
 ## Value
 
 An S7 object of class
-[MS_Simul](https://msperlin.github.io/fMarkovSwitching/reference/MS_Simul.md).
+[MS_Simul](https://msperlin.github.io/markovswitch/reference/MS_Simul.md).
 
 ## Examples
 

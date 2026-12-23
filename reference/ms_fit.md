@@ -70,7 +70,7 @@ ms_fit(
 - const_coeff:
 
   Optional named list of fixed parameter constraints (see
-  [`ms_fit_matrix()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_matrix.md)).
+  [`ms_fit_matrix()`](https://msperlin.github.io/markovswitch/reference/ms_fit_matrix.md)).
 
 - init_prob:
 
@@ -115,7 +115,7 @@ ms_fit(
 ## Value
 
 An S7 object of class
-[MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md).
+[MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md).
 
 ## Examples
 

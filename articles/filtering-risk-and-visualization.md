@@ -5,26 +5,26 @@ model is only the first step. Analysts routinely need to:
 
 1.  Track regimes in real time on **out-of-sample** data without
     re-estimating
-    ([`ms_filter()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_filter.md))
+    ([`ms_filter()`](https://msperlin.github.io/markovswitch/reference/ms_filter.md))
 2.  Handle **missing observations (`NA`)** natively in the Hamilton
     filter
 3.  Forecast **predictive quantiles, Value-at-Risk (VaR), and Expected
     Shortfall (ES)**
 4.  Score out-of-sample **predictive densities** via Log Score and CRPS
-    ([`ms_score()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_score.md))
+    ([`ms_score()`](https://msperlin.github.io/markovswitch/reference/ms_score.md))
 5.  Preserve **date/time indices** and plot **NBER-style shaded regime
     bands**
 
 ``` r
 
-library(fMarkovSwitching)
+library(markovswitch)
 ```
 
 ## 1. Time-Index Preservation & Regime Shading Plots
 
 When `data` contains a `Date` or `POSIXt` column (or when `dep` is a
 `ts`, `zoo`, or `xts` object),
-[`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)
+[`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)
 automatically preserves the timestamps in `fit@time_index` for
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html), `augment()`,
 and
@@ -66,7 +66,7 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
 
 ## 2. Out-of-Sample Real-Time Filtering (`ms_filter()`)
 
-[`ms_filter()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_filter.md)
+[`ms_filter()`](https://msperlin.github.io/markovswitch/reference/ms_filter.md)
 pushes new observations through the C Hamilton filter, Kim smoother, and
 Viterbi decoder while keeping all estimated parameters frozen. By
 default (`init_prob = "last"`), it continues the Markov chain directly
@@ -101,9 +101,9 @@ head(data.frame(
 
 Real-world macro and financial series frequently contain gaps or
 ragged-edge observations.
-[`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)
+[`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)
 and
-[`ms_fit_matrix()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_matrix.md)
+[`ms_fit_matrix()`](https://msperlin.github.io/markovswitch/reference/ms_fit_matrix.md)
 handle `NA` values in the dependent variable natively inside the C
 Hamilton filter: at missing dates, the log-likelihood contribution is
 skipped (`0`) and state probabilities propagate purely through the
@@ -131,7 +131,7 @@ rbind(
 
 ## 4. Predictive Quantiles, Value-at-Risk (VaR) & Expected Shortfall (ES)
 
-[`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md)
+[`ms_forecast()`](https://msperlin.github.io/markovswitch/reference/ms_forecast.md)
 computes exact predictive mixture quantiles (`quantiles`) as well as
 left-tail Value-at-Risk (`VaR`) and Expected Shortfall (`ES`) at any
 horizon:
@@ -166,7 +166,7 @@ data.frame(
 
 To compare competing regime-switching models on out-of-sample density
 forecasting,
-[`ms_score()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_score.md)
+[`ms_score()`](https://msperlin.github.io/markovswitch/reference/ms_score.md)
 reports the **Mean Log Predictive Score** (higher is better) and
 **Continuous Ranked Probability Score (CRPS)** (lower is better),
 alongside RMSE and MAE:

@@ -5,9 +5,9 @@ conditional standard deviation (including between-regime variance via
 the Law of Total Variance), regime probabilities, and optional
 predictive quantiles, Value-at-Risk (`VaR`), and Expected Shortfall
 (`ES`) from a fitted
-[MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md)
+[MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
 object. For MS-AR models fitted with
-[`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md),
+[`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md),
 omitting `newdata` performs dynamic multi-step forecasting (analytic
 recursive or Monte Carlo simulation).
 
@@ -33,16 +33,16 @@ ms_forecast(
 - object:
 
   An S7 object of class
-  [MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md).
+  [MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md).
 
 - newdata:
 
   Optional matrix of new explanatory variables (1 row for 1-step ahead,
   or `n_ahead` rows for multi-step ahead), or a data frame when `object`
   was fitted via
-  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md).
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md).
   May be omitted (`NULL`) for MS-AR models fitted via
-  [`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md)
+  [`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md)
   to run dynamic multi-step forecasting.
 
 - n_ahead:

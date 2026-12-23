@@ -23,29 +23,29 @@ ms_filter(
 - object:
 
   A fitted
-  [MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md)
+  [MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
   or
-  [MS_MV_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_MV_Model.md)
+  [MS_MV_Model](https://msperlin.github.io/markovswitch/reference/MS_MV_Model.md)
   object.
 
 - newdata:
 
   For formula-fitted
-  [MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md)
+  [MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
   objects, a `data.frame` containing both the response and predictor
   columns (and TVTP covariates if applicable). Otherwise, a numeric
   matrix (or list of matrices for
-  [MS_MV_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_MV_Model.md))
+  [MS_MV_Model](https://msperlin.github.io/markovswitch/reference/MS_MV_Model.md))
   of explanatory variables.
 
 - dep:
 
   Optional numeric vector/matrix of new dependent observations (may
   contain `NA` for univariate
-  [MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md)).
+  [MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)).
   Ignored when `newdata` is a `data.frame` with a response column for a
   formula-fitted
-  [MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md).
+  [MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md).
 
 - tvtp_newdata:
 

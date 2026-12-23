@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Reproducing Results from the Literature • fMarkovSwitching</title>
+<title>Reproducing Results from the Literature • markovswitch</title>
 <!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
   window.MathJax = {
     chtml: {
@@ -23,7 +23,7 @@
 
     <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
 
-    <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
+    <a class="navbar-brand me-2" href="../index.html">markovswitch</a>
 
     <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
@@ -42,7 +42,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Start Here</h6></li>
     <li><a class="dropdown-item" href="../articles/markov-switching-models.html">Introduction to Markov Switching Models</a></li>
-    <li><a class="dropdown-item" href="../articles/introduction.html">Introduction to fMarkovSwitching</a></li>
+    <li><a class="dropdown-item" href="../articles/introduction.html">Introduction to markovswitch</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core Workflows</h6></li>
     <li><a class="dropdown-item" href="../articles/estimation-and-forecasting.html">Estimation and Forecasting with Normal and Student-t Regimes</a></li>
@@ -62,7 +62,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/msperlin/fMarkovSwitching/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/msperlin/markovswitch/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -79,15 +79,14 @@
       <h1>Reproducing Results from the Literature</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/msperlin/fMarkovSwitching/blob/main/vignettes/literature-replications.Rmd" class="external-link"><code>vignettes/literature-replications.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/msperlin/markovswitch/blob/main/vignettes/literature-replications.Rmd" class="external-link"><code>vignettes/literature-replications.Rmd</code></a></small>
       <div class="d-none name"><code>literature-replications.Rmd</code></div>
     </div>
 
     
     
-<p>This vignette compares <code>fMarkovSwitching</code> against six
-seminal Markov-switching studies using the bundled historical
-datasets:</p>
+<p>This vignette compares <code>markovswitch</code> against six seminal
+Markov-switching studies using the bundled historical datasets:</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>Hamilton (1989)</strong> — US real GNP business cycles
@@ -114,7 +113,7 @@ international equity regimes (<code>EuStockMarkets</code>, DAX &amp;
 FTSE, 1991–1998).</li>
 </ol>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/fMarkovSwitching/">fMarkovSwitching</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/markovswitch/">markovswitch</a></span><span class="op">)</span></span></code></pre></div>
 <hr>
 <div class="section level2">
 <h2 id="hamilton-1989-us-real-gnp-business-cycles">1. Hamilton (1989): US Real GNP Business Cycles<a class="anchor" aria-label="anchor" href="#hamilton-1989-us-real-gnp-business-cycles"></a>
@@ -124,7 +123,7 @@ real GNP growth (<span class="math inline">\(100 \Delta \ln
 Y_t\)</span>, 1951Q2–1984Q4) as a 2-regime homoskedastic
 <strong>MSM-AR(4)</strong> process. Below we compare both a 2-step
 switching-mean model and a direct <strong>MSI(2)-AR(4)</strong> model in
-<code>fMarkovSwitching</code> against Hamilton’s Table I (p. 372).</p>
+<code>markovswitch</code> against Hamilton’s Table I (p. 372).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gnp_hamilton</span><span class="op">)</span></span>
 <span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">gnp_hamilton</span><span class="op">)</span><span class="op">)</span></span>
@@ -299,8 +298,8 @@ a pure 2-regime switching-mean and switching-variance model (<span class="math i
 \varepsilon_t\)</span>) on 59 quarterly percentage changes
 (1973Q3–1988Q1) of the German Mark (<code>dem</code>), French Franc
 (<code>frf</code>), and British Pound (<code>gbp</code>) against the US
-dollar. Because there are no lagged states,
-<code>fMarkovSwitching</code> matches their exact likelihood:</p>
+dollar. Because there are no lagged states, <code>markovswitch</code>
+matches their exact likelihood:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">fx_engel_hamilton</span><span class="op">)</span></span>
 <span></span>
@@ -454,10 +453,10 @@ Student-<em>t</em>, and GED models with OPG standard errors
 </tr>
 <tr class="odd">
 <td align="left">GED</td>
-<td align="right">-1335.46</td>
+<td align="right">-1333.77</td>
 <td align="right">8</td>
-<td align="right">2686.92</td>
-<td align="right">2720.30</td>
+<td align="right">2683.54</td>
+<td align="right">2716.91</td>
 </tr>
 </tbody>
 </table>
@@ -559,10 +558,10 @@ specifications:</p>
 </tr>
 <tr class="even">
 <td align="left">MSIH(2)-VAR(1) Diagonal Cov</td>
-<td align="right">-253.69</td>
+<td align="right">-254.10</td>
 <td align="right">18</td>
-<td align="right">543.38</td>
-<td align="right">600.45</td>
+<td align="right">544.21</td>
+<td align="right">601.28</td>
 </tr>
 </tbody>
 </table>

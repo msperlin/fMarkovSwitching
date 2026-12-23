@@ -1,9 +1,9 @@
 # S7 Class for Fitted Markov Switching Regression Models
 
 Represents the output of
-[`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)
+[`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)
 or
-[`ms_fit_matrix()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_matrix.md).
+[`ms_fit_matrix()`](https://msperlin.github.io/markovswitch/reference/ms_fit_matrix.md).
 
 ## Usage
 
@@ -126,12 +126,12 @@ MS_Model(
 - formula:
 
   Optional model formula (when fitted via
-  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)).
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)).
 
 - switching_formula:
 
   Optional switching formula (when fitted via
-  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)).
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)).
 
 - predProb:
 
@@ -146,7 +146,7 @@ MS_Model(
 - tvtp_formula:
 
   Optional TVTP formula (when fitted via
-  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)).
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)).
 
 - tvtp_indep:
 

@@ -1,9 +1,9 @@
 # Out-of-Sample Predictive Density and Point Forecast Evaluation
 
 Filters new observations through a frozen
-[MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md)
+[MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
 using
-[`ms_filter()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_filter.md)
+[`ms_filter()`](https://msperlin.github.io/markovswitch/reference/ms_filter.md)
 and evaluates 1-step-ahead out-of-sample predictive accuracy using both
 proper scoring rules (Mean Log Predictive Score and Continuous Ranked
 Probability Score, CRPS) and point forecast metrics (RMSE and MAE).
@@ -19,7 +19,7 @@ ms_score(object, newdata, dep = NULL, tvtp_newdata = NULL, init_prob = "last")
 - object:
 
   A fitted
-  [MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md)
+  [MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
   object.
 
 - newdata:
@@ -39,7 +39,7 @@ ms_score(object, newdata, dep = NULL, tvtp_newdata = NULL, init_prob = "last")
 - init_prob:
 
   Initial state probability specification passed to
-  [`ms_filter()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_filter.md)
+  [`ms_filter()`](https://msperlin.github.io/markovswitch/reference/ms_filter.md)
   (default `"last"`).
 
 ## Value

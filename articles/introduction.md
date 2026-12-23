@@ -1,8 +1,8 @@
-# Introduction to fMarkovSwitching
+# Introduction to markovswitch
 
 ## Overview
 
-`fMarkovSwitching` estimates, simulates, diagnoses, and forecasts
+`markovswitch` estimates, simulates, diagnoses, and forecasts
 univariate, multivariate, and autoregressive (MS-AR / MS-VAR) Markov
 switching regression models where regression parameters, error
 variances, and distribution shape parameters can switch across \\k \ge
@@ -12,20 +12,20 @@ This guide walks through a complete beginner workflow on real monthly
 S&P 500 returns (`sp500_monthly`):
 
 1.  Fitting a 2-regime model with
-    [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)
+    [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)
 2.  Inspecting parameters, standard errors, and regime probabilities
 3.  Visualizing regimes with `autoplot()`
 4.  Comparing models with
-    [`ms_select()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_select.md)
+    [`ms_select()`](https://msperlin.github.io/markovswitch/reference/ms_select.md)
     and running quick diagnostics
 5.  Producing multi-step forecasts and tail-risk metrics with
-    [`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md)
+    [`ms_forecast()`](https://msperlin.github.io/markovswitch/reference/ms_forecast.md)
 6.  Simulating a synthetic Markov switching process with
-    [`ms_simulate()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_simulate.md)
+    [`ms_simulate()`](https://msperlin.github.io/markovswitch/reference/ms_simulate.md)
 
 ``` r
 
-library(fMarkovSwitching)
+library(markovswitch)
 ```
 
 ## 1. Fitting Your First Model
@@ -166,7 +166,7 @@ head(round(fit@smoothProb, 4))
 ## 3. Visualizing Regimes
 
 Because `sp500_monthly` contains a `date` column,
-[`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)
+[`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)
 automatically stores the timestamps in `fit@time_index`. Both base
 `plot(fit)` and
 [`ggplot2::autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
@@ -186,10 +186,10 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
 ## 4. Model Selection & Diagnostics
 
 Use
-[`ms_select()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_select.md)
+[`ms_select()`](https://msperlin.github.io/markovswitch/reference/ms_select.md)
 to compare single-regime (\\k = 1\\) and multi-regime models across
 distributions, and
-[`ms_rcm()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_rcm.md)
+[`ms_rcm()`](https://msperlin.github.io/markovswitch/reference/ms_rcm.md)
 to check how sharply the model separates regimes (Ang & Bekaert’s Regime
 Classification Measure: `0` = perfect separation, `100` =
 uninformative):
@@ -222,7 +222,7 @@ ms_rcm(fit)
 
 ## 5. Multi-Step Forecasting & Tail Risk
 
-[`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md)
+[`ms_forecast()`](https://msperlin.github.io/markovswitch/reference/ms_forecast.md)
 (or [`predict()`](https://rdrr.io/r/stats/predict.html)) projects regime
 probabilities forward via \\P^h\\ and computes conditional means,
 Law-of-Total-Variance standard deviations, predictive mixture quantiles,
@@ -290,7 +290,7 @@ fc
 ## 6. Simulating a Markov Switching Process
 
 Use
-[`ms_simulate()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_simulate.md)
+[`ms_simulate()`](https://msperlin.github.io/markovswitch/reference/ms_simulate.md)
 to generate synthetic series with known ground-truth regimes—useful for
 testing estimation recovery or Monte Carlo studies:
 
@@ -337,14 +337,14 @@ print(sim)
 ## Where to Go Next
 
 - **Core workflows**:
-  [`vignette("estimation-and-forecasting")`](https://msperlin.github.io/fMarkovSwitching/articles/estimation-and-forecasting.md)
+  [`vignette("estimation-and-forecasting")`](https://msperlin.github.io/markovswitch/articles/estimation-and-forecasting.md)
   and
-  [`vignette("simulation-and-regimes")`](https://msperlin.github.io/fMarkovSwitching/articles/simulation-and-regimes.md)
+  [`vignette("simulation-and-regimes")`](https://msperlin.github.io/markovswitch/articles/simulation-and-regimes.md)
 - **Selection & specification tests**:
-  [`vignette("diagnostics-and-selection")`](https://msperlin.github.io/fMarkovSwitching/articles/diagnostics-and-selection.md)
+  [`vignette("diagnostics-and-selection")`](https://msperlin.github.io/markovswitch/articles/diagnostics-and-selection.md)
 - **Real-time filtering, NAs & tail risk**:
-  [`vignette("filtering-risk-and-visualization")`](https://msperlin.github.io/fMarkovSwitching/articles/filtering-risk-and-visualization.md)
+  [`vignette("filtering-risk-and-visualization")`](https://msperlin.github.io/markovswitch/articles/filtering-risk-and-visualization.md)
 - **GED, TVTP, constraints, multivariate & MS-VAR**:
-  [`vignette("advanced-models")`](https://msperlin.github.io/fMarkovSwitching/articles/advanced-models.md)
+  [`vignette("advanced-models")`](https://msperlin.github.io/markovswitch/articles/advanced-models.md)
 - **Classic empirical studies**:
-  [`vignette("literature-replications")`](https://msperlin.github.io/fMarkovSwitching/articles/literature-replications.md)
+  [`vignette("literature-replications")`](https://msperlin.github.io/markovswitch/articles/literature-replications.md)

@@ -6,7 +6,7 @@ ex-ante conditional mean and volatility forecasts.
 
 ``` r
 
-library(fMarkovSwitching)
+library(markovswitch)
 data(dep)
 data(indep)
 ```

@@ -6,29 +6,29 @@ well-specified—requires specialized tools beyond standard linear
 regression diagnostics. This vignette walks through:
 
 1.  Automated model selection grids
-    ([`ms_select()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_select.md))
+    ([`ms_select()`](https://msperlin.github.io/markovswitch/reference/ms_select.md))
     with AIC, BIC, HQIC, and ICL
 2.  Robust QML sandwich standard errors (`std_method = "sandwich"`),
     [`confint()`](https://rdrr.io/r/stats/confint.html), and
     [`nobs()`](https://rdrr.io/r/stats/nobs.html)
 3.  Global Viterbi state decoding
-    ([`ms_viterbi()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_viterbi.md))
+    ([`ms_viterbi()`](https://msperlin.github.io/markovswitch/reference/ms_viterbi.md))
     vs. marginal smoothed probabilities
 4.  Predictive density calibration via Probability Integral Transforms
-    ([`ms_pit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_pit.md))
+    ([`ms_pit()`](https://msperlin.github.io/markovswitch/reference/ms_pit.md))
 5.  Residual and Hamilton (1996) score-based specification tests
-    ([`ms_spec_tests()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_spec_tests.md))
+    ([`ms_spec_tests()`](https://msperlin.github.io/markovswitch/reference/ms_spec_tests.md))
 
 ``` r
 
-library(fMarkovSwitching)
+library(markovswitch)
 ```
 
 ## 1. Automated Model Selection Grid (`ms_select()`)
 
 Standard BIC often favors adding extra regimes when returns exhibit
 heavy tails.
-[`ms_select()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_select.md)
+[`ms_select()`](https://msperlin.github.io/markovswitch/reference/ms_select.md)
 fits a grid across candidate regime counts `k` (including the
 single-regime `k = 1` baseline) and distributions (`"Normal"`, `"t"`,
 `"GED"`), and reports **AIC**, **BIC**, **HQIC**, **RCM**, and the
@@ -109,7 +109,7 @@ confint(fit_sand, level = 0.95)
 
 Marginal smoothed probabilities (`fit@smoothProb`) maximize pointwise
 state accuracy at each \\t\\, whereas
-[`ms_viterbi()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_viterbi.md)
+[`ms_viterbi()`](https://msperlin.github.io/markovswitch/reference/ms_viterbi.md)
 uses log-space dynamic programming in C to compute the single globally
 most likely regime path \\\arg\max\_{S\_{1:T}} P(S\_{1:T} \mid
 Y\_{1:T})\\:
@@ -129,7 +129,7 @@ table(Viterbi = v_path, SmoothedArgmax = smooth_argmax)
 ## 4. Predictive Density Calibration (`ms_pit()`)
 
 To test whether the predictive mixture distribution is well-calibrated,
-[`ms_pit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_pit.md)
+[`ms_pit()`](https://msperlin.github.io/markovswitch/reference/ms_pit.md)
 computes the 1-step-ahead Probability Integral Transform \\u_t = F(y_t
 \mid \mathcal{F}\_{t-1})\\ and normal quantile residuals \\z_t =
 \Phi^{-1}(u_t)\\:
@@ -163,7 +163,7 @@ abline(h = 1, lty = 2, col = "#D55E00", lwd = 2)
 ## 5. Specification Tests (`ms_spec_tests()`)
 
 Finally,
-[`ms_spec_tests()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_spec_tests.md)
+[`ms_spec_tests()`](https://msperlin.github.io/markovswitch/reference/ms_spec_tests.md)
 combines Ljung–Box tests on standardized 1-step prediction residuals
 (and their squares) with Hamilton (1996) LM tests for remaining
 autocorrelation, omitted ARCH effects, and Markov transition

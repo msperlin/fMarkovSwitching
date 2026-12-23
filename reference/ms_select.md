@@ -34,12 +34,12 @@ ms_select(
 - switching:
 
   Optional switching specification passed to
-  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md).
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md).
 
 - tvtp:
 
   Optional one-sided TVTP formula passed to
-  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md).
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md).
 
 - k:
 
@@ -58,7 +58,7 @@ ms_select(
 - ...:
 
   Additional arguments forwarded to
-  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)
   (such as `switching_sigma`, `optimizer`, `n_starts`, `sort_regimes`).
 
 ## Value

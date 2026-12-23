@@ -17,8 +17,8 @@ ms_viterbi(object)
 - object:
 
   A fitted
-  [MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md),
-  [MS_MV_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_MV_Model.md),
+  [MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md),
+  [MS_MV_Model](https://msperlin.github.io/markovswitch/reference/MS_MV_Model.md),
   or `"ms_filter"` object.
 
 ## Value

@@ -4,7 +4,7 @@ Computes 1-step or multi-step ahead forecasts of conditional means,
 conditional standard deviations, regime covariance matrices (including
 between-regime variance via the Law of Total Variance), and state
 probabilities. For MS-VAR models fitted with
-[`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md),
+[`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md),
 omitting `newdata` performs dynamic multi-step forecasting.
 
 ## Usage
@@ -25,14 +25,14 @@ ms_forecast_mv(
 - object:
 
   An S7 object of class
-  [MS_MV_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_MV_Model.md).
+  [MS_MV_Model](https://msperlin.github.io/markovswitch/reference/MS_MV_Model.md).
 
 - newdata:
 
   Optional list of `nEq` matrices (or a single matrix shared across
   equations) with either 1 row or `n_ahead` rows. May be omitted
   (`NULL`) for MS-VAR models fitted via
-  [`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md)
+  [`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md)
   to run dynamic multi-step forecasting.
 
 - n_ahead:

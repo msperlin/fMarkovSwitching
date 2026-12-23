@@ -34,7 +34,7 @@ ms_simulate_mv(nr, coeff, k = 2L, init_prob = "ergodic")
 ## Value
 
 An S7 object of class
-[MS_MV_Simul](https://msperlin.github.io/fMarkovSwitching/reference/MS_MV_Simul.md).
+[MS_MV_Simul](https://msperlin.github.io/markovswitch/reference/MS_MV_Simul.md).
 
 ## Examples
 

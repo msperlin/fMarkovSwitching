@@ -103,7 +103,7 @@ ms_fit_matrix(
 
   Optional regime ordering after estimation: `FALSE` (default, keep
   optimizer order), or one of `"sigma"`, `"indep_S"`, `"duration"` (see
-  [`ms_order_regimes()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_order_regimes.md)).
+  [`ms_order_regimes()`](https://msperlin.github.io/markovswitch/reference/ms_order_regimes.md)).
 
 - time_index:
 
@@ -128,7 +128,7 @@ ms_fit_matrix(
 ## Value
 
 An S7 object of class
-[MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md).
+[MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md).
 
 ## Examples
 

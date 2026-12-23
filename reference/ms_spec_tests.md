@@ -1,7 +1,7 @@
 # Specification Tests for Markov Switching Models
 
 Runs residual and score-based misspecification diagnostics for a fitted
-[MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md):
+[MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md):
 Ljung-Box tests on standardized 1-step-ahead prediction residuals and
 their squares, plus Hamilton (1996) LM score tests for residual
 autocorrelation, omitted ARCH effects, and Markov transition
@@ -18,7 +18,7 @@ ms_spec_tests(object, lags = 4L)
 - object:
 
   A fitted
-  [MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md)
+  [MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
   object.
 
 - lags:

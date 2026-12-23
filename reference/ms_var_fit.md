@@ -7,9 +7,9 @@ univariate Markov switching autoregressive model (MS-AR, when `dep` has
 switching specifications (intercept-only MSI, autoregressive-only MSA,
 or all coefficients switching), homoskedastic or heteroskedastic
 regimes, and dynamic multi-step forecasting via
-[`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md)
+[`ms_forecast()`](https://msperlin.github.io/markovswitch/reference/ms_forecast.md)
 /
-[`ms_forecast_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast_mv.md)
+[`ms_forecast_mv()`](https://msperlin.github.io/markovswitch/reference/ms_forecast_mv.md)
 / [`predict()`](https://rdrr.io/r/stats/predict.html).
 
 ## Usage
@@ -139,9 +139,9 @@ ms_var_fit(
 ## Value
 
 An
-[MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md)
+[MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
 (when `dep` is univariate) or an
-[MS_MV_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_MV_Model.md)
+[MS_MV_Model](https://msperlin.github.io/markovswitch/reference/MS_MV_Model.md)
 (when `dep` is multivariate).
 
 ## Examples

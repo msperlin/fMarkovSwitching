@@ -106,7 +106,7 @@ ms_fit_mv(
 ## Value
 
 An S7 object of class
-[MS_MV_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_MV_Model.md).
+[MS_MV_Model](https://msperlin.github.io/markovswitch/reference/MS_MV_Model.md).
 
 ## Examples
 

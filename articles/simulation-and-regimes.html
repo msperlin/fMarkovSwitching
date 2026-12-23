@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Simulating and Recovering Multi-Regime Processes • fMarkovSwitching</title>
+<title>Simulating and Recovering Multi-Regime Processes • markovswitch</title>
 <!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
   window.MathJax = {
     chtml: {
@@ -23,7 +23,7 @@
 
     <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
 
-    <a class="navbar-brand me-2" href="../index.html">fMarkovSwitching</a>
+    <a class="navbar-brand me-2" href="../index.html">markovswitch</a>
 
     <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
@@ -42,7 +42,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Start Here</h6></li>
     <li><a class="dropdown-item" href="../articles/markov-switching-models.html">Introduction to Markov Switching Models</a></li>
-    <li><a class="dropdown-item" href="../articles/introduction.html">Introduction to fMarkovSwitching</a></li>
+    <li><a class="dropdown-item" href="../articles/introduction.html">Introduction to markovswitch</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core Workflows</h6></li>
     <li><a class="dropdown-item" href="../articles/estimation-and-forecasting.html">Estimation and Forecasting with Normal and Student-t Regimes</a></li>
@@ -62,7 +62,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/msperlin/fMarkovSwitching/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/msperlin/markovswitch/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -79,7 +79,7 @@
       <h1>Simulating and Recovering Multi-Regime Processes</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/msperlin/fMarkovSwitching/blob/main/vignettes/simulation-and-regimes.Rmd" class="external-link"><code>vignettes/simulation-and-regimes.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/msperlin/markovswitch/blob/main/vignettes/simulation-and-regimes.Rmd" class="external-link"><code>vignettes/simulation-and-regimes.Rmd</code></a></small>
       <div class="d-none name"><code>simulation-and-regimes.Rmd</code></div>
     </div>
 
@@ -90,7 +90,7 @@
 distributions, and then recover the underlying parameters with
 <code><a href="../reference/ms_fit_matrix.html">ms_fit_matrix()</a></code>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/fMarkovSwitching/">fMarkovSwitching</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/markovswitch/">markovswitch</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="two-state-normal-simulation-and-estimation">1. Two-State Normal Simulation and Estimation<a class="anchor" aria-label="anchor" href="#two-state-normal-simulation-and-estimation"></a>
 </h2>
@@ -170,9 +170,9 @@ distributions, and then recover the underlying parameters with
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Summary</span> <span style="color: #00BBBB;">─────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">250</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"t"</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">10</span> | Log-Likelihood: <span style="color: #0000BB;">67.2036</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-114.4071</span> | BIC: <span style="color: #0000BB;">-79.1925</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 485165179.00, R2 = 1.06 periods</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">10</span> | Log-Likelihood: <span style="color: #0000BB;">67.1779</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-114.3557</span> | BIC: <span style="color: #0000BB;">-79.1411</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 696558.14, R2 = 149.85 periods</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="three-state-normal-simulation-and-estimation">3. Three-State Normal Simulation and Estimation<a class="anchor" aria-label="anchor" href="#three-state-normal-simulation-and-estimation"></a>
@@ -200,9 +200,9 @@ distributions, and then recover the underlying parameters with
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Summary</span> <span style="color: #00BBBB;">─────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">250</span> | Regimes: <span style="color: #0000BB;">3</span> | Distribution: <span style="color: #0000BB;">"Normal"</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">14</span> | Log-Likelihood: <span style="color: #0000BB;">632.3191</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-1236.6382</span> | BIC: <span style="color: #0000BB;">-1187.3378</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 6.10, R2 = 1.01, R3 = 19.47 periods</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">14</span> | Log-Likelihood: <span style="color: #0000BB;">632.3511</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-1236.7022</span> | BIC: <span style="color: #0000BB;">-1187.4018</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 7.04, R2 = 1.00, R3 = 19.69 periods</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="four-state-normal-simulation-and-estimation">4. Four-State Normal Simulation and Estimation<a class="anchor" aria-label="anchor" href="#four-state-normal-simulation-and-estimation"></a>

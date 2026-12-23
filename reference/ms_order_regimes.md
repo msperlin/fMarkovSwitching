@@ -20,9 +20,9 @@ ms_order_regimes(
 - object:
 
   An
-  [MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md)
+  [MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
   or
-  [MS_MV_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_MV_Model.md)
+  [MS_MV_Model](https://msperlin.github.io/markovswitch/reference/MS_MV_Model.md)
   object.
 
 - by:
@@ -31,7 +31,7 @@ ms_order_regimes(
 
   - `"sigma"` (default): ascending regime standard deviation (or trace
     of regime covariance matrix for
-    [MS_MV_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_MV_Model.md))
+    [MS_MV_Model](https://msperlin.github.io/markovswitch/reference/MS_MV_Model.md))
 
   - `"indep_S"`: ascending first switching regression coefficient
 
@@ -48,9 +48,9 @@ ms_order_regimes(
 ## Value
 
 A modified
-[MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md)
+[MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
 or
-[MS_MV_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_MV_Model.md)
+[MS_MV_Model](https://msperlin.github.io/markovswitch/reference/MS_MV_Model.md)
 with permuted regime labels.
 
 ## Examples

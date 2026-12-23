@@ -4,7 +4,7 @@ Evaluates the 1-step-ahead predictive Probability Integral Transform
 \\u_t = F(y_t \mid \mathcal{F}\_{t-1}) = \sum\_{j=1}^k \Pr(S_t = j \mid
 \mathcal{F}\_{t-1}) F_j(y_t)\\ and normal quantile residuals \\z_t =
 \Phi^{-1}(u_t)\\ for a fitted
-[MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md).
+[MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md).
 Under a well-calibrated predictive density, \\u_t\\ is i.i.d.
 \\\text{Uniform}(0, 1)\\ and \\z_t\\ is i.i.d. \\N(0, 1)\\.
 
@@ -19,7 +19,7 @@ ms_pit(object, lags = 4L)
 - object:
 
   A fitted
-  [MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md)
+  [MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
   object.
 
 - lags:

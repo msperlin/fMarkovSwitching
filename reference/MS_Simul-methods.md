@@ -2,7 +2,7 @@
 
 Standard S7 methods for printing, inspecting dimensions, and plotting
 simulated
-[MS_Simul](https://msperlin.github.io/fMarkovSwitching/reference/MS_Simul.md)
+[MS_Simul](https://msperlin.github.io/markovswitch/reference/MS_Simul.md)
 objects.
 
 ## Arguments
@@ -10,7 +10,7 @@ objects.
 - x:
 
   An
-  [MS_Simul](https://msperlin.github.io/fMarkovSwitching/reference/MS_Simul.md)
+  [MS_Simul](https://msperlin.github.io/markovswitch/reference/MS_Simul.md)
   object.
 
 - ...:

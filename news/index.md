@@ -1,11 +1,17 @@
 # Changelog
 
-## fMarkovSwitching 2.2.0
+## markovswitch 2.2.0
+
+### Package Rename
+
+- Renamed the package from `fMarkovSwitching` to `markovswitch` to
+  reflect the complete modern rewrite, the snake-case `ms_*` API, and
+  the broader econometric and time-series scope beyond finance.
 
 ### New Features
 
 - **Regime-Dependent Impulse Response Functions
-  ([`ms_irf()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_irf.md))**:
+  ([`ms_irf()`](https://msperlin.github.io/markovswitch/reference/ms_irf.md))**:
   Added Ehrmann, Ellison & Valla (2003) within-regime IRFs and Monte
   Carlo state-switching Generalized IRFs (GIRFs) for MS-VAR and MS-AR
   models, with Krinsky–Robb asymptotic confidence bands and
@@ -20,10 +26,10 @@
   \mu\_{S\_{t-\ell}}) + \sigma\_{S_t} \varepsilon_t\\), reproducing
   Hamilton (1989) Table I to 4 decimal places.
 - **Rolling & Expanding-Window Backtesting
-  ([`ms_backtest()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_backtest.md))**:
+  ([`ms_backtest()`](https://msperlin.github.io/markovswitch/reference/ms_backtest.md))**:
   Added recursive out-of-sample evaluation with configurable
   `refit_every` (using
-  [`ms_filter()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_filter.md)
+  [`ms_filter()`](https://msperlin.github.io/markovswitch/reference/ms_filter.md)
   between refits), Kupiec (1995) POF and Christoffersen (1998)
   independence/conditional-coverage VaR tests, and
   Diebold–Mariano (1995) / Amisano–Giacomini (2007) comparisons against
@@ -43,9 +49,9 @@
   `"st"`, `"sGED"`) in pure C with full
   CDF/quantile/VaR/ES/PIT/simulation support, plus Multivariate
   Student-*t* (`mvt_log_density_c`) and Multivariate TVTP in
-  [`ms_fit_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_mv.md)
+  [`ms_fit_mv()`](https://msperlin.github.io/markovswitch/reference/ms_fit_mv.md)
   and
-  [`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md).
+  [`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md).
 - **Standard R Modeling Generics**: Added
   [`anova()`](https://rdrr.io/r/stats/anova.html),
   [`update()`](https://rdrr.io/r/stats/update.html),
@@ -57,17 +63,17 @@
   generic registration so S3 `print.*`/`plot.*` methods dispatch cleanly
   alongside S7 classes.
 
-## fMarkovSwitching 2.1.0
+## markovswitch 2.1.0
 
 ### New Features
 
 - **Out-of-Sample Real-Time Filtering
-  ([`ms_filter()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_filter.md))**:
+  ([`ms_filter()`](https://msperlin.github.io/markovswitch/reference/ms_filter.md))**:
   Run the C Hamilton filter, backward Kim smoother, and Viterbi decoder
   on new observations while holding estimated parameters fixed
   (supporting both `MS_Model` and `MS_MV_Model`).
 - **Viterbi Decoding
-  ([`ms_viterbi()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_viterbi.md))**:
+  ([`ms_viterbi()`](https://msperlin.github.io/markovswitch/reference/ms_viterbi.md))**:
   Added C-accelerated log-space Viterbi dynamic programming
   (`src/hamilton_filter.c`) to recover the globally most likely state
   path for constant-transition, TVTP, and multivariate models.
@@ -76,25 +82,25 @@
   natively by skipping observation likelihood updates while propagating
   state probabilities through `P`.
 - **Automated Model Selection
-  ([`ms_select()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_select.md))**:
+  ([`ms_select()`](https://msperlin.github.io/markovswitch/reference/ms_select.md))**:
   Grid search across `k` (including the `k = 1` single-regime baseline)
   and distributions (`"Normal"`, `"t"`, `"GED"`), ranking candidates by
   AIC, BIC, HQIC, and Integrated Completed Likelihood (ICL).
 - **Density Calibration & Specification Tests
-  ([`ms_pit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_pit.md),
-  [`ms_spec_tests()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_spec_tests.md))**:
+  ([`ms_pit()`](https://msperlin.github.io/markovswitch/reference/ms_pit.md),
+  [`ms_spec_tests()`](https://msperlin.github.io/markovswitch/reference/ms_spec_tests.md))**:
   Added 1-step-ahead Probability Integral Transform (PIT) calibration
   diagnostics (KS uniformity and Ljung-Box quantile-residual tests) and
   Hamilton (1996) / Ljung-Box specification tests (autocorrelation,
   ARCH, and Markov property).
 - **Mixture Quantiles, Tail Risk & Out-of-Sample Scoring
-  ([`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md),
-  [`ms_score()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_score.md))**:
+  ([`ms_forecast()`](https://msperlin.github.io/markovswitch/reference/ms_forecast.md),
+  [`ms_score()`](https://msperlin.github.io/markovswitch/reference/ms_score.md))**:
   Extended
-  [`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md)
+  [`ms_forecast()`](https://msperlin.github.io/markovswitch/reference/ms_forecast.md)
   with exact predictive mixture `quantiles`, Value-at-Risk (`VaR`), and
   Expected Shortfall (`ES`), and added
-  [`ms_score()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_score.md)
+  [`ms_score()`](https://msperlin.github.io/markovswitch/reference/ms_score.md)
   for out-of-sample Mean Log Predictive Score, CRPS (exact for Normal
   mixtures), RMSE, and MAE.
 - **QML Sandwich SEs & Standard Generics**: Added Huber-White sandwich
@@ -127,13 +133,13 @@
 - Removed the legacy `MS_Regress_*` wrapper functions
   (`MS_Regress_Fit()`, `MS_Regress_Simul()`, `MS_Regress_For()`,
   `MS_Regress_Lik()`) in favor of the modern snake-case API
-  ([`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md),
-  [`ms_fit_matrix()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_matrix.md),
-  [`ms_simulate()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_simulate.md),
-  [`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md),
-  [`ms_loglik()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_loglik.md)).
+  ([`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md),
+  [`ms_fit_matrix()`](https://msperlin.github.io/markovswitch/reference/ms_fit_matrix.md),
+  [`ms_simulate()`](https://msperlin.github.io/markovswitch/reference/ms_simulate.md),
+  [`ms_forecast()`](https://msperlin.github.io/markovswitch/reference/ms_forecast.md),
+  [`ms_loglik()`](https://msperlin.github.io/markovswitch/reference/ms_loglik.md)).
 
-## fMarkovSwitching 2.0.0
+## markovswitch 2.0.0
 
 ### New Features
 
@@ -148,12 +154,12 @@
   and
   [`generics::augment()`](https://generics.r-lib.org/reference/augment.html).
 - **Multivariate & MS-VAR Support**: Added
-  [`ms_fit_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_mv.md),
-  [`ms_simulate_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_simulate_mv.md),
-  [`ms_forecast_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast_mv.md)
+  [`ms_fit_mv()`](https://msperlin.github.io/markovswitch/reference/ms_fit_mv.md),
+  [`ms_simulate_mv()`](https://msperlin.github.io/markovswitch/reference/ms_simulate_mv.md),
+  [`ms_forecast_mv()`](https://msperlin.github.io/markovswitch/reference/ms_forecast_mv.md)
   (with diagonal or full Cholesky-parameterized regime covariance
   matrices and Delta-method SEs), and the
-  [`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md)
+  [`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md)
   wrapper for Krolzig-style MS-AR and MS-VAR models
   (`switching = "all"`, `"intercept"`, `"ar"`) with dynamic recursive
   and Monte Carlo multi-step forecasting.
@@ -164,11 +170,11 @@
   smoothing.
 - **Diagnostics & Regime Ordering**: Added Ang & Bekaert’s (2002) Regime
   Classification Measure
-  ([`ms_rcm()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_rcm.md)),
+  ([`ms_rcm()`](https://msperlin.github.io/markovswitch/reference/ms_rcm.md)),
   parametric bootstrap Likelihood Ratio Test
-  ([`ms_lr_test()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_lr_test.md)),
+  ([`ms_lr_test()`](https://msperlin.github.io/markovswitch/reference/ms_lr_test.md)),
   and regime label ordering
-  ([`ms_order_regimes()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_order_regimes.md)
+  ([`ms_order_regimes()`](https://msperlin.github.io/markovswitch/reference/ms_order_regimes.md)
   / `sort_regimes`).
 - **Ergodic Filter Initialization, Law of Total Variance & Delta-Method
   SEs**: Updated the C Hamilton filter to initialize from ergodic (or
@@ -190,14 +196,14 @@
   errors (`std_method = "opg"`), and classic macro/finance datasets
   (`gnp_hamilton`, `fx_engel_hamilton`, `us_macro`, `sp500_monthly`).
 - **Modern Snake-Case & Formula API**: Added
-  [`ms_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit.md)
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)
   (supporting standard R `formula` + `data`, `switching`, and `tvtp`
   formulas),
-  [`ms_fit_matrix()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_matrix.md),
-  [`ms_simulate()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_simulate.md),
-  [`ms_forecast()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_forecast.md),
+  [`ms_fit_matrix()`](https://msperlin.github.io/markovswitch/reference/ms_fit_matrix.md),
+  [`ms_simulate()`](https://msperlin.github.io/markovswitch/reference/ms_simulate.md),
+  [`ms_forecast()`](https://msperlin.github.io/markovswitch/reference/ms_forecast.md),
   and
-  [`ms_loglik()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_loglik.md).
+  [`ms_loglik()`](https://msperlin.github.io/markovswitch/reference/ms_loglik.md).
   Legacy functions (`MS_Regress_Fit()`, `MS_Regress_Simul()`,
   `MS_Regress_For()`, `MS_Regress_Lik()`) are preserved as
   backward-compatible wrappers.
@@ -236,9 +242,3 @@
 - Added a comprehensive `testthat` (edition 3) test suite, an
   introductory vignette (`vignettes/introduction.Rmd`), `README.md`,
   `.Rbuildignore`, `.gitignore`, and GitHub Actions `R-CMD-check` CI.
-
-## fMarkovSwitching 1.0
-
-- Initial release providing `MS_Regress_Fit()`, `MS_Regress_Simul()`,
-  `MS_Regress_For()`, `MS_Regress_Lik()`, S4 classes `MS_Model` and
-  `MS_Simul`, and sample datasets `dep` and `indep`.

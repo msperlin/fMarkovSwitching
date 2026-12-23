@@ -1,6 +1,6 @@
 # Reproducing Results from the Literature
 
-This vignette compares `fMarkovSwitching` against six seminal
+This vignette compares `markovswitch` against six seminal
 Markov-switching studies using the bundled historical datasets:
 
 1.  **Hamilton (1989)** — US real GNP business cycles (`gnp_hamilton`,
@@ -18,7 +18,7 @@ Markov-switching studies using the bundled historical datasets:
 
 ``` r
 
-library(fMarkovSwitching)
+library(markovswitch)
 ```
 
 ------------------------------------------------------------------------
@@ -29,7 +29,7 @@ Hamilton (1989, *Econometrica*) modeled quarterly post-war US real GNP
 growth (\\100 \Delta \ln Y_t\\, 1951Q2–1984Q4) as a 2-regime
 homoskedastic **MSM-AR(4)** process. Below we compare both a 2-step
 switching-mean model and a direct **MSI(2)-AR(4)** model in
-`fMarkovSwitching` against Hamilton’s Table I (p. 372).
+`markovswitch` against Hamilton’s Table I (p. 372).
 
 ``` r
 
@@ -143,7 +143,7 @@ Engel & Hamilton (1990, *AER*, Table 2, p. 697) estimated a pure
 \mu\_{S_t} + \sigma\_{S_t} \varepsilon_t\\) on 59 quarterly percentage
 changes (1973Q3–1988Q1) of the German Mark (`dem`), French Franc
 (`frf`), and British Pound (`gbp`) against the US dollar. Because there
-are no lagged states, `fMarkovSwitching` matches their exact likelihood:
+are no lagged states, `markovswitch` matches their exact likelihood:
 
 ``` r
 
@@ -229,7 +229,7 @@ knitr::kable(data.frame(
 |:-------------|---------:|-----------:|--------:|--------:|
 | Normal       | -1338.28 |          6 | 2688.56 | 2713.59 |
 | Student-t    | -1335.47 |          8 | 2686.95 | 2720.32 |
-| GED          | -1335.46 |          8 | 2686.92 | 2720.30 |
+| GED          | -1333.77 |          8 | 2683.54 | 2716.91 |
 
 Just as Turner, Startz & Nelson (1989) and Schaller & van Norden (1997)
 found on post-war US equities, a persistent low-volatility bull regime
@@ -295,7 +295,7 @@ than half (from ~1.11% to ~0.48%), closely matching Kim & Nelson’s
 Following Krolzig (1997), we fit a bivariate `MSIH(2)-VAR(1)` to
 quarterly US real GDP growth and unemployment rate changes (`us_macro`,
 1953Q1–1997Q1) using
-[`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md)
+[`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md)
 and compare full vs. diagonal covariance specifications:
 
 ``` r
@@ -321,7 +321,7 @@ knitr::kable(data.frame(
 | Specification               |  logLik | Parameters |    AIC |    BIC |
 |:----------------------------|--------:|-----------:|-------:|-------:|
 | MSIH(2)-VAR(1) Full Cov     | -233.74 |         20 | 507.47 | 570.88 |
-| MSIH(2)-VAR(1) Diagonal Cov | -253.69 |         18 | 543.38 | 600.45 |
+| MSIH(2)-VAR(1) Diagonal Cov | -254.10 |         18 | 544.21 | 601.28 |
 
 The full-covariance `MSIH(2)-VAR(1)` strongly outperforms the diagonal
 specification on both AIC and BIC, capturing Okun’s-law negative

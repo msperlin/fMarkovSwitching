@@ -7,16 +7,16 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/msperlin/fMarkovSwitching/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/msperlin/markovswitch/blob/main/DESCRIPTION)
 
-Perlin M (2026). *fMarkovSwitching: Estimation, Simulation, and
-Forecasting of Markov Switching Models*. R package version 2.2.0,
-<https://msperlin.github.io/fMarkovSwitching/>.
+Perlin M (2026). *markovswitch: Estimation, Simulation, and Forecasting
+of Markov Switching Models*. R package version 2.2.0,
+<https://msperlin.github.io/markovswitch/>.
 
     @Manual{,
-      title = {fMarkovSwitching: Estimation, Simulation, and Forecasting of Markov Switching Models},
+      title = {markovswitch: Estimation, Simulation, and Forecasting of Markov Switching Models},
       author = {Marcelo Perlin},
       year = {2026},
       note = {R package version 2.2.0},
-      url = {https://msperlin.github.io/fMarkovSwitching/},
+      url = {https://msperlin.github.io/markovswitch/},
     }

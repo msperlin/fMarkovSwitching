@@ -6,13 +6,13 @@ non-switching variance (`switching_sigma = FALSE`), constrained
 parameter estimation (`const_coeff`), OPG standard errors
 (`std_method = "opg"`), selectable optimizers, multivariate MS
 regressions
-([`ms_fit_mv()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_fit_mv.md)),
+([`ms_fit_mv()`](https://msperlin.github.io/markovswitch/reference/ms_fit_mv.md)),
 and MS-VAR
-([`ms_var_fit()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_var_fit.md)).
+([`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md)).
 
 ``` r
 
-library(fMarkovSwitching)
+library(markovswitch)
 ```
 
 ## 1. Hamilton (1989) US GNP Model (Homoskedastic Regimes)
@@ -97,9 +97,9 @@ summary(fit_ged)
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
 #> ! Optimization ended with convergence code 1
 #> • Observations: 150 | Regimes: 2 | Distribution: "GED"
-#> • Parameters: 8 | Log-Likelihood: 305.5288
-#> • AIC: -595.0576 | BIC: -570.9725
-#> • Expected regime durations: R1 = 2.57, R2 = 13.35 periods
+#> • Parameters: 8 | Log-Likelihood: 305.5287
+#> • AIC: -595.0574 | BIC: -570.9723
+#> • Expected regime durations: R1 = 2.57, R2 = 13.36 periods
 
 # Constrained estimation: fix Regime 1 transition column to (0.95, 0.05)
 const <- list(

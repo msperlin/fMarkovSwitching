@@ -2,7 +2,7 @@
 
 Tests the null hypothesis of a single-regime linear regression (`k = 1`)
 against a fitted `k`-regime
-[MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md).
+[MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md).
 Because transition probabilities are unidentified under the null (the
 Davies 1987 nuisance-parameter problem), the standard chi-squared
 asymptotic distribution is invalid; this function computes an empirical
@@ -25,7 +25,7 @@ ms_lr_test(
 - object:
 
   A fitted
-  [MS_Model](https://msperlin.github.io/fMarkovSwitching/reference/MS_Model.md)
+  [MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
   object (currently requires `dist = "Normal"` and stored `dep` /
   `indep`).
 

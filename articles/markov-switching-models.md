@@ -28,13 +28,13 @@ in time directly from the data.
 ## Seeing Regimes in Real Data
 
 Before looking at any equations, consider monthly S&P 500 returns from
-1950 to 1989 (bundled in `fMarkovSwitching` as `sp500_monthly`). A
-simple 2-regime model separates the series into a calm regime and a
+1950 to 1989 (bundled in `markovswitch` as `sp500_monthly`). A simple
+2-regime model separates the series into a calm regime and a
 high-volatility regime automatically:
 
 ``` r
 
-library(fMarkovSwitching)
+library(markovswitch)
 
 data(sp500_monthly)
 
@@ -104,7 +104,7 @@ today depends only on which regime \\j\\ prevailed yesterday:
 \\p\_{ij} = \Pr(S_t = i \mid S\_{t-1} = j)\\
 
 These probabilities are collected in the \\k \times k\\ transition
-matrix \\P\\ (in `fMarkovSwitching`, each **column** sums to 1):
+matrix \\P\\ (in `markovswitch`, each **column** sums to 1):
 
 ``` r
 
@@ -133,7 +133,7 @@ the transition probabilities themselves can depend on leading indicators
 ## How Are Hidden Regimes Inferred?
 
 Because \\S_t\\ is unobserved, estimation relies on three classic
-algorithms (all implemented in C inside `fMarkovSwitching`):
+algorithms (all implemented in C inside `markovswitch`):
 
 1.  **Hamilton Filter (`fit@filtProb`)**: Walks forward through time,
     updating regime probabilities at each date \\t\\ using only data
@@ -144,7 +144,7 @@ algorithms (all implemented in C inside `fMarkovSwitching`):
     This is ideal for **historical analysis** (e.g., dating past
     recessions).
 3.  **Viterbi Decoding
-    ([`ms_viterbi()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_viterbi.md))**:
+    ([`ms_viterbi()`](https://msperlin.github.io/markovswitch/reference/ms_viterbi.md))**:
     Finds the single globally most likely sequence of discrete states
     \\S_1^\*, \dots, S_T^\*\\.
 
@@ -212,13 +212,13 @@ between distinct environments:
 | Parameters are stable and volatility is constant | Standard linear regression ([`lm()`](https://rdrr.io/r/stats/lm.html)) or ARIMA |
 | Volatility evolves smoothly every period without discrete jumps | GARCH / stochastic volatility models |
 | A single permanent break occurred at one unknown date | Structural break tests (e.g., Bai–Perron) |
-| The system **repeatedly** alternates between 2–4 distinct states (mean, slopes, and/or volatility) | **Markov switching model (`fMarkovSwitching`)** |
+| The system **repeatedly** alternates between 2–4 distinct states (mean, slopes, and/or volatility) | **Markov switching model (`markovswitch`)** |
 
 ### Practical Things to Keep in Mind
 
 - **Keep \\k\\ small**: In most applications, \\k = 2\\ or \\k = 3\\
   regimes have clear economic meaning and estimate reliably. Use
-  [`ms_select()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_select.md)
+  [`ms_select()`](https://msperlin.github.io/markovswitch/reference/ms_select.md)
   to compare \\k = 1\\ (no switching) against \\k = 2, 3\\ via AIC, BIC,
   and ICL.
 - **Multiple local optima**: Because regimes are hidden, the
@@ -227,7 +227,7 @@ between distinct environments:
 - **Label switching**: Regime labels are arbitrary (calling the calm
   state “Regime 1” vs. “Regime 2” gives the exact same likelihood). Use
   `sort_regimes = "sigma"` or
-  [`ms_order_regimes()`](https://msperlin.github.io/fMarkovSwitching/reference/ms_order_regimes.md)
+  [`ms_order_regimes()`](https://msperlin.github.io/markovswitch/reference/ms_order_regimes.md)
   for consistent labeling.
 
 ## Next Steps
@@ -236,11 +236,11 @@ Now that you know what Markov switching models are and where they shine,
 head to the hands-on walkthroughs:
 
 - **Package quick start**:
-  [`vignette("introduction", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/introduction.md)
+  [`vignette("introduction", package = "markovswitch")`](https://msperlin.github.io/markovswitch/articles/introduction.md)
 - **Normal & Student-*t* estimation and forecasting**:
-  [`vignette("estimation-and-forecasting", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/estimation-and-forecasting.md)
+  [`vignette("estimation-and-forecasting", package = "markovswitch")`](https://msperlin.github.io/markovswitch/articles/estimation-and-forecasting.md)
 - **Model selection & diagnostics**:
-  [`vignette("diagnostics-and-selection", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/diagnostics-and-selection.md)
+  [`vignette("diagnostics-and-selection", package = "markovswitch")`](https://msperlin.github.io/markovswitch/articles/diagnostics-and-selection.md)
 - **Classic empirical replications (Hamilton 1989, Engel & Hamilton
   1990, Krolzig 1997, Ang & Bekaert 2002)**:
-  [`vignette("literature-replications", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/literature-replications.md)
+  [`vignette("literature-replications", package = "markovswitch")`](https://msperlin.github.io/markovswitch/articles/literature-replications.md)

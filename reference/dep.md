@@ -15,7 +15,7 @@ A numeric vector of length 1000.
 
 ## Source
 
-Simulated data bundled with `fMarkovSwitching`.
+Simulated data bundled with `markovswitch`.
 
 ## Examples
 
