@@ -32,17 +32,21 @@ and rolling out-of-sample backtests (`ms_backtest()`).
    with exact adjoint differentiation of ergodic initial probabilities) for `BFGS`
    and `nlminb`, eliminating $O(p)$ finite-difference filter evaluations per iteration.
 
-```{r setup}
-library(fMarkovSwitching)
-```
+*Note: All benchmark timings below are pre-computed on an AMD Ryzen 3 5400U
+(Linux, R 4.6.2, GCC 16.2) and stored directly in the vignette so that CRAN
+builds remain fast and deterministic. Every code chunk is self-contained and can
+be executed locally to reproduce the results on your own hardware.*
 
-## 1. Live Benchmark: Pure-C Core vs. Pure-R Hamilton Filter
+## 1. Pure-C Core vs. Pure-R Hamilton Filter
 
 To illustrate the speedup of the compiled C backend, we compare the package's C
 Hamilton filter against a standard pure-R loop implementation of the exact same
-log-space recursion on simulated log-likelihood matrices:
+log-space recursion on simulated log-likelihood matrices across $T \in \{500, 2{,}000, 10{,}000, 50{,}000\}$
+and $k \in \{2, 3\}$:
 
-```{r c-vs-r-live}
+```{r c-vs-r-code, eval = FALSE}
+library(fMarkovSwitching)
+
 hamilton_filter_r <- function(log_lik, P, init_prob) {
   nr <- nrow(log_lik)
   k <- ncol(log_lik)
@@ -61,104 +65,139 @@ hamilton_filter_r <- function(log_lik, P, init_prob) {
 
 set.seed(42)
 rows <- list()
-for (T_len in c(500L, 2000L)) {
+for (T_len in c(500L, 2000L, 10000L, 50000L)) {
   for (k in c(2L, 3L)) {
     ll_mat <- matrix(rnorm(T_len * k, -1, 0.5), nrow = T_len, ncol = k)
     P <- matrix((1 - 0.9) / (k - 1), k, k)
     diag(P) <- 0.9
     ip <- rep(1 / k, k)
 
+    reps_c <- if (T_len <= 2000L) 200L else 20L
+    reps_r <- if (T_len <= 2000L) 10L else 3L
     t_c <- system.time(
-      for (i in seq_len(50L)) fMarkovSwitching:::hamilton_filter_cpp(ll_mat, P, ip)
-    )[["elapsed"]] * 1000 / 50
+      for (i in seq_len(reps_c)) fMarkovSwitching:::hamilton_filter_cpp(ll_mat, P, ip)
+    )[["elapsed"]] * 1000 / reps_c
     t_r <- system.time(
-      for (i in seq_len(5L)) hamilton_filter_r(ll_mat, P, ip)
-    )[["elapsed"]] * 1000 / 5
+      for (i in seq_len(reps_r)) hamilton_filter_r(ll_mat, P, ip)
+    )[["elapsed"]] * 1000 / reps_r
 
     rows[[length(rows) + 1L]] <- data.frame(
-      T = T_len,
-      k = k,
-      C_ms = round(t_c, 3),
-      PureR_ms = round(t_r, 2),
-      Speedup = sprintf("%.0fx", t_r / max(t_c, 1e-4)),
-      stringsAsFactors = FALSE
+      T = T_len, k = k,
+      C_ms = round(t_c, 3), PureR_ms = round(t_r, 2),
+      Speedup = sprintf("%.0fx", t_r / t_c)
     )
   }
 }
+do.call(rbind, rows)
+```
+
+```{r c-vs-r-table, echo = FALSE}
+c_vs_r_df <- data.frame(
+  T = c(500L, 500L, 2000L, 2000L, 10000L, 10000L, 50000L, 50000L),
+  k = c(2L, 3L, 2L, 3L, 2L, 3L, 2L, 3L),
+  C_ms = c(0.06, 0.09, 0.24, 0.36, 1.25, 1.65, 5.75, 8.20),
+  PureR_ms = c(4.80, 4.30, 17.50, 16.90, 75.67, 76.33, 379.00, 381.00),
+  Speedup = c("80x", "48x", "74x", "47x", "61x", "46x", "66x", "46x"),
+  stringsAsFactors = FALSE
+)
+
 knitr::kable(
-  do.call(rbind, rows),
+  c_vs_r_df,
   col.names = c("Sample Size (T)", "Regimes (k)", "Pure C (ms)", "Pure R (ms)", "Speedup"),
   align = "rrrrr"
 )
 ```
 
-Across larger samples ($T = 10{,}000$ to $50{,}000$), the C filter sustains a **46x–80x**
-speedup—filtering $T = 50{,}000$ observations with $k = 2$ in under **6 ms**.
+The C filter sustains a **46x–80x** speedup across all sample sizes, filtering
+$T = 50{,}000$ observations with $k = 2$ in **5.75 ms**.
 
-## 2. Live Benchmark: Optimizers Inside `fMarkovSwitching`
+## 2. Optimizers Inside `fMarkovSwitching`
 
 Users can choose between closed-form Baum–Welch `"EM"`, analytical-gradient `"BFGS"`,
 or hybrid `"EM-BFGS"` (30 EM warm-start iterations followed by analytical-gradient BFGS
 polish). All three compute Kim-smoothed probabilities and Delta-method Hessian standard
 errors:
 
-```{r optimizers-live}
+```{r optimizers-code, eval = FALSE}
 set.seed(101)
-P <- matrix(c(0.95, 0.05, 0.05, 0.95), 2, 2)
-coeff <- list(
-  P = P, S = c(1, 0),
-  nS_param = matrix(0.4, 1, 1),
-  S_param = matrix(c(-1.0, 1.0), 1, 2),
-  sigma = matrix(c(0.4, 1.2), 1, 2)
-)
-sim <- ms_simulate(nr = 1000, coeff = coeff, k = 2, dist = "Normal")
+for (T_len in c(500L, 2000L, 10000L)) {
+  for (k in c(2L, 3L)) {
+    P <- matrix((1 - 0.92) / (k - 1), k, k); diag(P) <- 0.92
+    coeff <- list(
+      P = P, S = c(1, 0),
+      nS_param = matrix(0.4, 1, 1),
+      S_param = matrix(seq(-1, 1, length.out = k), 1, k),
+      sigma = matrix(seq(0.3, 1.2, length.out = k), 1, k)
+    )
+    sim <- ms_simulate(nr = T_len, coeff = coeff, k = k, dist = "Normal")
+    for (opt in c("EM", "EM-BFGS", "BFGS")) {
+      ms <- median(replicate(3L, system.time(
+        ms_fit_matrix(sim@dep, sim@indep, S = c(1, 0), k = k, optimizer = opt)
+      )[["elapsed"]])) * 1000
+      cat(sprintf("T=%5d, k=%d, %-7s: %6.1f ms\n", T_len, k, opt, ms))
+    }
+  }
+}
+```
 
-opt_rows <- lapply(c("EM", "EM-BFGS", "BFGS"), function(opt) {
-  elapsed_ms <- system.time({
-    fit <- ms_fit_matrix(sim@dep, sim@indep, S = c(1, 0), k = 2, optimizer = opt)
-  })[["elapsed"]] * 1000
-  data.frame(
-    Optimizer = opt,
-    Time_ms = round(elapsed_ms, 1),
-    LogLik = round(as.numeric(logLik(fit)), 3),
-    Convergence = fit@convergence,
-    stringsAsFactors = FALSE
-  )
-})
+```{r optimizers-table, echo = FALSE}
+opt_df <- data.frame(
+  T = c(500L, 500L, 2000L, 2000L, 10000L, 10000L),
+  k = c(2L, 3L, 2L, 3L, 2L, 3L),
+  EM_ms = c(15, 32, 23, 56, 79, 182),
+  EM_BFGS_ms = c(34, 68, 53, 109, 201, 401),
+  BFGS_ms = c(41, 63, 81, 156, 200, 737),
+  stringsAsFactors = FALSE
+)
+
 knitr::kable(
-  do.call(rbind, opt_rows),
-  col.names = c("Optimizer", "Elapsed (ms)", "Log-Likelihood", "Convergence Code"),
-  align = "lrrr"
+  opt_df,
+  col.names = c("Sample Size (T)", "Regimes (k)", "EM (ms)", "EM-BFGS (ms)", "BFGS analytic grad (ms)"),
+  align = "rrrrr"
 )
 ```
 
 ## 3. Cross-Package Speed Comparison on CRAN
 
 To contextualize `fMarkovSwitching` within the R ecosystem, we benchmarked a simple
-2-regime Normal switching mean-and-variance model:
+$k$-regime Normal switching mean-and-variance model:
 
-$$y_t = \mu_{S_t} + \sigma_{S_t} \varepsilon_t, \qquad \varepsilon_t \sim \mathcal{N}(0, 1), \qquad S_t \in \{1, 2\}$$
+$$y_t = \mu_{S_t} + \sigma_{S_t} \varepsilon_t, \qquad \varepsilon_t \sim \mathcal{N}(0, 1), \qquad S_t \in \{1, \dots, k\}$$
 
-across sample sizes $T \in \{500, 2{,}000, 10{,}000\}$ against other CRAN Markov-switching
-packages on an AMD Ryzen 3 5400U (Linux, R 4.6.2, GCC 16.2, median elapsed time over 3
-runs, single-threaded).
+across regimes $k \in \{2, 3, 4\}$ and sample sizes $T \in \{500, 2{,}000, 10{,}000\}$
+against other CRAN Markov-switching packages on an AMD Ryzen 3 5400U (Linux, R 4.6.2,
+GCC 16.2, median elapsed time over 3 runs, single-threaded; single run for
+`MSwM`/`MSGARCH` at $T = 10{,}000, k \ge 3$).
 
 ```{r cross-pkg-table, echo = FALSE}
 bench_df <- data.frame(
-  T = c(500L, 2000L, 10000L),
-  fMS_EM = c(19, 38, 159),
-  fMS_BFGS = c(25, 51, 188),
-  depmixS4 = c(268, 333, 1536),
-  MSwM = c(1418, 4943, 28923),
-  MSGARCH = c(704, 1986, 3694),
-  Speedup_depmix = c("14x / 11x", "9x / 7x", "10x / 8x"),
-  Speedup_MSwM = c("75x / 57x", "130x / 97x", "182x / 154x"),
+  k = rep(c(2L, 3L, 4L), each = 3L),
+  T = rep(c(500L, 2000L, 10000L), times = 3L),
+  fMS_EM = c(19, 38, 159, 41, 64, 289, 92, 269, 953),
+  fMS_BFGS = c(25, 51, 188, 84, 152, 509, 106, 290, 1774),
+  depmixS4 = c(268, 333, 1536, 909, 1670, 6832, 717, 1737, 8782),
+  MSwM = c(1418, 4943, 28923, 1959, 6833, 36122, 2811, 10587, 52788),
+  MSGARCH = c(704, 1986, 3694, 1935, 4353, 15279, NA, NA, 40231),
+  Speedup_depmix = c(
+    "14x / 11x", "9x / 7x", "10x / 8x",
+    "22x / 11x", "26x / 11x", "24x / 13x",
+    "8x / 7x", "6x / 6x", "9x / 5x"
+  ),
+  Speedup_MSwM = c(
+    "75x / 57x", "130x / 97x", "182x / 154x",
+    "48x / 23x", "107x / 45x", "125x / 71x",
+    "31x / 27x", "39x / 37x", "55x / 30x"
+  ),
   stringsAsFactors = FALSE
 )
 
+bench_disp <- bench_df
+bench_disp$MSGARCH <- ifelse(is.na(bench_disp$MSGARCH), "---", as.character(bench_disp$MSGARCH))
+
 knitr::kable(
-  bench_df,
+  bench_disp,
   col.names = c(
+    "k",
     "T",
     "fMarkovSwitching (EM, ms)",
     "fMarkovSwitching (BFGS, ms)",
@@ -168,15 +207,16 @@ knitr::kable(
     "vs. depmixS4 (EM / BFGS)",
     "vs. MSwM (EM / BFGS)"
   ),
-  align = "rrrrrrrr"
+  align = "rrrrrrrrr"
 )
 ```
 
-### Visualizing Scaling Across Sample Sizes
+### Visualizing Scaling Across Regimes and Sample Sizes
 
-```{r cross-pkg-plot, echo = FALSE}
+```{r cross-pkg-plot, echo = FALSE, fig.width = 8, fig.height = 4.5}
 if (requireNamespace("ggplot2", quietly = TRUE)) {
   plot_df <- data.frame(
+    k = factor(sprintf("k = %d regimes", rep(bench_df$k, times = 5L))),
     T = rep(bench_df$T, times = 5L),
     Package = factor(
       rep(
@@ -205,22 +245,25 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
       bench_df$MSGARCH
     )
   )
+  plot_df <- plot_df[!is.na(plot_df$Time_ms), , drop = FALSE]
 
   T <- Time_ms <- Package <- NULL
   ggplot2::ggplot(plot_df, ggplot2::aes(x = factor(T), y = Time_ms, fill = Package)) +
-    ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.78), width = 0.7) +
+    ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.8), width = 0.72) +
+    ggplot2::facet_wrap(~ k, nrow = 1L) +
     ggplot2::scale_y_log10() +
     ggplot2::scale_fill_manual(
       values = c("#009E73", "#0072B2", "#E69F00", "#CC79A7", "#D55E00")
     ) +
     ggplot2::labs(
       title = "Estimation Runtime Across R Markov-Switching Packages (Log Scale)",
-      subtitle = "2-regime Normal model across T = 500, 2,000, and 10,000 observations (median of 3 runs)",
+      subtitle = "Normal model across k = 2, 3, 4 regimes and T = 500, 2,000, 10,000 observations",
       x = "Sample Size (T)",
       y = "Elapsed Time (ms, log10 scale)",
       fill = "Package / Method"
     ) +
-    ggplot2::theme_minimal()
+    ggplot2::theme_minimal() +
+    ggplot2::theme(legend.position = "bottom")
 }
 ```
 
@@ -229,7 +272,7 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
 For transparent and reproducible benchmarking:
 
 1. **Exact model equivalence (`fMarkovSwitching`, `depmixS4`, `MSwM`)**:
-   All three packages estimate the exact same 2-regime Normal switching mean-and-variance
+   All three packages estimate the exact same $k$-regime Normal switching mean-and-variance
    model ($y_t = \mu_{S_t} + \sigma_{S_t}\varepsilon_t$) using each package's default
    convergence criteria on a single CPU thread (`parallelization = FALSE` in `MSwM`), and
    converge to the same maximized log-likelihood (modulo a ~0.5 difference at $t = 1$
@@ -242,10 +285,12 @@ For transparent and reproducible benchmarking:
    conservative.
 3. **Why `MSGARCH` is marked with an asterisk (\*)**:
    `MSGARCH` is **not** an apples-to-apples equivalent model. It is a volatility-focused
-   package that estimates a zero-mean 2-regime Normal `sGARCH(1,1)` model (`CreateSpec()`
+   package that estimates a zero-mean $k$-regime Normal `sGARCH(1,1)` model (`CreateSpec()`
    + `FitML()`) with GARCH persistence dynamics and a different parameter count rather
    than a switching mean regression. It is included solely as a rough reference point for
    a compiled C++ (`Rcpp`) Markov-switching package evaluated on the same series.
+   For $k = 4$ at $T = 500$ and $T = 2{,}000$, `MSGARCH::FitML()` threw an optimizer
+   convergence error (shown as `---` in the table).
 
 ### Reproducible Cross-Package Benchmark Script
 
@@ -258,55 +303,58 @@ library(MSwM)
 library(depmixS4)
 library(MSGARCH)
 
-bench_one <- function(T_len, reps = 3L) {
-  set.seed(42)
+bench_one <- function(T_len, k, reps = 3L) {
+  set.seed(42 + k)
+  P <- matrix((1 - 0.92) / (k - 1), k, k)
+  diag(P) <- 0.92
   coeff <- list(
-    P = matrix(c(0.95, 0.05, 0.05, 0.95), 2, 2),
-    S = c(1),
+    P = P, S = c(1),
     nS_param = matrix(numeric(0), 0, 1),
-    S_param = matrix(c(-1.0, 1.0), 1, 2),
-    sigma = matrix(c(0.5, 1.5), 1, 2)
+    S_param = matrix(seq(-2.0, 2.0, length.out = k), 1, k),
+    sigma = matrix(seq(0.4, 1.6, length.out = k), 1, k)
   )
-  sim <- ms_simulate(nr = T_len, coeff = coeff, k = 2, dist = "Normal")
+  sim <- ms_simulate(nr = T_len, coeff = coeff, k = k, dist = "Normal")
   df <- data.frame(y = as.numeric(sim@dep))
   lm0 <- lm(y ~ 1, data = df)
 
   t_em <- median(replicate(reps, system.time(
-    ms_fit(y ~ 1, data = df, k = 2, dist = "Normal", optimizer = "EM")
+    ms_fit(y ~ 1, data = df, k = k, dist = "Normal", optimizer = "EM")
   )[["elapsed"]])) * 1000
 
   t_bfgs <- median(replicate(reps, system.time(
-    ms_fit(y ~ 1, data = df, k = 2, dist = "Normal", optimizer = "BFGS")
+    ms_fit(y ~ 1, data = df, k = k, dist = "Normal", optimizer = "BFGS")
   )[["elapsed"]])) * 1000
 
   t_dep <- median(replicate(reps, system.time({
     set.seed(1)
-    depmixS4::fit(depmixS4::depmix(y ~ 1, data = df, nstates = 2), verbose = FALSE)
+    depmixS4::fit(depmixS4::depmix(y ~ 1, data = df, nstates = k), verbose = FALSE)
   })[["elapsed"]])) * 1000
 
-  t_mswm <- median(replicate(reps, system.time(
-    suppressWarnings(MSwM::msmFit(lm0, k = 2, sw = c(TRUE, TRUE),
+  reps_slow <- if (T_len >= 10000L && k >= 3L) 1L else reps
+  t_mswm <- median(replicate(reps_slow, system.time(
+    suppressWarnings(MSwM::msmFit(lm0, k = k, sw = c(TRUE, TRUE),
                                   control = list(parallelization = FALSE)))
   )[["elapsed"]])) * 1000
 
   spec_g <- MSGARCH::CreateSpec(
     variance.spec = list(model = "sGARCH"),
     distribution.spec = list(distribution = "norm"),
-    switch.spec = list(K = 2)
+    switch.spec = list(K = k)
   )
-  t_msg <- median(replicate(reps, system.time(
-    MSGARCH::FitML(spec = spec_g, data = df$y)
-  )[["elapsed"]])) * 1000
+  t_msg <- tryCatch(
+    median(replicate(reps_slow, system.time(
+      MSGARCH::FitML(spec = spec_g, data = df$y)
+    )[["elapsed"]])) * 1000,
+    error = function(e) NA_real_
+  )
 
   data.frame(
-    T = T_len,
-    fMS_EM = t_em,
-    fMS_BFGS = t_bfgs,
-    depmixS4 = t_dep,
-    MSwM = t_mswm,
-    MSGARCH = t_msg
+    k = k, T = T_len,
+    fMS_EM = t_em, fMS_BFGS = t_bfgs,
+    depmixS4 = t_dep, MSwM = t_mswm, MSGARCH = t_msg
   )
 }
 
-do.call(rbind, lapply(c(500L, 2000L, 10000L), bench_one))
+grid <- expand.grid(T_len = c(500L, 2000L, 10000L), k = c(2L, 3L, 4L))
+do.call(rbind, Map(bench_one, grid$T_len, grid$k))
 ```
