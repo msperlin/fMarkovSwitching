@@ -7,6 +7,15 @@ home:
   title: fMarkovSwitching
   description: Estimation, Simulation, and Forecasting of Markov Switching Models in R
 
+navbar:
+  structure:
+    left:  [intro, reference, articles, news]
+    right: [search, github]
+  components:
+    intro:
+      text: Get started
+      href: articles/introduction.html
+
 reference:
   - title: Univariate Estimation & Forecasting
     desc: Modern formula and matrix interfaces for univariate Markov switching models.
@@ -65,13 +74,21 @@ reference:
       - sp500_monthly
 
 articles:
-  - title: Guides & Walkthroughs
-    navbar: ~
+  - title: Start Here
+    navbar: Start Here
     contents:
       - introduction
+
+  - title: Core Workflows
+    navbar: Core Workflows
+    contents:
       - estimation-and-forecasting
       - simulation-and-regimes
-      - advanced-models
       - diagnostics-and-selection
       - filtering-risk-and-visualization
+
+  - title: Advanced & Case Studies
+    navbar: Advanced & Case Studies
+    contents:
+      - advanced-models
       - literature-replications
