@@ -1,24 +1,36 @@
 #' Simulate a Markov Switching Regression Process
 #'
-#' Simulates a univariate Markov switching regression time series with `k`
-#' regimes and Normal, Student-t, or GED innovations.
+#' Simulates a univariate or multivariate Markov switching regression time
+#' series with `k` regimes. Multivariate simulation is automatically selected
+#' when `coeff$S` is a list of per-equation switching vectors or `coeff$covMat`
+#' is supplied.
 #'
 #' @param nr Positive integer number of observations to simulate.
-#' @param coeff Named list of true model parameters containing:
+#' @param coeff Named list of true model parameters. For univariate models:
 #'   - `P`: `k x k` column-stochastic transition probability matrix
 #'   - `S`: indicator vector (`1` = switching, `0` = non-switching)
 #'   - `nS_param`: `n_nS x 1` matrix of non-switching coefficients
 #'   - `S_param`: `n_S x k` matrix of switching coefficients
 #'   - `sigma`: `1 x k` matrix of regime scale/standard deviation parameters
-#'   - `v`: `1 x k` matrix of degrees of freedom (required when `dist = "t"`)
-#'   - `K`: `1 x k` matrix of GED shape parameters (required when `dist = "GED"`)
+#'   - `v`: `1 x k` matrix of degrees of freedom (required when `dist = "t"` or `"st"`)
+#'   - `K`: `1 x k` matrix of GED shape parameters (required when `dist = "GED"` or `"sGED"`)
+#'   - `skew`: `1 x k` matrix of skewness parameters (required for skewed distributions)
+#'
+#'   For multivariate models (`nEq >= 2` equations):
+#'   - `P`: `k x k` column-stochastic transition probability matrix
+#'   - `S`: list of `nEq` indicator vectors
+#'   - `nS_param`: list of `nEq` non-switching coefficient matrices
+#'   - `S_param`: list of `nEq` switching coefficient matrices (`n_S_eq x k`)
+#'   - `covMat`: list of `k` positive-definite `nEq x nEq` covariance matrices
 #' @param k Integer number of regimes (`>= 2`).
-#' @param dist Error distribution: `"Normal"`, `"t"`, or `"GED"`.
+#' @param dist Error distribution for univariate simulation: `"Normal"`, `"t"`,
+#'   `"GED"`, `"sNormal"`, `"st"`, or `"sGED"`.
 #' @param init_prob Initial state distribution: `"ergodic"` (default, stationary
 #'   distribution of `P`), `"uniform"`, `"first"` (always start in regime 1), or
 #'   a numeric probability vector of length `k`.
 #'
-#' @return An S7 object of class [MS_Simul].
+#' @return An S7 object of class `MS_Simul` (univariate) or `MS_MV_Simul`
+#'   (multivariate).
 #' @export
 #' @examples
 #' set.seed(123)
@@ -33,6 +45,9 @@
 #' sim <- ms_simulate(nr = 200, coeff = coeff, k = 2, dist = "Normal")
 #' print(sim)
 ms_simulate <- function(nr, coeff, k = 2L, dist = "Normal", init_prob = "ergodic") {
+  if (is.list(coeff$S) || !is.null(coeff$covMat)) {
+    return(ms_simulate_mv(nr = nr, coeff = coeff, k = k, init_prob = init_prob))
+  }
   valid_dists <- c("Normal", "t", "GED", "sNormal", "st", "sGED")
   if (!is.character(dist) || length(dist) != 1L || !(dist %in% valid_dists)) {
     cli::cli_abort("`dist` must be one of {.val {valid_dists}}.")

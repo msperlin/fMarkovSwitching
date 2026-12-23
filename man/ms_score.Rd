@@ -34,7 +34,8 @@ Score, CRPS) and point forecast metrics (RMSE and MAE).
 \examples{
 data(dep)
 data(indep)
-fit <- ms_fit_matrix(dep[1:200], indep[1:200, ], S = c(1, 0, 0), k = 2)
-sc <- ms_score(fit, newdata = indep[201:250, ], dep = dep[201:250])
+df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
+fit <- ms_fit(y ~ x1 + x2, data = df[1:200, ], switching = ~ 1, k = 2)
+sc <- ms_score(fit, newdata = df[201:250, ])
 print(sc)
 }

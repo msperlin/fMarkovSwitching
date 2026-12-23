@@ -1,6 +1,6 @@
 ## New Submission
 
-This is a new CRAN submission of `markovswitch` (v2.2.0), a complete ground-up
+This is a new CRAN submission of `markovswitch` (v0.5.0), a complete ground-up
 rewrite and successor to the previously archived CRAN package `fMarkovSwitching`
 (v1.0). Because the API, class system, and computational core have been
 completely redesigned, it is being submitted under the new name `markovswitch`:

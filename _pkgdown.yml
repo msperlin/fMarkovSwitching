@@ -18,10 +18,9 @@ navbar:
 
 reference:
   - title: Univariate Estimation & Forecasting
-    desc: Modern formula and matrix interfaces for univariate Markov switching models.
+    desc: Formula interface, forecasting, out-of-sample filtering, scoring, and backtesting.
     contents:
       - ms_fit
-      - ms_fit_matrix
       - ms_forecast
       - ms_filter
       - ms_score
@@ -44,23 +43,15 @@ reference:
       - ms_fit_mv
       - ms_var_fit
       - ms_irf
-      - ms_simulate_mv
-      - ms_forecast_mv
 
-  - title: Simulation & Likelihood
-    desc: Process simulation and C-accelerated Hamilton filter log-likelihood evaluation.
+  - title: Simulation
+    desc: Univariate and multivariate Markov switching process simulation.
     contents:
       - ms_simulate
-      - ms_loglik
 
-  - title: S7 Classes & Methods
-    desc: Validated S7 model/simulation objects and standard R modeling generics.
+  - title: S7 Methods
+    desc: Standard R modeling and tidy generics for fitted and simulated S7 objects.
     contents:
-      - MS_Model
-      - MS_Model_Summary
-      - MS_Simul
-      - MS_MV_Model
-      - MS_MV_Simul
       - MS_Model-methods
       - MS_Simul-methods
       - MS_MV-methods

@@ -587,22 +587,7 @@ compute_log_densities <- function(dep, indep_S, indep_nS, Coeff, k, dist) {
 #'
 #' @return A numeric scalar (when `type = "optim"`) or a named list (when
 #'   `type = "filtering"`).
-#' @examples
-#' data(dep)
-#' data(indep)
-#' param <- c(0.5, 1.5, 0.2, 0.1, -0.5, 0.5, 0.9, 0.1)
-#' ll <- ms_loglik(
-#'   param = param,
-#'   dep = dep[1:100],
-#'   indep_S = indep[1:100, 1, drop = FALSE],
-#'   indep_nS = indep[1:100, 2:3, drop = FALSE],
-#'   k = 2,
-#'   S = c(1, 0, 0),
-#'   dist = "Normal",
-#'   type = "optim"
-#' )
-#' ll
-#' @export
+#' @keywords internal
 ms_loglik <- function(param, dep, indep_S, indep_nS, k, S,
                       dist = c("Normal", "t", "GED", "sNormal", "st", "sGED"),
                       type = c("optim", "filtering"),

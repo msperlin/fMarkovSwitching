@@ -1,6 +1,6 @@
 #' S7 Class for Fitted Markov Switching Regression Models
 #'
-#' Represents the output of [ms_fit()] or [ms_fit_matrix()].
+#' Represents the output of [ms_fit()].
 #'
 #' @param filtProb Numeric matrix (`nr x k`) of filtered state probabilities.
 #' @param smoothProb Numeric matrix (`nr x k`) of Kim-smoothed state probabilities.
@@ -38,7 +38,7 @@
 #' @param call Optional matched function call preserved for `update()`.
 #'
 #' @return An S7 object of class `MS_Model`.
-#' @export
+#' @keywords internal
 MS_Model <- S7::new_class(
   "MS_Model",
   properties = list(
@@ -101,7 +101,7 @@ MS_Model <- S7::new_class(
 #' @param distrib Character scalar error distribution (`"Normal"`, `"t"`, or `"GED"`).
 #'
 #' @return An S7 object of class `MS_Simul`.
-#' @export
+#' @keywords internal
 MS_Simul <- S7::new_class(
   "MS_Simul",
   properties = list(
@@ -145,7 +145,7 @@ MS_Simul <- S7::new_class(
 #' @param stateDur Numeric vector of expected regime durations.
 #'
 #' @return An S7 object of class `MS_Model_Summary`.
-#' @export
+#' @keywords internal
 MS_Model_Summary <- S7::new_class(
   "MS_Model_Summary",
   properties = list(
@@ -199,7 +199,7 @@ MS_Model_Summary <- S7::new_class(
 #' @param call Optional matched function call preserved for `update()`.
 #'
 #' @return An S7 object of class `MS_MV_Model`.
-#' @export
+#' @keywords internal
 MS_MV_Model <- S7::new_class(
   "MS_MV_Model",
   properties = list(
@@ -249,7 +249,7 @@ MS_MV_Model <- S7::new_class(
 
 #' S7 Class for Simulated Multivariate Markov Switching Processes
 #'
-#' Represents the output of [ms_simulate_mv()].
+#' Represents the output of [ms_simulate()] for multivariate models.
 #'
 #' @param nr Integer number of simulated observations.
 #' @param dep Numeric matrix (`nr x nEq`) of simulated dependent series.
@@ -261,7 +261,7 @@ MS_MV_Model <- S7::new_class(
 #' @param nEq Integer number of equations.
 #'
 #' @return An S7 object of class `MS_MV_Simul`.
-#' @export
+#' @keywords internal
 MS_MV_Simul <- S7::new_class(
   "MS_MV_Simul",
   properties = list(

@@ -38,3 +38,4 @@ An S7 object of class \code{MS_Simul}.
 \description{
 Represents the output of \code{\link[=ms_simulate]{ms_simulate()}}.
 }
+\keyword{internal}

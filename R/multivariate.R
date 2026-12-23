@@ -267,7 +267,7 @@ mv_loglik_core <- function(theta, dep, indep_S_list, indep_nS_list,
 #'   S_param = list(matrix(c(0.5, -0.5), 1, 2), matrix(c(-0.3, 0.4), 1, 2)),
 #'   covMat = list(diag(c(0.04, 0.04)), diag(c(0.25, 0.25)))
 #' )
-#' sim <- ms_simulate_mv(nr = 150, coeff = coeff, k = 2)
+#' sim <- ms_simulate(nr = 150, coeff = coeff, k = 2)
 #' fit <- ms_fit_mv(sim@dep, sim@indep, S = coeff$S, k = 2, diag_cov = TRUE)
 #' print(fit)
 ms_fit_mv <- function(dep, indep, S, k = 2L, diag_cov = TRUE,
@@ -290,7 +290,7 @@ ms_fit_mv <- function(dep, indep, S, k = 2L, diag_cov = TRUE,
 
   validate_finite_numeric(dep, "dep")
   if (ncol(dep) < 2L) {
-    cli::cli_abort("`dep` must have at least 2 columns for {.fn ms_fit_mv}. Use {.fn ms_fit_matrix} for univariate models.")
+    cli::cli_abort("`dep` must have at least 2 columns for {.fn ms_fit_mv}. Use {.fn ms_fit} for univariate models.")
   }
   if (!is.numeric(k) || length(k) != 1L || k < 2) {
     cli::cli_abort("`k` must be an integer >= 2.")
@@ -574,18 +574,7 @@ ms_fit_mv <- function(dep, indep, S, k = 2L, diag_cov = TRUE,
 #'   `"first"`, or numeric probability vector of length `k`.
 #'
 #' @return An S7 object of class [MS_MV_Simul].
-#' @examples
-#' set.seed(42)
-#' coeff <- list(
-#'   P = matrix(c(0.9, 0.1, 0.1, 0.9), 2, 2),
-#'   S = list(c(1, 0), c(1, 0)),
-#'   nS_param = list(matrix(0.5, 1, 1), matrix(-0.3, 1, 1)),
-#'   S_param = list(matrix(c(-1, 1), 1, 2), matrix(c(1, -1), 1, 2)),
-#'   covMat = list(diag(c(0.25, 0.25)), diag(c(1.0, 1.0)))
-#' )
-#' sim <- ms_simulate_mv(nr = 150, coeff = coeff, k = 2)
-#' sim
-#' @export
+#' @keywords internal
 ms_simulate_mv <- function(nr, coeff, k = 2L, init_prob = "ergodic") {
   if (!is.numeric(nr) || length(nr) != 1L || nr <= 0) {
     cli::cli_abort("`nr` must be a positive integer.")
@@ -670,21 +659,7 @@ ms_simulate_mv <- function(nr, coeff, k = 2L, init_prob = "ergodic") {
 #'   (`n_ahead x nEq`), `condCov` (list of `n_ahead` covariance matrices), and
 #'   `stateProb` (`n_ahead x k`), plus `lower` and `upper` when
 #'   `method = "simulate"`.
-#' @examples
-#' set.seed(42)
-#' coeff <- list(
-#'   P = matrix(c(0.9, 0.1, 0.1, 0.9), 2, 2),
-#'   S = list(c(1, 0), c(1, 0)),
-#'   nS_param = list(matrix(0.5, 1, 1), matrix(-0.3, 1, 1)),
-#'   S_param = list(matrix(c(-1, 1), 1, 2), matrix(c(1, -1), 1, 2)),
-#'   covMat = list(diag(c(0.25, 0.25)), diag(c(1.0, 1.0)))
-#' )
-#' sim <- ms_simulate_mv(nr = 150, coeff = coeff, k = 2)
-#' fit <- ms_fit_mv(sim@dep, sim@indep, S = coeff$S, k = 2, diag_cov = TRUE)
-#' newdata <- list(matrix(c(1, 0), 1, 2), matrix(c(1, 0), 1, 2))
-#' fc <- ms_forecast_mv(fit, newdata = newdata, n_ahead = 2)
-#' fc$condMean
-#' @export
+#' @keywords internal
 ms_forecast_mv <- function(object, newdata = NULL, n_ahead = 1L,
                            method = c("analytic", "simulate"),
                            n_sim = 500L, level = 0.95) {

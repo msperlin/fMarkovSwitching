@@ -991,7 +991,7 @@ S7::method(.ext_augment, MS_MV_Model) <- function(x, ...) {
 #' - `logLik()` returns an object of class `"logLik"`.
 #' - `AIC()`, `BIC()`, and `nobs()` return numeric/integer scalars.
 #' - `fitted()` and `residuals()` return numeric matrices (`nr x nEq`).
-#' - `predict()` returns the forecast list from [ms_forecast_mv()].
+#' - `predict()` returns the forecast list from [ms_forecast()].
 #' - `autoplot()` returns a `ggplot2` object.
 #' - `tidy()`, `glance()`, and `augment()` return data frames.
 #'

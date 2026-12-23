@@ -17,7 +17,8 @@
 #' @examples
 #' data(dep)
 #' data(indep)
-#' fit <- ms_fit_matrix(dep[1:150], indep[1:150, ], S = c(1, 0, 0), k = 2)
+#' df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
+#' fit <- ms_fit(y ~ x1 + x2, data = df[1:150, ], switching = ~ 1, k = 2)
 #' fit_sorted <- ms_order_regimes(fit, by = "sigma")
 #' fit_sorted@Coeff$sigma
 ms_order_regimes <- function(object, by = c("sigma", "indep_S", "duration"),
@@ -141,7 +142,8 @@ ms_order_regimes <- function(object, by = c("sigma", "indep_S", "duration"),
 #' @examples
 #' data(dep)
 #' data(indep)
-#' fit <- ms_fit_matrix(dep[1:150], indep[1:150, ], S = c(1, 0, 0), k = 2)
+#' df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
+#' fit <- ms_fit(y ~ x1 + x2, data = df[1:150, ], switching = ~ 1, k = 2)
 #' ms_rcm(fit)
 ms_rcm <- function(object, type = c("smooth", "filtered")) {
   if (!S7::S7_inherits(object, MS_Model) && !S7::S7_inherits(object, MS_MV_Model)) {
@@ -174,7 +176,8 @@ ms_rcm <- function(object, type = c("smooth", "filtered")) {
 #' @examples
 #' data(dep)
 #' data(indep)
-#' fit <- ms_fit_matrix(dep[1:100], indep[1:100, ], S = c(1, 0, 0), k = 2)
+#' df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
+#' fit <- ms_fit(y ~ x1 + x2, data = df[1:100, ], switching = ~ 1, k = 2)
 #' lr <- ms_lr_test(fit, n_boot = 9L, seed = 42)
 #' print(lr)
 ms_lr_test <- function(object, n_boot = 99L, seed = NULL,
@@ -290,7 +293,8 @@ print.ms_lr_test <- function(x, ...) {
 #' @examples
 #' data(dep)
 #' data(indep)
-#' fit <- ms_fit_matrix(dep[1:150], indep[1:150, ], S = c(1, 0, 0), k = 2)
+#' df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
+#' fit <- ms_fit(y ~ x1 + x2, data = df[1:150, ], switching = ~ 1, k = 2)
 #' states <- ms_viterbi(fit)
 #' table(states)
 ms_viterbi <- function(object) {
@@ -372,7 +376,8 @@ regime_cdf <- function(x, mu, sigma, dist, dist_param = NULL, skew = 1) {
 #' @examples
 #' data(dep)
 #' data(indep)
-#' fit <- ms_fit_matrix(dep[1:200], indep[1:200, ], S = c(1, 0, 0), k = 2)
+#' df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
+#' fit <- ms_fit(y ~ x1 + x2, data = df[1:200, ], switching = ~ 1, k = 2)
 #' pit <- ms_pit(fit)
 #' print(pit)
 ms_pit <- function(object, lags = 4L) {
@@ -460,7 +465,8 @@ print.ms_pit <- function(x, ...) {
 #' @examples
 #' data(dep)
 #' data(indep)
-#' fit <- ms_fit_matrix(dep[1:200], indep[1:200, ], S = c(1, 0, 0), k = 2)
+#' df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
+#' fit <- ms_fit(y ~ x1 + x2, data = df[1:200, ], switching = ~ 1, k = 2)
 #' spec <- ms_spec_tests(fit, lags = 4)
 #' print(spec)
 ms_spec_tests <- function(object, lags = 4L) {

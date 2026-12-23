@@ -28,16 +28,18 @@ data(indep)
 
 ## 1. Fitting a 2-State Normal Model
 
-We fit a 2-regime model on the first 200 observations where the first column
-(intercept) and error variance switch across regimes while the remaining two
-explanatory variables have non-switching slopes (`S = c(1, 0, 0)`):
+We fit a 2-regime model on the first 200 observations where the intercept and
+error variance switch across regimes (`switching = ~ 1`) while the remaining
+two explanatory variables have non-switching slopes:
 
 ```{r fit-normal}
 idx <- 200
-fit_norm <- ms_fit_matrix(
-  dep = dep[1:idx],
-  indep = indep[1:idx, ],
-  S = c(1, 0, 0),
+df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
+
+fit_norm <- ms_fit(
+  y ~ x1 + x2,
+  data = df[1:idx, ],
+  switching = ~ 1,
   k = 2,
   dist = "Normal"
 )
@@ -53,10 +55,10 @@ can switch the innovation distribution to `"t"` and compare both models via
 information criteria:
 
 ```{r fit-t}
-fit_t <- ms_fit_matrix(
-  dep = dep[1:idx],
-  indep = indep[1:idx, ],
-  S = c(1, 0, 0),
+fit_t <- ms_fit(
+  y ~ x1 + x2,
+  data = df[1:idx, ],
+  switching = ~ 1,
   k = 2,
   dist = "t"
 )
@@ -77,15 +79,13 @@ Using observation `201` (held out from estimation), we compute a 1-step-ahead
 forecast for the conditional mean and conditional standard deviation:
 
 ```{r forecast-1step}
-new_x_1 <- matrix(indep[idx + 1, ], nrow = 1)
-fc_1 <- ms_forecast(fit_norm, newdata = new_x_1, n_ahead = 1)
+fc_1 <- ms_forecast(fit_norm, newdata = df[idx + 1, , drop = FALSE], n_ahead = 1)
 fc_1
 ```
 
 We can also forecast multiple horizons ahead using future covariate rows:
 
 ```{r forecast-multistep}
-new_x_5 <- indep[(idx + 1):(idx + 5), , drop = FALSE]
-fc_5 <- predict(fit_norm, newdata = new_x_5, n_ahead = 5)
+fc_5 <- predict(fit_norm, newdata = df[(idx + 1):(idx + 5), ], n_ahead = 5)
 fc_5
 ```

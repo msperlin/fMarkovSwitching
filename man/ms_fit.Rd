@@ -46,7 +46,9 @@ covariates for Time-Varying Transition Probabilities (TVTP).}
 
 \item{switching_dist}{Logical; should \code{v} / \code{K} switch across regimes? Default \code{TRUE}.}
 
-\item{const_coeff}{Optional named list of fixed parameter constraints (see \code{\link[=ms_fit_matrix]{ms_fit_matrix()}}).}
+\item{const_coeff}{Optional named list of fixed parameter constraints
+(\code{indep_nS}, \code{indep_S}, \code{sigma}, \code{v}, \code{K}, \code{P}) where \code{NA} entries are
+estimated and numeric entries are held fixed.}
 
 \item{init_prob}{Initial state probability specification (\code{"ergodic"}, \code{"uniform"},
 \code{"first"}, or numeric vector of length \code{k}).}

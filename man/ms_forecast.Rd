@@ -2,7 +2,7 @@
 % Please edit documentation in R/forecast.R
 \name{ms_forecast}
 \alias{ms_forecast}
-\title{Forecast Conditional Mean, Volatility, Quantiles & Tail Risk from \code{MS_Model}}
+\title{Forecast Conditional Mean, Volatility, Quantiles & Tail Risk}
 \usage{
 ms_forecast(
   object,
@@ -18,12 +18,13 @@ ms_forecast(
 )
 }
 \arguments{
-\item{object}{An S7 object of class \link{MS_Model}.}
+\item{object}{An S7 object of class \code{MS_Model} or \code{MS_MV_Model}.}
 
-\item{newdata}{Optional matrix of new explanatory variables (1 row for 1-step
-ahead, or \code{n_ahead} rows for multi-step ahead), or a data frame when
-\code{object} was fitted via \code{\link[=ms_fit]{ms_fit()}}. May be omitted (\code{NULL}) for MS-AR
-models fitted via \code{\link[=ms_var_fit]{ms_var_fit()}} to run dynamic multi-step forecasting.}
+\item{newdata}{Optional matrix or data frame of new explanatory variables
+(1 row for 1-step ahead, or \code{n_ahead} rows for multi-step ahead), or for
+\code{MS_MV_Model}, a list of \code{nEq} matrices (or a single matrix shared across
+equations). May be omitted (\code{NULL}) for MS-AR / MS-VAR models fitted via
+\code{\link[=ms_var_fit]{ms_var_fit()}} to run dynamic multi-step forecasting.}
 
 \item{n_ahead}{Positive integer number of forecast horizons (default \code{1L}).
 If \code{nrow(newdata) > 1} and \code{n_ahead == 1L}, \code{n_ahead} is automatically set
@@ -66,17 +67,19 @@ A named list with:
 }
 \description{
 Computes 1-step or multi-step ahead forecasts of the conditional mean,
-conditional standard deviation (including between-regime variance via the Law
-of Total Variance), regime probabilities, and optional predictive quantiles,
-Value-at-Risk (\code{VaR}), and Expected Shortfall (\code{ES}) from a fitted \link{MS_Model}
-object. For MS-AR models fitted with \code{\link[=ms_var_fit]{ms_var_fit()}}, omitting \code{newdata}
-performs dynamic multi-step forecasting (analytic recursive or Monte Carlo
-simulation).
+conditional standard deviation (and covariance matrices for multivariate
+models, including between-regime variance via the Law of Total Variance),
+regime probabilities, and (for univariate models) optional predictive
+quantiles, Value-at-Risk (\code{VaR}), and Expected Shortfall (\code{ES}) from a fitted
+\code{MS_Model} or \code{MS_MV_Model} object. For MS-AR / MS-VAR models fitted with
+\code{\link[=ms_var_fit]{ms_var_fit()}}, omitting \code{newdata} performs dynamic multi-step forecasting
+(analytic recursive or Monte Carlo simulation).
 }
 \examples{
 data(dep)
 data(indep)
-fit <- ms_fit_matrix(dep[1:200], indep[1:200, ], S = c(1, 0, 0), k = 2)
-ms_forecast(fit, newdata = indep[201:205, ], n_ahead = 5,
+df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
+fit <- ms_fit(y ~ x1 + x2, data = df[1:200, ], switching = ~ 1, k = 2)
+ms_forecast(fit, newdata = df[201:205, ], n_ahead = 5,
             quantiles = c(0.05, 0.5, 0.95), var_level = 0.05)
 }

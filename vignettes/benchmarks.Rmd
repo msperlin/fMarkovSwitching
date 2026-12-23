@@ -130,9 +130,10 @@ for (T_len in c(500L, 2000L, 10000L)) {
       sigma = matrix(seq(0.3, 1.2, length.out = k), 1, k)
     )
     sim <- ms_simulate(nr = T_len, coeff = coeff, k = k, dist = "Normal")
+    df <- data.frame(y = as.numeric(sim@dep), x1 = sim@indep[, 2])
     for (opt in c("EM", "EM-BFGS", "BFGS")) {
       ms <- median(replicate(3L, system.time(
-        ms_fit_matrix(sim@dep, sim@indep, S = c(1, 0), k = k, optimizer = opt)
+        ms_fit(y ~ x1, data = df, switching = ~ 1, k = k, optimizer = opt)
       )[["elapsed"]])) * 1000
       cat(sprintf("T=%5d, k=%d, %-7s: %6.1f ms\n", T_len, k, opt, ms))
     }

@@ -91,9 +91,4 @@ filtering, and backward Kim smoothing. Supports constant or Time-Varying
 Transition Probabilities (TVTP), EM warm-starts, multi-start optimization,
 and Delta-method standard errors.
 }
-\examples{
-data(dep)
-data(indep)
-fit <- ms_fit_matrix(dep[1:200], indep[1:200, ], S = c(1, 0, 0), k = 2)
-summary(fit)
-}
+\keyword{internal}

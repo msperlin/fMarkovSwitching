@@ -2,7 +2,7 @@
 
 `markovswitch` provides maximum likelihood and EM estimation, simulation, diagnostics, and forecasting for univariate, multivariate, and autoregressive (MS-AR / MS-VAR) Markov switching regression models in R.
 
-Originally written by Marcelo Perlin as an R translation of the MATLAB [`MS_Regress`](http://www.mathworks.com/matlabcentral/fileexchange/15789) package, version 2.x modernizes the package with S7 classes, a formula interface, pure-C Hamilton filtering, Kim smoothing, and Viterbi decoding, unconstrained optimization, multi-step density/risk forecasting, and `cli`-formatted diagnostics.
+`markovswitch` is a modernized port and successor of **`fMarkovSwitching`** (originally written by Marcelo Perlin as an R translation of the MATLAB [`MS_Regress`](http://www.mathworks.com/matlabcentral/fileexchange/15789) package). It rebuilds the package from the ground up with a snake-case `ms_*` API, S7 classes, a formula interface, pure-C Hamilton filtering, Kim smoothing, and Viterbi decoding, unconstrained optimization, multi-step density/risk forecasting, and `cli`-formatted diagnostics.
 
 **Documentation & pkgdown site:** <https://msperlin.github.io/markovswitch/>
 
@@ -73,13 +73,13 @@ By default (`switching = NULL`), **all** terms in `formula` and the error standa
 
 | Task | Functions |
 |---|---|
-| **Estimate a model** | `ms_fit()` (formula), `ms_fit_matrix()` (matrix), `ms_var_fit()` (MSI/MSM MS-AR & MS-VAR), `ms_fit_mv()` (multivariate) |
+| **Estimate a model** | `ms_fit()` (formula), `ms_var_fit()` (MSI/MSM MS-AR & MS-VAR), `ms_fit_mv()` (multivariate) |
 | **Select $k$ & distribution** | `ms_select()` (AIC, BIC, HQIC, ICL grid), `anova()` (model comparison) |
 | **Inspect & visualize** | `print()`, `summary()`, `coef()`, `confint()`, `vcov()`, `sigma()`, `formula()`, `terms()`, `update()`, `fitted()`, `residuals()`, `plot()`, `ggplot2::autoplot()`, `generics::tidy()`, `generics::glance()`, `generics::augment()` |
 | **Diagnose & test** | `ms_rcm()` (regime sharpness), `ms_pit()` (density calibration), `ms_spec_tests()` (autocorrelation/ARCH/Markov), `ms_lr_test()` (bootstrap LR test), `ms_order_regimes()` |
 | **Decode & filter** | `ms_viterbi()` (most likely state sequence), `ms_filter()` (out-of-sample filtering on frozen parameters) |
-| **Forecast, IRF & backtest** | `ms_forecast()` / `predict()` (mean, volatility, quantiles, VaR, ES), `ms_forecast_mv()`, `ms_irf()` (regime-dependent & generalized IRFs), `ms_score()` (LogS, CRPS, RMSE, MAE), `ms_backtest()` (rolling/expanding VaR/ES & DM/AG tests) |
-| **Simulate** | `ms_simulate()`, `ms_simulate_mv()`, `simulate()` (from fitted models) |
+| **Forecast, IRF & backtest** | `ms_forecast()` / `predict()` (univariate & multivariate mean, volatility, quantiles, VaR, ES), `ms_irf()` (regime-dependent & generalized IRFs), `ms_score()` (LogS, CRPS, RMSE, MAE), `ms_backtest()` (rolling/expanding VaR/ES & DM/AG tests) |
+| **Simulate** | `ms_simulate()` (univariate & multivariate), `simulate()` (from fitted models) |
 
 ## Key Concepts for New Users
 
@@ -95,7 +95,7 @@ By default (`switching = NULL`), **all** terms in `formula` and the error standa
 ## Features
 
 - **Modern S7 OOP & Tidy Ecosystem**: `MS_Model`, `MS_Simul`, `MS_Model_Summary`, `MS_MV_Model`, and `MS_MV_Simul` S7 classes with property validation, standard R generics (`print()`, `summary()`, `dim()`, `coef()`, `vcov()`, `confint()`, `nobs()`, `sigma()`, `formula()`, `terms()`, `update()`, `anova()`, `simulate()`, `fitted()`, `residuals()`, `logLik()`, `AIC()`, `BIC()`, `predict()`, `plot()`, `ggplot2::autoplot()`), and `generics` methods (`tidy()`, `glance()`, `augment()`).
-- **Univariate, Multivariate, Exact MSM-AR & MS-VAR Models**: Fit univariate models with `ms_fit()` / `ms_fit_matrix()`, multivariate Normal or Student-*t* systems with full/diagonal regime covariances and TVTP via `ms_fit_mv()`, Krolzig-style MSI/MSA MS-AR & MS-VAR systems and **exact Hamilton (1989) MSM($k$)-AR($p$)** models via `ms_var_fit(..., type = "MSM")`, and **regime-dependent & generalized Impulse Response Functions** (`ms_irf()`).
+- **Univariate, Multivariate, Exact MSM-AR & MS-VAR Models**: Fit univariate models with `ms_fit()`, multivariate Normal or Student-*t* systems with full/diagonal regime covariances and TVTP via `ms_fit_mv()`, Krolzig-style MSI/MSA MS-AR & MS-VAR systems and **exact Hamilton (1989) MSM($k$)-AR($p$)** models via `ms_var_fit(..., type = "MSM")`, and **regime-dependent & generalized Impulse Response Functions** (`ms_irf()`).
 - **Flexible Distributions, Analytical Gradients, TVTP, Constraints & Missing Data**: Supports `"Normal"`, `"t"`, `"GED"`, and Fernández–Steel skewed innovations (`"sNormal"`, `"st"`, `"sGED"`), Time-Varying Transition Probabilities (`tvtp = ~ z1 + z2`) for both univariate and multivariate models, optional non-switching variance (`switching_sigma = FALSE`) and tail parameters (`switching_dist = FALSE`), fixed-parameter constraints (`const_coeff`), native `NA` handling in the Hamilton filter, **exact analytical gradients via Fisher's identity** for `BFGS`/`nlminb` and Hessian/sandwich covariance, selectable optimizers (`"BFGS"`, `"Nelder-Mead"`, `"nlminb"`, `"EM"`, `"EM-BFGS"`), and Delta-method Hessian, OPG/BHHH, or Huber–White QML **sandwich** standard errors.
 - **C Acceleration**: Numerically stable log-space Hamilton filter (with ergodic initialization, native `NA` propagation, and full $t = 1 \dots T$ likelihood), backward Kim (1994) smoother, log-space **Viterbi decoder** (`ms_viterbi()`), TVTP filter/smoother, univariate (symmetric & skewed), MVN, and MV Student-*t* log-densities, and Markov state simulator implemented in pure C (`src/hamilton_filter.c`) with zero external build dependencies.
 - **Model Selection & Diagnostics**: Automated model selection grids (`ms_select()`) ranking `k = 1:K` and distributions by AIC, BIC, HQIC, and **ICL** (Integrated Completed Likelihood); Ang & Bekaert's (2002) Regime Classification Measure (`ms_rcm()`); parametric bootstrap Likelihood Ratio Test (`ms_lr_test()`); 1-step-ahead **PIT density calibration** (`ms_pit()`); Hamilton (1996) & Ljung–Box **specification tests** (`ms_spec_tests()`); regime ordering (`ms_order_regimes()`); and optional parallel multi-start estimation (`n_starts`, `parallel = TRUE`).
@@ -118,7 +118,7 @@ All likelihood filtering, smoothing, Viterbi decoding, and density evaluations r
 | 50,000 | 2 | **5.75 ms** | 379.00 ms | **66x** |
 | 50,000 | 3 | **8.20 ms** | 381.00 ms | **46x** |
 
-### 2. End-to-End MLE Estimation (`ms_fit_matrix`, Normal)
+### 2. End-to-End MLE Estimation (`ms_fit`, Normal)
 
 Includes parameter optimization, Kim smoothing, and Delta-method standard errors (median elapsed time over 3 runs):
 
@@ -229,7 +229,7 @@ for (k in c(2L, 3L, 4L)) {
 
 The package supports general Markov switching regressions. Any observed explanatory variables—including intercepts, autoregressive lags, or exogenous covariates—can be supplied without modifying package code.
 
-The central control for switching effects is the `switching` formula in `ms_fit()` (or the indicator vector `S` in `ms_fit_matrix()`), whose entries are `1` for regime-switching coefficients and `0` for non-switching coefficients.
+The central control for switching effects is the `switching` formula in `ms_fit()` (or the indicator vector `S` in `ms_fit_mv()` / `ms_simulate()`), whose entries are `1` for regime-switching coefficients and `0` for non-switching coefficients.
 
 For example, with two explanatory variables $(x_{1,t}, x_{2,t})$:
 
@@ -285,7 +285,7 @@ If numerical optimization has difficulty converging on your dataset:
 
 1. **Center and scale your series**: Demeaning or rescaling the dependent and explanatory series so they behave around zero improves optimizer conditioning.
 2. **Keep models parsimonious**: Avoid starting with large numbers of regimes ($k > 3$) and many predictors simultaneously. Parameter count grows rapidly with $k$ and the number of regressors, which increases the risk of converging to a local maximum.
-3. **Use EM warm-starts and multi-start optimization**: Markov switching log-likelihoods are often multimodal. Pass `optimizer = "EM-BFGS"` and `n_starts = 5` (or higher) to `ms_fit()` / `ms_fit_matrix()` to run multiple perturbed starting points and retain the highest log-likelihood solution.
+3. **Use EM warm-starts and multi-start optimization**: Markov switching log-likelihoods are often multimodal. Pass `optimizer = "EM-BFGS"` and `n_starts = 5` (or higher) to `ms_fit()` to run multiple perturbed starting points and retain the highest log-likelihood solution.
 
 ## References
 

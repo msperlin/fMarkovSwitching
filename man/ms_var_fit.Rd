@@ -92,7 +92,7 @@ multivariate Markov switching vector autoregression (MS-VAR, when \code{dep} has
 2 or more columns). Supports Krolzig-style switching specifications
 (intercept-only MSI, autoregressive-only MSA, or all coefficients switching),
 homoskedastic or heteroskedastic regimes, and dynamic multi-step forecasting
-via \code{\link[=ms_forecast]{ms_forecast()}} / \code{\link[=ms_forecast_mv]{ms_forecast_mv()}} / \code{predict()}.
+via \code{\link[=ms_forecast]{ms_forecast()}} / \code{predict()}.
 }
 \examples{
 data(gnp_hamilton)

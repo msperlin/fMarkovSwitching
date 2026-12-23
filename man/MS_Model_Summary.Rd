@@ -47,3 +47,4 @@ An S7 object of class \code{MS_Model_Summary}.
 \description{
 Returned by \code{summary()} on an \link{MS_Model} or \link{MS_MV_Model} object.
 }
+\keyword{internal}

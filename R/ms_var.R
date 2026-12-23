@@ -6,7 +6,7 @@
 #' 2 or more columns). Supports Krolzig-style switching specifications
 #' (intercept-only MSI, autoregressive-only MSA, or all coefficients switching),
 #' homoskedastic or heteroskedastic regimes, and dynamic multi-step forecasting
-#' via [ms_forecast()] / [ms_forecast_mv()] / `predict()`.
+#' via [ms_forecast()] / `predict()`.
 #'
 #' @param dep Numeric vector or matrix (`nr x nEq`) of endogenous time series.
 #' @param n_lag Positive integer number of autoregressive lags (`>= 1`).

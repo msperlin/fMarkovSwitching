@@ -252,12 +252,7 @@ run_multistart <- function(n_starts, worker_fn, parallel = FALSE, progress = FAL
 #' @param control Optional list of control parameters passed to the optimizer.
 #'
 #' @return An S7 object of class [MS_Model].
-#' @export
-#' @examples
-#' data(dep)
-#' data(indep)
-#' fit <- ms_fit_matrix(dep[1:200], indep[1:200, ], S = c(1, 0, 0), k = 2)
-#' summary(fit)
+#' @keywords internal
 ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
                           switching_sigma = TRUE,
                           switching_dist = TRUE,
@@ -622,7 +617,9 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
 #' @param dist Error distribution: `"Normal"`, `"t"`, or `"GED"`.
 #' @param switching_sigma Logical; should `sigma` switch across regimes? Default `TRUE`.
 #' @param switching_dist Logical; should `v` / `K` switch across regimes? Default `TRUE`.
-#' @param const_coeff Optional named list of fixed parameter constraints (see [ms_fit_matrix()]).
+#' @param const_coeff Optional named list of fixed parameter constraints
+#'   (`indep_nS`, `indep_S`, `sigma`, `v`, `K`, `P`) where `NA` entries are
+#'   estimated and numeric entries are held fixed.
 #' @param init_prob Initial state probability specification (`"ergodic"`, `"uniform"`,
 #'   `"first"`, or numeric vector of length `k`).
 #' @param std_method Standard error estimator: `"hessian"`, `"opg"`, or `"sandwich"`.

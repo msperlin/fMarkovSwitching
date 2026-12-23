@@ -9,31 +9,45 @@ ms_simulate(nr, coeff, k = 2L, dist = "Normal", init_prob = "ergodic")
 \arguments{
 \item{nr}{Positive integer number of observations to simulate.}
 
-\item{coeff}{Named list of true model parameters containing:
+\item{coeff}{Named list of true model parameters. For univariate models:
 \itemize{
 \item \code{P}: \verb{k x k} column-stochastic transition probability matrix
 \item \code{S}: indicator vector (\code{1} = switching, \code{0} = non-switching)
 \item \code{nS_param}: \verb{n_nS x 1} matrix of non-switching coefficients
 \item \code{S_param}: \verb{n_S x k} matrix of switching coefficients
 \item \code{sigma}: \verb{1 x k} matrix of regime scale/standard deviation parameters
-\item \code{v}: \verb{1 x k} matrix of degrees of freedom (required when \code{dist = "t"})
-\item \code{K}: \verb{1 x k} matrix of GED shape parameters (required when \code{dist = "GED"})
+\item \code{v}: \verb{1 x k} matrix of degrees of freedom (required when \code{dist = "t"} or \code{"st"})
+\item \code{K}: \verb{1 x k} matrix of GED shape parameters (required when \code{dist = "GED"} or \code{"sGED"})
+\item \code{skew}: \verb{1 x k} matrix of skewness parameters (required for skewed distributions)
+}
+
+For multivariate models (\code{nEq >= 2} equations):
+\itemize{
+\item \code{P}: \verb{k x k} column-stochastic transition probability matrix
+\item \code{S}: list of \code{nEq} indicator vectors
+\item \code{nS_param}: list of \code{nEq} non-switching coefficient matrices
+\item \code{S_param}: list of \code{nEq} switching coefficient matrices (\verb{n_S_eq x k})
+\item \code{covMat}: list of \code{k} positive-definite \verb{nEq x nEq} covariance matrices
 }}
 
 \item{k}{Integer number of regimes (\verb{>= 2}).}
 
-\item{dist}{Error distribution: \code{"Normal"}, \code{"t"}, or \code{"GED"}.}
+\item{dist}{Error distribution for univariate simulation: \code{"Normal"}, \code{"t"},
+\code{"GED"}, \code{"sNormal"}, \code{"st"}, or \code{"sGED"}.}
 
 \item{init_prob}{Initial state distribution: \code{"ergodic"} (default, stationary
 distribution of \code{P}), \code{"uniform"}, \code{"first"} (always start in regime 1), or
 a numeric probability vector of length \code{k}.}
 }
 \value{
-An S7 object of class \link{MS_Simul}.
+An S7 object of class \code{MS_Simul} (univariate) or \code{MS_MV_Simul}
+(multivariate).
 }
 \description{
-Simulates a univariate Markov switching regression time series with \code{k}
-regimes and Normal, Student-t, or GED innovations.
+Simulates a univariate or multivariate Markov switching regression time
+series with \code{k} regimes. Multivariate simulation is automatically selected
+when \code{coeff$S} is a list of per-equation switching vectors or \code{coeff$covMat}
+is supplied.
 }
 \examples{
 set.seed(123)

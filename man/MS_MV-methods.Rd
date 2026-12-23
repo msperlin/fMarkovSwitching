@@ -27,7 +27,7 @@ For \code{autoplot()}: \code{"smooth"} or \code{"filtered"}.}
 \item \code{logLik()} returns an object of class \code{"logLik"}.
 \item \code{AIC()}, \code{BIC()}, and \code{nobs()} return numeric/integer scalars.
 \item \code{fitted()} and \code{residuals()} return numeric matrices (\verb{nr x nEq}).
-\item \code{predict()} returns the forecast list from \code{\link[=ms_forecast_mv]{ms_forecast_mv()}}.
+\item \code{predict()} returns the forecast list from \code{\link[=ms_forecast]{ms_forecast()}}.
 \item \code{autoplot()} returns a \code{ggplot2} object.
 \item \code{tidy()}, \code{glance()}, and \code{augment()} return data frames.
 }

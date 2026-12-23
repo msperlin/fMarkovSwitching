@@ -179,3 +179,22 @@ test_that("ms_backtest runs expanding and rolling backtests with VaR & DM/AG tes
     expect_s3_class(p, "ggplot")
   }
 })
+
+test_that("unified ms_simulate() and ms_forecast() handle multivariate models", {
+  set.seed(42)
+  coeff_mv <- list(
+    P = matrix(c(0.9, 0.1, 0.1, 0.9), 2, 2),
+    S = list(c(1, 0), c(1, 0)),
+    nS_param = list(matrix(0.5, 1, 1), matrix(-0.3, 1, 1)),
+    S_param = list(matrix(c(-1, 1), 1, 2), matrix(c(1, -1), 1, 2)),
+    covMat = list(diag(c(0.25, 0.25)), diag(c(1.0, 1.0)))
+  )
+  sim <- ms_simulate(nr = 120, coeff = coeff_mv, k = 2)
+  expect_true(S7::S7_inherits(sim, MS_MV_Simul))
+  fit <- ms_fit_mv(sim@dep, sim@indep, S = coeff_mv$S, k = 2, diag_cov = TRUE)
+  newdata <- list(matrix(c(1, 0), 1, 2), matrix(c(1, 0), 1, 2))
+  fc <- ms_forecast(fit, newdata = newdata, n_ahead = 2)
+  expect_equal(dim(fc$condMean), c(2L, 2L))
+  expect_equal(dim(fc$stateProb), c(2L, 2L))
+  expect_equal(length(fc$condCov), 2L)
+})

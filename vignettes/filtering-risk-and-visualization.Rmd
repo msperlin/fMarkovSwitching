@@ -82,7 +82,7 @@ head(data.frame(
 ## 3. Native Missing-Data (`NA`) Handling in the Hamilton Filter
 
 Real-world macro and financial series frequently contain gaps or ragged-edge
-observations. `ms_fit()` and `ms_fit_matrix()` handle `NA` values in the
+observations. `ms_fit()` handles `NA` values in the
 dependent variable natively inside the C Hamilton filter: at missing dates, the
 log-likelihood contribution is skipped (`0`) and state probabilities propagate
 purely through the transition matrix $P$:

@@ -96,3 +96,4 @@ An S7 object of class \code{MS_MV_Model}.
 \description{
 Represents the output of \code{\link[=ms_fit_mv]{ms_fit_mv()}} or \code{\link[=ms_var_fit]{ms_var_fit()}} (when \code{ncol(dep) > 1}).
 }
+\keyword{internal}

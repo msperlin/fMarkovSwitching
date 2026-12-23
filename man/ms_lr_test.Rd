@@ -38,7 +38,8 @@ computes an empirical p-value via parametric bootstrap.
 \examples{
 data(dep)
 data(indep)
-fit <- ms_fit_matrix(dep[1:100], indep[1:100, ], S = c(1, 0, 0), k = 2)
+df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
+fit <- ms_fit(y ~ x1 + x2, data = df[1:100, ], switching = ~ 1, k = 2)
 lr <- ms_lr_test(fit, n_boot = 9L, seed = 42)
 print(lr)
 }
