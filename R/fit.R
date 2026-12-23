@@ -73,13 +73,14 @@ numerical_jacobian <- function(theta_hat, map_fn, eps = 1e-5) {
 
 # Compute unconstrained parameter covariance via Hessian, OPG (BHHH), or QML Sandwich
 compute_unconstrained_vcov <- function(theta_hat, unc_ll_fn, unc_log_ft_fn,
-                                       std_method = c("hessian", "opg", "sandwich")) {
+                                       std_method = c("hessian", "opg", "sandwich"),
+                                       unc_grad_fn = NULL) {
   std_method <- match.arg(std_method)
   n_free <- length(theta_hat)
 
   inv_neg_hess <- NULL
   if (std_method %in% c("hessian", "sandwich")) {
-    hess <- tryCatch(stats::optimHess(theta_hat, unc_ll_fn), error = function(e) NULL)
+    hess <- tryCatch(stats::optimHess(theta_hat, unc_ll_fn, gr = unc_grad_fn), error = function(e) NULL)
     if (!is.null(hess) && all(is.finite(hess))) {
       inv_res <- try(solve(-hess), silent = TRUE)
       if (!inherits(inv_res, "try-error") && all(is.finite(inv_res))) {
@@ -147,16 +148,18 @@ delta_method_se <- function(vcov_unc, theta_hat, display_fn) {
 # Internal helper to run chosen optimizer
 run_optimizer <- function(theta0, fn,
                           optimizer = c("BFGS", "Nelder-Mead", "nlminb"),
-                          control = list()) {
+                          control = list(),
+                          gr = NULL) {
   optimizer <- match.arg(optimizer)
   if (optimizer == "nlminb") {
     ctrl <- utils::modifyList(list(iter.max = 1000L, eval.max = 2000L), control)
-    res <- stats::nlminb(start = theta0, objective = fn, control = ctrl)
+    res <- stats::nlminb(start = theta0, objective = fn, gradient = gr, control = ctrl)
     return(list(par = res$par, value = res$objective, convergence = res$convergence))
   }
 
   opt_ctrl <- utils::modifyList(list(maxit = 2000L, reltol = 1e-8), control)
-  res <- stats::optim(par = theta0, fn = fn, method = optimizer, control = opt_ctrl)
+  gr_use <- if (optimizer == "BFGS") gr else NULL
+  res <- stats::optim(par = theta0, fn = fn, gr = gr_use, method = optimizer, control = opt_ctrl)
   if (optimizer == "BFGS" && res$convergence != 0L) {
     res2 <- stats::optim(par = res$par, fn = fn, method = "Nelder-Mead",
                          control = list(maxit = 2000L))
@@ -275,8 +278,9 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
   std_method <- match.arg(std_method)
   optimizer <- match.arg(optimizer)
 
-  if (!is.character(dist) || length(dist) != 1L || !(dist %in% c("Normal", "t", "GED"))) {
-    cli::cli_abort("`dist` must be {.val Normal}, {.val t}, or {.val GED}.")
+  valid_dists <- c("Normal", "t", "GED", "sNormal", "st", "sGED")
+  if (!is.character(dist) || length(dist) != 1L || !(dist %in% valid_dists)) {
+    cli::cli_abort("`dist` must be one of {.val {valid_dists}}.")
   }
   validate_dep_numeric(dep, "dep")
   validate_finite_numeric(indep, "indep")
@@ -384,13 +388,10 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
   sd_dep <- max(stats::sd(dep_ok), 1e-4)
   sigma0 <- if (switching_sigma) sd_dep * seq(1.2, 0.8, length.out = k) else rep(sd_dep, k)
 
-  if (dist == "Normal") {
-    param0 <- c(sigma0, OLS_indep_nS, param0_indep_S, param0_trans)
-  } else if (dist == "t") {
-    param0 <- c(sigma0, OLS_indep_nS, param0_indep_S, rep(10, k), param0_trans)
-  } else {
-    param0 <- c(sigma0, OLS_indep_nS, param0_indep_S, rep(0.5, k), param0_trans)
-  }
+  bdist <- base_sym_dist(dist)
+  dp0 <- if (bdist == "t") rep(10, k) else if (bdist == "GED") rep(0.5, k) else numeric(0)
+  sk0 <- if (is_skew_dist(dist)) rep(1, k) else numeric(0)
+  param0 <- c(sigma0, OLS_indep_nS, param0_indep_S, dp0, sk0, param0_trans)
 
   theta0 <- pack_free_unconstrained(param0, spec)
 
@@ -399,6 +400,19 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
     -ms_loglik(raw_p, dep = dep, indep_S = indep_S, indep_nS = indep_nS,
                k = k, S = S, dist = dist, type = "optim",
                init_prob = init_prob, tvtp_indep = tvtp_indep)
+  }
+
+  use_analytic_grad <- dist %in% c("Normal", "t", "GED")
+  neg_grad_unc <- if (use_analytic_grad) {
+    function(theta_free) {
+      -univariate_grad_unc(
+        theta_free = theta_free, dep = dep, indep_S = indep_S,
+        indep_nS = indep_nS, spec = spec, init_prob = init_prob,
+        tvtp_indep = tvtp_indep
+      )
+    }
+  } else {
+    NULL
   }
 
   can_use_em <- (dist == "Normal" && is.null(const_coeff) && n_z == 0L)
@@ -448,10 +462,10 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
           th_start <- pack_free_unconstrained(em_warm$param, spec)
         }
       }
-      return(run_optimizer(th_start, neg_ll_unc, optimizer = "BFGS", control = control))
+      return(run_optimizer(th_start, neg_ll_unc, optimizer = "BFGS", control = control, gr = neg_grad_unc))
     }
 
-    run_optimizer(th_start, neg_ll_unc, optimizer = optimizer_eff, control = control)
+    run_optimizer(th_start, neg_ll_unc, optimizer = optimizer_eff, control = control, gr = neg_grad_unc)
   }
 
   candidates <- run_multistart(
@@ -504,7 +518,22 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
               init_prob = init_prob, tvtp_indep = tvtp_indep)$log_ft
   }
 
-  vcov_unc <- compute_unconstrained_vcov(theta_hat, unc_ll_fn, unc_log_ft_fn, std_method = std_method)
+  unc_grad_fn <- if (use_analytic_grad) {
+    function(th) {
+      univariate_grad_unc(
+        theta_free = th, dep = dep, indep_S = indep_S,
+        indep_nS = indep_nS, spec = spec, init_prob = init_prob,
+        tvtp_indep = tvtp_indep
+      )
+    }
+  } else {
+    NULL
+  }
+
+  vcov_unc <- compute_unconstrained_vcov(
+    theta_hat, unc_ll_fn, unc_log_ft_fn,
+    std_method = std_method, unc_grad_fn = unc_grad_fn
+  )
   display_fn <- function(th) unpack_display_params(th, spec)
   se_disp <- delta_method_se(vcov_unc, theta_hat, display_fn)
   Coeff_Std <- unpack_display_se(se_disp, spec)
@@ -564,7 +593,8 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
     optimizer = optimizer_eff,
     init_prob = init_prob,
     tvtp_indep = tvtp_indep,
-    time_index = time_index
+    time_index = time_index,
+    call = match.call()
   )
 
   if (!identical(sort_regimes, FALSE)) {
@@ -616,7 +646,7 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
 #' fit <- ms_fit(y ~ x1 + x2, data = df, switching = ~ 1, k = 2)
 #' summary(fit)
 ms_fit <- function(formula, data, switching = NULL, tvtp = NULL, k = 2L,
-                   dist = c("Normal", "t", "GED"),
+                   dist = c("Normal", "t", "GED", "sNormal", "st", "sGED"),
                    switching_sigma = TRUE,
                    switching_dist = TRUE,
                    const_coeff = NULL,
@@ -708,5 +738,6 @@ ms_fit <- function(formula, data, switching = NULL, tvtp = NULL, k = 2L,
   fit@formula <- formula
   fit@switching_formula <- sw_formula
   fit@tvtp_formula <- tvtp
+  fit@call <- match.call()
   fit
 }

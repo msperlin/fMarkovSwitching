@@ -71,6 +71,10 @@ mvn_log_density_cpp <- function(E, R_chol) {
   .Call(`_fMarkovSwitching_mvn_log_density_c`, E, R_chol)
 }
 
+mvt_log_density_cpp <- function(E, R_chol, df) {
+  .Call(`_fMarkovSwitching_mvt_log_density_c`, E, R_chol, as.double(df))
+}
+
 viterbi_cpp <- function(log_lik, P, init_prob = NULL) {
   ip <- resolve_init_prob(init_prob, P)
   .Call(`_fMarkovSwitching_viterbi_c`, log_lik, P, ip)
@@ -82,14 +86,20 @@ viterbi_tvtp_cpp <- function(log_lik, P_arr, init_prob = NULL) {
   .Call(`_fMarkovSwitching_viterbi_tvtp_c`, log_lik, P_arr, ip)
 }
 
-univariate_log_densities_cpp <- function(dep, cond_mean, sigma, dist_param, dist) {
-  dcode <- switch(dist, Normal = 0L, t = 1L, GED = 2L, 0L)
+univariate_log_densities_cpp <- function(dep, cond_mean, sigma, dist_param, dist,
+                                         skew = NULL) {
+  base_dist <- sub("^s", "", dist)
+  dcode <- switch(base_dist, Normal = 0L, t = 1L, GED = 2L, 0L)
+  if (is.null(skew)) {
+    skew <- rep(1, length(sigma))
+  }
   .Call(
     `_fMarkovSwitching_univariate_log_densities_c`,
     as.double(dep),
     cond_mean,
     as.double(sigma),
     as.double(dist_param),
-    dcode
+    dcode,
+    as.double(skew)
   )
 }

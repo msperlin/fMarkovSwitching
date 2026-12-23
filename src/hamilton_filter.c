@@ -462,6 +462,59 @@ SEXP mvn_log_density_c(SEXP E_sexp, SEXP R_chol_sexp) {
 }
 
 /*
+ * Fast Multivariate Student-t log-density evaluation given residual matrix E (nr x nEq),
+ * upper-triangular Cholesky factor R_chol (Sigma = R_chol' R_chol), and scalar df > 0.
+ */
+SEXP mvt_log_density_c(SEXP E_sexp, SEXP R_chol_sexp, SEXP df_sexp) {
+  const int nr = nrows(E_sexp);
+  const int p = ncols(E_sexp);
+  const double *E = REAL(E_sexp);
+  const double *R = REAL(R_chol_sexp);
+  const double v = asReal(df_sexp);
+
+  SEXP out_sexp = PROTECT(allocVector(REALSXP, nr));
+  double *out = REAL(out_sexp);
+
+  if (!R_FINITE(v) || v <= 0.0) {
+    for (int t = 0; t < nr; ++t) out[t] = -1e6;
+    UNPROTECT(1);
+    return out_sexp;
+  }
+
+  double log_det = 0.0;
+  for (int i = 0; i < p; ++i) {
+    const double d = MAT(R, i, i, p);
+    if (d <= 0.0 || !R_FINITE(d)) {
+      for (int t = 0; t < nr; ++t) out[t] = -1e6;
+      UNPROTECT(1);
+      return out_sexp;
+    }
+    log_det += log(d);
+  }
+
+  const double half_vp = 0.5 * (v + (double)p);
+  const double const_term = lgammafn(half_vp) - lgammafn(0.5 * v)
+    - 0.5 * (double)p * log(M_PI * v) - log_det;
+
+  double *z = (double *)R_alloc((size_t)p, sizeof(double));
+  for (int t = 0; t < nr; ++t) {
+    double quad = 0.0;
+    for (int i = 0; i < p; ++i) {
+      double acc = MAT(E, t, i, nr);
+      for (int j = 0; j < i; ++j) {
+        acc -= MAT(R, j, i, p) * z[j];
+      }
+      z[i] = acc / MAT(R, i, i, p);
+      quad += z[i] * z[i];
+    }
+    out[t] = const_term - half_vp * log1p(quad / v);
+  }
+
+  UNPROTECT(1);
+  return out_sexp;
+}
+
+/*
  * Log-space Viterbi algorithm for constant transition matrix P.
  * Returns 1-indexed integer vector of most likely state path.
  */
@@ -603,18 +656,20 @@ SEXP viterbi_tvtp_c(SEXP log_lik_sexp, SEXP P_arr_sexp, SEXP init_prob_sexp) {
 }
 
 /*
- * Fast univariate log-density evaluation across k regimes for Normal (0), Student-t (1), GED (2).
+ * Fast univariate log-density evaluation across k regimes for Normal (0), Student-t (1),
+ * GED (2), and their Fernandez-Steel skewed counterparts (when skew[j] != 1.0).
  * Handles NA entries in dep by emitting NA_REAL so the Hamilton filter skips the observation update.
  */
 SEXP univariate_log_densities_c(SEXP dep_sexp, SEXP cond_mean_sexp,
                                 SEXP sigma_sexp, SEXP dist_param_sexp,
-                                SEXP dist_code_sexp) {
+                                SEXP dist_code_sexp, SEXP skew_sexp) {
   const int nr = nrows(cond_mean_sexp);
   const int k = ncols(cond_mean_sexp);
   const double *dep = REAL(dep_sexp);
   const double *cm = REAL(cond_mean_sexp);
   const double *sigma = REAL(sigma_sexp);
   const double *dparam = REAL(dist_param_sexp);
+  const double *skew = REAL(skew_sexp);
   const int dcode = asInteger(dist_code_sexp);
 
   SEXP ll_sexp = PROTECT(allocMatrix(REALSXP, nr, k));
@@ -625,39 +680,48 @@ SEXP univariate_log_densities_c(SEXP dep_sexp, SEXP cond_mean_sexp,
   for (int j = 0; j < k; ++j) {
     const double sig = sigma[j];
     const double log_sig = log(sig);
+    const double xi = skew[j];
+    const int is_skew = (xi != 1.0);
+    const double log_skew_norm = is_skew ? log(2.0 / (xi + 1.0 / xi)) : 0.0;
+    const double inv_xi = is_skew ? (1.0 / xi) : 1.0;
+
     if (dcode == 0) {
-      const double c0 = -log_sqrt_2pi - log_sig;
+      const double c0 = -log_sqrt_2pi - log_sig + log_skew_norm;
       for (int t = 0; t < nr; ++t) {
         const double y = dep[t];
         if (ISNA(y)) {
           MAT(ll, t, j, nr) = NA_REAL;
         } else {
-          const double z = (y - MAT(cm, t, j, nr)) / sig;
+          double z = (y - MAT(cm, t, j, nr)) / sig;
+          if (is_skew) z = (z >= 0.0) ? (z * inv_xi) : (z * xi);
           MAT(ll, t, j, nr) = c0 - 0.5 * z * z;
         }
       }
     } else if (dcode == 1) {
       const double df_j = dparam[j];
+      const double c1 = -log_sig + log_skew_norm;
       for (int t = 0; t < nr; ++t) {
         const double y = dep[t];
         if (ISNA(y)) {
           MAT(ll, t, j, nr) = NA_REAL;
         } else {
-          const double z = (y - MAT(cm, t, j, nr)) / sig;
-          MAT(ll, t, j, nr) = dt(z, df_j, 1) - log_sig;
+          double z = (y - MAT(cm, t, j, nr)) / sig;
+          if (is_skew) z = (z >= 0.0) ? (z * inv_xi) : (z * xi);
+          MAT(ll, t, j, nr) = dt(z, df_j, 1) + c1;
         }
       }
     } else {
       const double K_j = dparam[j];
       const double inv_K = 1.0 / K_j;
-      const double c_ged = -(K_j + 1.0) * log2_val - log_sig - lgammafn(K_j + 1.0);
+      const double c_ged = -(K_j + 1.0) * log2_val - log_sig - lgammafn(K_j + 1.0) + log_skew_norm;
       for (int t = 0; t < nr; ++t) {
         const double y = dep[t];
         if (ISNA(y)) {
           MAT(ll, t, j, nr) = NA_REAL;
         } else {
-          const double z = fabs((y - MAT(cm, t, j, nr)) / sig);
-          MAT(ll, t, j, nr) = c_ged - 0.5 * pow(z, inv_K);
+          double z = (y - MAT(cm, t, j, nr)) / sig;
+          if (is_skew) z = (z >= 0.0) ? (z * inv_xi) : (z * xi);
+          MAT(ll, t, j, nr) = c_ged - 0.5 * pow(fabs(z), inv_K);
         }
       }
     }
@@ -675,9 +739,10 @@ static const R_CallMethodDef CallEntries[] = {
   {"_fMarkovSwitching_kim_joint_sum_c",          (DL_FUNC) &kim_joint_sum_c,          4},
   {"_fMarkovSwitching_simulate_states_c",        (DL_FUNC) &simulate_states_c,        4},
   {"_fMarkovSwitching_mvn_log_density_c",        (DL_FUNC) &mvn_log_density_c,        2},
+  {"_fMarkovSwitching_mvt_log_density_c",        (DL_FUNC) &mvt_log_density_c,        3},
   {"_fMarkovSwitching_viterbi_c",                (DL_FUNC) &viterbi_c,                3},
   {"_fMarkovSwitching_viterbi_tvtp_c",           (DL_FUNC) &viterbi_tvtp_c,           3},
-  {"_fMarkovSwitching_univariate_log_densities_c", (DL_FUNC) &univariate_log_densities_c, 5},
+  {"_fMarkovSwitching_univariate_log_densities_c", (DL_FUNC) &univariate_log_densities_c, 6},
   {NULL, NULL, 0}
 };
 

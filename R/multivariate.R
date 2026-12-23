@@ -23,7 +23,8 @@ mv_pack_unconstrained <- function(Coeff, k, nEq, diag_cov) {
   theta
 }
 
-mv_unpack_unconstrained <- function(theta, k, nEq, n_S, n_nS, diag_cov) {
+mv_unpack_unconstrained <- function(theta, k, nEq, n_S, n_nS, diag_cov,
+                                    dist = "Normal", n_z = 0L) {
   pos <- 1L
   take <- function(n) {
     if (n == 0L) return(numeric(0))
@@ -54,21 +55,37 @@ mv_unpack_unconstrained <- function(theta, k, nEq, n_S, n_nS, diag_cov) {
     }
   }
 
-  P <- matrix(0, nrow = k, ncol = k)
-  for (j in seq_len(k)) {
-    eta_col <- pmin(pmax(take(k - 1L), -20), 20)
-    logits <- c(eta_col, 0)
-    m <- max(logits)
-    ex <- exp(logits - m)
-    P[, j] <- ex / sum(ex)
+  v_mat <- NULL
+  if (identical(dist, "t")) {
+    v_vals <- 2 + exp(pmin(pmax(take(k), -8), 10))
+    v_mat <- matrix(v_vals, nrow = 1L, ncol = k)
   }
 
-  list(indep_nS = indep_nS, indep_S = indep_S, covMat = covMat, P = P)
+  if (n_z > 0L) {
+    gamma_vec <- take(n_z * (k - 1L) * k)
+    out <- list(indep_nS = indep_nS, indep_S = indep_S, covMat = covMat,
+                P = matrix(NA_real_, nrow = k, ncol = k), tvtp_gamma = gamma_vec)
+  } else {
+    P <- matrix(0, nrow = k, ncol = k)
+    for (j in seq_len(k)) {
+      eta_col <- pmin(pmax(take(k - 1L), -20), 20)
+      logits <- c(eta_col, 0)
+      m <- max(logits)
+      ex <- exp(logits - m)
+      P[, j] <- ex / sum(ex)
+    }
+    out <- list(indep_nS = indep_nS, indep_S = indep_S, covMat = covMat, P = P)
+  }
+
+  if (!is.null(v_mat)) out$v <- v_mat
+  out
 }
 
 # Flatten MV Coeff into a numeric vector for Delta-method SE computation
-mv_display_vector <- function(theta, k, nEq, n_S, n_nS, diag_cov) {
-  Coeff <- mv_unpack_unconstrained(theta, k, nEq, n_S, n_nS, diag_cov)
+mv_display_vector <- function(theta, k, nEq, n_S, n_nS, diag_cov,
+                              dist = "Normal", n_z = 0L) {
+  Coeff <- mv_unpack_unconstrained(theta, k, nEq, n_S, n_nS, diag_cov,
+                                   dist = dist, n_z = n_z)
   out <- numeric(0)
   for (eq in seq_len(nEq)) {
     out <- c(out, as.numeric(Coeff$indep_nS[[eq]]), as.numeric(Coeff$indep_S[[eq]]))
@@ -76,10 +93,18 @@ mv_display_vector <- function(theta, k, nEq, n_S, n_nS, diag_cov) {
   for (j in seq_len(k)) {
     out <- c(out, as.numeric(Coeff$covMat[[j]]))
   }
-  c(out, as.numeric(Coeff$P))
+  if (identical(dist, "t")) {
+    out <- c(out, as.numeric(Coeff$v))
+  }
+  if (n_z > 0L) {
+    c(out, Coeff$tvtp_gamma)
+  } else {
+    c(out, as.numeric(Coeff$P))
+  }
 }
 
-mv_unpack_display_se <- function(se_vec, k, nEq, n_S, n_nS) {
+mv_unpack_display_se <- function(se_vec, k, nEq, n_S, n_nS,
+                                 dist = "Normal", n_z = 0L, z_names = NULL) {
   pos <- 1L
   take <- function(n) {
     if (n == 0L) return(numeric(0))
@@ -97,12 +122,22 @@ mv_unpack_display_se <- function(se_vec, k, nEq, n_S, n_nS) {
   for (j in seq_len(k)) {
     covMat[[j]] <- matrix(take(nEq * nEq), nrow = nEq, ncol = nEq)
   }
-  P <- matrix(take(k * k), nrow = k, ncol = k)
-  list(indep_nS = indep_nS, indep_S = indep_S, covMat = covMat, P = P)
+  v_se <- if (identical(dist, "t")) matrix(take(k), nrow = 1L, ncol = k) else NULL
+  if (n_z > 0L) {
+    tvtp_se <- take(n_z * (k - 1L) * k)
+    out <- list(indep_nS = indep_nS, indep_S = indep_S, covMat = covMat,
+                P = matrix(NA_real_, nrow = k, ncol = k),
+                tvtp = tvtp_gamma_to_list(tvtp_se, n_z, k, z_names))
+  } else {
+    P <- matrix(take(k * k), nrow = k, ncol = k)
+    out <- list(indep_nS = indep_nS, indep_S = indep_S, covMat = covMat, P = P)
+  }
+  if (!is.null(v_se)) out$v <- v_se
+  out
 }
 
 # Compute multivariate mixture mean and std (with Law of Total Variance)
-mv_mixture_moments <- function(W, cond_means, covMat, nEq) {
+mv_mixture_moments <- function(W, cond_means, covMat, nEq, v_vec = NULL) {
   nr <- nrow(W)
   k <- ncol(W)
   condMean <- matrix(0, nrow = nr, ncol = nEq)
@@ -112,7 +147,8 @@ mv_mixture_moments <- function(W, cond_means, covMat, nEq) {
   condVar <- matrix(0, nrow = nr, ncol = nEq)
   for (j in seq_len(k)) {
     w <- W[, j]
-    var_j <- pmax(diag(covMat[[j]]), 0)
+    scale_j <- if (!is.null(v_vec) && v_vec[j] > 2) v_vec[j] / (v_vec[j] - 2) else 1
+    var_j <- pmax(diag(covMat[[j]]) * scale_j, 0)
     diff_j <- cond_means[[j]] - condMean
     condVar <- condVar + outer(w, var_j) + (diff_j^2) * w
   }
@@ -121,11 +157,15 @@ mv_mixture_moments <- function(W, cond_means, covMat, nEq) {
 
 mv_loglik_core <- function(theta, dep, indep_S_list, indep_nS_list,
                            k, nEq, n_S, n_nS, diag_cov,
+                           dist = "Normal",
+                           tvtp_indep = NULL,
                            init_prob = "ergodic",
                            type = c("optim", "filtering")) {
   type <- match.arg(type)
   nr <- nrow(dep)
-  Coeff <- mv_unpack_unconstrained(theta, k, nEq, n_S, n_nS, diag_cov)
+  n_z <- if (is.null(tvtp_indep)) 0L else ncol(tvtp_indep)
+  Coeff <- mv_unpack_unconstrained(theta, k, nEq, n_S, n_nS, diag_cov,
+                                   dist = dist, n_z = n_z)
 
   cond_means <- vector("list", k)
   log_lik <- matrix(0, nrow = nr, ncol = k)
@@ -144,17 +184,32 @@ mv_loglik_core <- function(theta, dep, indep_S_list, indep_nS_list,
     if (is.null(R_chol)) {
       if (type == "optim") return(-nr * 100)
       log_lik[, j] <- -1e6
+    } else if (identical(dist, "t")) {
+      log_lik[, j] <- mvt_log_density_cpp(E, R_chol, Coeff$v[1L, j])
     } else {
       log_lik[, j] <- mvn_log_density_cpp(E, R_chol)
     }
   }
 
-  filt <- hamilton_filter_cpp(log_lik, Coeff$P, init_prob = init_prob)
-  if (type == "optim") {
-    return(filt$ll)
+  if (n_z > 0L) {
+    P_arr <- tvtp_build_P_array(Coeff$tvtp_gamma, tvtp_indep, k)
+    filt <- hamilton_filter_tvtp_cpp(log_lik, P_arr, init_prob = init_prob)
+    if (type == "optim") {
+      return(filt$ll)
+    }
+    Coeff$P_t <- P_arr
+    Coeff$P <- apply(P_arr, c(1L, 2L), mean)
+    Coeff$tvtp <- tvtp_gamma_to_list(Coeff$tvtp_gamma, n_z, k, colnames(tvtp_indep))
+    Coeff$tvtp_gamma <- NULL
+  } else {
+    filt <- hamilton_filter_cpp(log_lik, Coeff$P, init_prob = init_prob)
+    if (type == "optim") {
+      return(filt$ll)
+    }
   }
 
-  filt_mom <- mv_mixture_moments(filt$filt_prob, cond_means, Coeff$covMat, nEq)
+  v_vec <- if (identical(dist, "t")) as.numeric(Coeff$v) else NULL
+  filt_mom <- mv_mixture_moments(filt$filt_prob, cond_means, Coeff$covMat, nEq, v_vec = v_vec)
 
   list(
     LL = filt$ll,
@@ -182,6 +237,10 @@ mv_loglik_core <- function(theta, dep, indep_S_list, indep_nS_list,
 #' @param diag_cov Logical; if `TRUE` (default), estimate diagonal regime
 #'   covariance matrices; if `FALSE`, estimate full symmetric positive-definite
 #'   covariance matrices via unconstrained Cholesky factors.
+#' @param dist Error distribution: `"Normal"` (default) or `"t"` (Multivariate
+#'   Student-t with regime-specific degrees of freedom `v > 2`).
+#' @param tvtp_indep Optional numeric matrix (`nr x n_z`) of covariates driving
+#'   Time-Varying Transition Probabilities (TVTP).
 #' @param init_prob Initial state probability specification (`"ergodic"`, `"uniform"`,
 #'   `"first"`, or numeric vector of length `k`).
 #' @param std_method Standard error estimator: `"hessian"`, `"opg"`, or `"sandwich"`.
@@ -212,6 +271,8 @@ mv_loglik_core <- function(theta, dep, indep_S_list, indep_nS_list,
 #' fit <- ms_fit_mv(sim@dep, sim@indep, S = coeff$S, k = 2, diag_cov = TRUE)
 #' print(fit)
 ms_fit_mv <- function(dep, indep, S, k = 2L, diag_cov = TRUE,
+                      dist = c("Normal", "t"),
+                      tvtp_indep = NULL,
                       init_prob = "ergodic",
                       std_method = c("hessian", "opg", "sandwich"),
                       optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
@@ -223,6 +284,7 @@ ms_fit_mv <- function(dep, indep, S, k = 2L, diag_cov = TRUE,
                       control = list()) {
   dep_orig <- dep
   dep <- as.matrix(dep)
+  dist <- match.arg(dist)
   std_method <- match.arg(std_method)
   optimizer <- match.arg(optimizer)
 
@@ -245,6 +307,22 @@ ms_fit_mv <- function(dep, indep, S, k = 2L, diag_cov = TRUE,
     time_index <- extract_time_index(x = dep_orig, nr = nr)
   } else if (length(time_index) != nr) {
     cli::cli_abort("`length(time_index)` ({length(time_index)}) must equal `nrow(dep)` ({nr}).")
+  }
+
+  n_z <- 0L
+  z_names <- NULL
+  if (!is.null(tvtp_indep)) {
+    tvtp_indep <- as.matrix(tvtp_indep)
+    validate_finite_numeric(tvtp_indep, "tvtp_indep")
+    if (nrow(tvtp_indep) != nr) {
+      cli::cli_abort("`nrow(tvtp_indep)` ({nrow(tvtp_indep)}) must equal `nrow(dep)` ({nr}).")
+    }
+    n_z <- ncol(tvtp_indep)
+    z_names <- colnames(tvtp_indep)
+    if (is.null(z_names)) {
+      z_names <- sprintf("z%d", seq_len(n_z))
+      colnames(tvtp_indep) <- z_names
+    }
   }
 
   if (!is.list(indep)) {
@@ -312,17 +390,41 @@ ms_fit_mv <- function(dep, indep, S, k = 2L, diag_cov = TRUE,
     theta0 <- c(theta0, log(sds * scales[j]), rep(0, n_lower))
   }
 
-  # Initial transition logits
+  # Initial Student-t df (log(v - 2))
+  if (dist == "t") {
+    theta0 <- c(theta0, rep(log(8), k))
+  }
+
+  # Initial transition logits (constant or TVTP)
   initial_pii <- 0.9
   P0 <- matrix((1 - initial_pii) / (k - 1), nrow = k, ncol = k)
   diag(P0) <- initial_pii
-  for (j in seq_len(k)) {
-    theta0 <- c(theta0, log(P0[1:(k - 1L), j] / P0[k, j]))
+  if (n_z > 0L) {
+    for (j in seq_len(k)) {
+      eta_j <- log(P0[1:(k - 1L), j] / P0[k, j])
+      for (i in seq_len(k - 1L)) {
+        g_ij <- rep(0, n_z)
+        g_ij[1L] <- eta_j[i]
+        theta0 <- c(theta0, g_ij)
+      }
+    }
+  } else {
+    for (j in seq_len(k)) {
+      theta0 <- c(theta0, log(P0[1:(k - 1L), j] / P0[k, j]))
+    }
   }
 
   neg_ll <- function(th) {
     -mv_loglik_core(th, dep, indep_S_list, indep_nS_list, k, nEq, n_S, n_nS, diag_cov,
+                    dist = dist, tvtp_indep = tvtp_indep,
                     init_prob = init_prob, type = "optim")
+  }
+
+  can_use_em_mv <- (dist == "Normal" && n_z == 0L)
+  optimizer_eff <- optimizer
+  if (optimizer == "EM" && !can_use_em_mv) {
+    cli::cli_warn("`optimizer = 'EM'` is only supported for Multivariate Normal models without TVTP; falling back to `BFGS`.")
+    optimizer_eff <- "BFGS"
   }
 
   starts_list <- vector("list", n_starts)
@@ -335,7 +437,7 @@ ms_fit_mv <- function(dep, indep, S, k = 2L, diag_cov = TRUE,
 
   solve_single <- function(s_idx) {
     th_start <- starts_list[[s_idx]]
-    if (optimizer == "EM") {
+    if (optimizer_eff == "EM") {
       em_maxit <- if (!is.null(control$maxit)) as.integer(control$maxit) else 500L
       em_tol <- if (!is.null(control$reltol)) control$reltol else 1e-6
       em_res <- em_multivariate_normal(
@@ -344,20 +446,22 @@ ms_fit_mv <- function(dep, indep, S, k = 2L, diag_cov = TRUE,
       )
       return(list(par = em_res$par, value = -em_res$ll, convergence = em_res$convergence))
     }
-    if (optimizer == "EM-BFGS") {
-      em_warm <- tryCatch(
-        em_multivariate_normal(
-          dep, indep_S_list, indep_nS_list, k, nEq, n_S, n_nS, th_start,
-          diag_cov = diag_cov, init_prob = init_prob, maxit = 30L, tol = 1e-4
-        ),
-        error = function(e) NULL
-      )
-      if (!is.null(em_warm) && is.finite(em_warm$ll)) {
-        th_start <- em_warm$par
+    if (optimizer_eff == "EM-BFGS") {
+      if (can_use_em_mv) {
+        em_warm <- tryCatch(
+          em_multivariate_normal(
+            dep, indep_S_list, indep_nS_list, k, nEq, n_S, n_nS, th_start,
+            diag_cov = diag_cov, init_prob = init_prob, maxit = 30L, tol = 1e-4
+          ),
+          error = function(e) NULL
+        )
+        if (!is.null(em_warm) && is.finite(em_warm$ll)) {
+          th_start <- em_warm$par
+        }
       }
       return(run_optimizer(th_start, neg_ll, optimizer = "BFGS", control = control))
     }
-    run_optimizer(th_start, neg_ll, optimizer = optimizer, control = control)
+    run_optimizer(th_start, neg_ll, optimizer = optimizer_eff, control = control)
   }
 
   candidates <- run_multistart(
@@ -381,24 +485,32 @@ ms_fit_mv <- function(dep, indep, S, k = 2L, diag_cov = TRUE,
 
   filt_out <- mv_loglik_core(best_opt$par, dep, indep_S_list, indep_nS_list,
                              k, nEq, n_S, n_nS, diag_cov,
+                             dist = dist, tvtp_indep = tvtp_indep,
                              init_prob = init_prob, type = "filtering")
 
   ll_fn <- function(th) {
     mv_loglik_core(th, dep, indep_S_list, indep_nS_list, k, nEq, n_S, n_nS, diag_cov,
+                   dist = dist, tvtp_indep = tvtp_indep,
                    init_prob = init_prob, type = "optim")
   }
   log_ft_fn <- function(th) {
     mv_loglik_core(th, dep, indep_S_list, indep_nS_list, k, nEq, n_S, n_nS, diag_cov,
+                   dist = dist, tvtp_indep = tvtp_indep,
                    init_prob = init_prob, type = "filtering")$log_ft
   }
   vcov_mat <- compute_unconstrained_vcov(best_opt$par, ll_fn, log_ft_fn, std_method = std_method)
   se_disp <- delta_method_se(
     vcov_mat, best_opt$par,
-    function(th) mv_display_vector(th, k, nEq, n_S, n_nS, diag_cov)
+    function(th) mv_display_vector(th, k, nEq, n_S, n_nS, diag_cov, dist = dist, n_z = n_z)
   )
-  Coeff_Std <- mv_unpack_display_se(se_disp, k, nEq, n_S, n_nS)
+  Coeff_Std <- mv_unpack_display_se(se_disp, k, nEq, n_S, n_nS,
+                                    dist = dist, n_z = n_z, z_names = z_names)
 
-  smoothProb <- kim_smoother_cpp(filt_out$filtProb, filt_out$predProb, filt_out$Coeff$P)
+  smoothProb <- if (n_z > 0L) {
+    kim_smoother_tvtp_cpp(filt_out$filtProb, filt_out$predProb, filt_out$Coeff$P_t)
+  } else {
+    kim_smoother_cpp(filt_out$filtProb, filt_out$predProb, filt_out$Coeff$P)
+  }
   stateDur <- 1 / (1 - diag(filt_out$Coeff$P))
 
   fit_obj <- MS_MV_Model(
@@ -421,7 +533,9 @@ ms_fit_mv <- function(dep, indep, S, k = 2L, diag_cov = TRUE,
       n_S = n_S,
       n_nS = n_nS,
       S = S,
-      eq_names = colnames(dep)
+      eq_names = colnames(dep),
+      has_tvtp = (n_z > 0L),
+      n_z = n_z
     ),
     dep = dep,
     indep = indep,
@@ -429,9 +543,12 @@ ms_fit_mv <- function(dep, indep, S, k = 2L, diag_cov = TRUE,
     convergence = best_opt$convergence,
     diag_cov = diag_cov,
     std_method = std_method,
-    optimizer = optimizer,
+    optimizer = optimizer_eff,
     init_prob = init_prob,
-    time_index = time_index
+    time_index = time_index,
+    distrib = dist,
+    tvtp_indep = tvtp_indep,
+    call = match.call()
   )
 
   if (!identical(sort_regimes, FALSE)) {

@@ -35,6 +35,7 @@
 #' @param tvtp_indep Optional numeric matrix of TVTP covariates.
 #' @param time_index Optional vector of observation timestamps (`Date`, `POSIXt`,
 #'   or numeric time index) preserved for plotting and `augment()`.
+#' @param call Optional matched function call preserved for `update()`.
 #'
 #' @return An S7 object of class `MS_Model`.
 #' @export
@@ -66,14 +67,15 @@ MS_Model <- S7::new_class(
     init_prob = S7::new_property(S7::class_any, default = "ergodic"),
     tvtp_formula = S7::new_property(S7::class_any, default = NULL),
     tvtp_indep = S7::new_property(S7::class_any, default = NULL),
-    time_index = S7::new_property(S7::class_any, default = NULL)
+    time_index = S7::new_property(S7::class_any, default = NULL),
+    call = S7::new_property(S7::class_any, default = NULL)
   ),
   validator = function(self) {
     if (length(self@k) != 1L || self@k < 2) {
       return("`k` must be a single integer >= 2.")
     }
-    if (length(self@distrib) != 1L || !(self@distrib %in% c("Normal", "t", "GED"))) {
-      return("`distrib` must be 'Normal', 't', or 'GED'.")
+    if (length(self@distrib) != 1L || !(self@distrib %in% c("Normal", "t", "GED", "sNormal", "st", "sGED"))) {
+      return("`distrib` must be 'Normal', 't', 'GED', 'sNormal', 'st', or 'sGED'.")
     }
     if (!is.matrix(self@filtProb) || ncol(self@filtProb) != self@k) {
       return("`filtProb` must be a numeric matrix with `k` columns.")
@@ -116,8 +118,8 @@ MS_Simul <- S7::new_class(
     if (length(self@k) != 1L || self@k < 2) {
       return("`k` must be a single integer >= 2.")
     }
-    if (length(self@distrib) != 1L || !(self@distrib %in% c("Normal", "t", "GED"))) {
-      return("`distrib` must be 'Normal', 't', or 'GED'.")
+    if (length(self@distrib) != 1L || !(self@distrib %in% c("Normal", "t", "GED", "sNormal", "st", "sGED"))) {
+      return("`distrib` must be 'Normal', 't', 'GED', 'sNormal', 'st', or 'sGED'.")
     }
     if (!is.matrix(self@trueStates) || ncol(self@trueStates) != self@k) {
       return("`trueStates` must be a numeric matrix with `k` columns.")
@@ -192,6 +194,9 @@ MS_Model_Summary <- S7::new_class(
 #' @param init_prob Initial state probability specification.
 #' @param time_index Optional vector of observation timestamps (`Date`, `POSIXt`,
 #'   or numeric time index).
+#' @param distrib Character scalar error distribution (`"Normal"` or `"t"`).
+#' @param tvtp_indep Optional numeric matrix of TVTP covariates.
+#' @param call Optional matched function call preserved for `update()`.
 #'
 #' @return An S7 object of class `MS_MV_Model`.
 #' @export
@@ -220,7 +225,10 @@ MS_MV_Model <- S7::new_class(
     predProb = S7::new_property(S7::class_any, default = NULL),
     Coeff_Std = S7::new_property(S7::class_list, default = list()),
     init_prob = S7::new_property(S7::class_any, default = "ergodic"),
-    time_index = S7::new_property(S7::class_any, default = NULL)
+    time_index = S7::new_property(S7::class_any, default = NULL),
+    distrib = S7::new_property(S7::class_character, default = "Normal"),
+    tvtp_indep = S7::new_property(S7::class_any, default = NULL),
+    call = S7::new_property(S7::class_any, default = NULL)
   ),
   validator = function(self) {
     if (length(self@k) != 1L || self@k < 2) {
@@ -228,6 +236,9 @@ MS_MV_Model <- S7::new_class(
     }
     if (length(self@nEq) != 1L || self@nEq < 2) {
       return("`nEq` must be a single integer >= 2.")
+    }
+    if (length(self@distrib) != 1L || !(self@distrib %in% c("Normal", "t"))) {
+      return("`distrib` must be 'Normal' or 't'.")
     }
     if (!is.matrix(self@filtProb) || ncol(self@filtProb) != self@k) {
       return("`filtProb` must be a numeric matrix with `k` columns.")

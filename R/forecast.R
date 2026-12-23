@@ -1,15 +1,17 @@
 # Mixture quantile via uniroot on exact mixture CDF
-mixture_quantile <- function(p, weights, state_means, sigma_vec, dist, dist_param = NULL) {
+mixture_quantile <- function(p, weights, state_means, sigma_vec, dist,
+                             dist_param = NULL, skew_vec = NULL) {
   k <- length(weights)
   cdf_fn <- function(x) {
     val <- 0
     for (j in seq_len(k)) {
       dp_j <- if (is.null(dist_param)) NULL else dist_param[j]
-      val <- val + weights[j] * regime_cdf(x, state_means[j], sigma_vec[j], dist, dp_j)
+      sk_j <- if (is.null(skew_vec)) 1 else skew_vec[j]
+      val <- val + weights[j] * regime_cdf(x, state_means[j], sigma_vec[j], dist, dp_j, skew = sk_j)
     }
     val - p
   }
-  spread <- max(sigma_vec)
+  spread <- max(sigma_vec) * max(1, if (is.null(skew_vec)) 1 else max(skew_vec, 1 / skew_vec))
   lo <- min(state_means) - 10 * spread
   hi <- max(state_means) + 10 * spread
   for (iter in seq_len(12L)) {
@@ -21,7 +23,8 @@ mixture_quantile <- function(p, weights, state_means, sigma_vec, dist, dist_para
 }
 
 # Mixture Expected Shortfall E[Y | Y <= VaR_alpha]
-mixture_es <- function(alpha, var_val, weights, state_means, sigma_vec, dist, dist_param = NULL) {
+mixture_es <- function(alpha, var_val, weights, state_means, sigma_vec, dist,
+                       dist_param = NULL, skew_vec = NULL) {
   k <- length(weights)
   if (dist == "Normal") {
     acc <- 0
@@ -43,11 +46,12 @@ mixture_es <- function(alpha, var_val, weights, state_means, sigma_vec, dist, di
     }
     return(acc / alpha)
   }
-  # Midpoint quantile quadrature for GED or very heavy-tailed t
+  # Midpoint quantile quadrature for GED, skewed distributions, or very heavy-tailed t
   grid_p <- alpha * (seq_len(40L) - 0.5) / 40L
   qs <- vapply(grid_p, mixture_quantile, numeric(1),
                weights = weights, state_means = state_means,
-               sigma_vec = sigma_vec, dist = dist, dist_param = dist_param)
+               sigma_vec = sigma_vec, dist = dist,
+               dist_param = dist_param, skew_vec = skew_vec)
   mean(qs)
 }
 
@@ -104,6 +108,9 @@ crps_normal_mixture <- function(y, weights, means, sigmas) {
 #' @param var_level Optional tail probability in `(0, 0.5)` (e.g., `0.05` for
 #'   5% tail risk) at which to compute Value-at-Risk (`VaR`) and Expected
 #'   Shortfall (`ES`).
+#' @param init_prob Optional numeric probability vector of length `k` giving the
+#'   current-period state probabilities from which to forecast forward. Defaults
+#'   to the final filtered probability row of `object@filtProb`.
 #'
 #' @return A named list with:
 #'   - `condMean`: `n_ahead x 1` numeric matrix of forecasted conditional means
@@ -123,7 +130,8 @@ ms_forecast <- function(object, newdata = NULL, n_ahead = 1L,
                         tvtp_newdata = NULL,
                         method = c("analytic", "simulate"),
                         n_sim = 500L, level = 0.95,
-                        quantiles = NULL, var_level = NULL) {
+                        quantiles = NULL, var_level = NULL,
+                        init_prob = NULL) {
   if (!S7::S7_inherits(object, MS_Model)) {
     cli::cli_abort("`object` must be an S7 object of class {.cls MS_Model}.")
   }
@@ -138,7 +146,11 @@ ms_forecast <- function(object, newdata = NULL, n_ahead = 1L,
   k <- object@k
   Coeff <- object@Coeff
   var_vec <- regime_innovation_var(Coeff, object@distrib)
-  cur_prob_init <- as.numeric(object@filtProb[object@sizeModel$nr, ])
+  cur_prob_init <- if (is.null(init_prob)) {
+    as.numeric(object@filtProb[object@sizeModel$nr, ])
+  } else {
+    as.numeric(init_prob) / sum(as.numeric(init_prob))
+  }
 
   # Dynamic MS-AR forecasting when newdata is NULL
   if (is.null(newdata)) {
@@ -324,13 +336,15 @@ ms_forecast <- function(object, newdata = NULL, n_ahead = 1L,
   }
   es_out <- if (!is.null(var_level)) matrix(0, nrow = n_ahead, ncol = 1L) else NULL
   sigma_vec <- as.numeric(Coeff$sigma)
-  dist_param <- if (object@distrib == "t") {
+  bdist_fc <- base_sym_dist(object@distrib)
+  dist_param <- if (bdist_fc == "t") {
     as.numeric(Coeff$v)
-  } else if (object@distrib == "GED") {
+  } else if (bdist_fc == "GED") {
     as.numeric(Coeff$K)
   } else {
     NULL
   }
+  skew_vec <- if (!is.null(Coeff$skew)) as.numeric(Coeff$skew) else NULL
 
   cur_prob <- cur_prob_init
 
@@ -355,17 +369,17 @@ ms_forecast <- function(object, newdata = NULL, n_ahead = 1L,
     if (!is.null(q_mat)) {
       for (qi in seq_along(quantiles)) {
         q_mat[h, qi] <- mixture_quantile(
-          quantiles[qi], cur_prob, state_means, sigma_vec, object@distrib, dist_param
+          quantiles[qi], cur_prob, state_means, sigma_vec, object@distrib, dist_param, skew_vec
         )
       }
     }
     if (!is.null(var_out)) {
       v_h <- mixture_quantile(
-        var_level, cur_prob, state_means, sigma_vec, object@distrib, dist_param
+        var_level, cur_prob, state_means, sigma_vec, object@distrib, dist_param, skew_vec
       )
       var_out[h, 1L] <- v_h
       es_out[h, 1L] <- mixture_es(
-        var_level, v_h, cur_prob, state_means, sigma_vec, object@distrib, dist_param
+        var_level, v_h, cur_prob, state_means, sigma_vec, object@distrib, dist_param, skew_vec
       )
     }
   }
@@ -431,13 +445,15 @@ ms_score <- function(object, newdata, dep = NULL, tvtp_newdata = NULL,
 
   sigma_vec <- as.numeric(object@Coeff$sigma)
   dist <- object@distrib
-  dist_param <- if (dist == "t") {
+  bdist_sc <- base_sym_dist(dist)
+  dist_param <- if (bdist_sc == "t") {
     as.numeric(object@Coeff$v)
-  } else if (dist == "GED") {
+  } else if (bdist_sc == "GED") {
     as.numeric(object@Coeff$K)
   } else {
     NULL
   }
+  skew_vec <- if (!is.null(object@Coeff$skew)) as.numeric(object@Coeff$skew) else NULL
 
   crps_t <- numeric(n_obs)
   W_ok <- flt$predProb[ok, , drop = FALSE]
@@ -453,7 +469,8 @@ ms_score <- function(object, newdata, dep = NULL, tvtp_newdata = NULL,
     for (i in seq_len(n_obs)) {
       qs <- vapply(tau, mixture_quantile, numeric(1),
                    weights = W_ok[i, ], state_means = M_ok[i, ],
-                   sigma_vec = sigma_vec, dist = dist, dist_param = dist_param)
+                   sigma_vec = sigma_vec, dist = dist,
+                   dist_param = dist_param, skew_vec = skew_vec)
       err <- y_ok[i] - qs
       crps_t[i] <- 2 * mean(err * (tau - (err < 0)))
     }

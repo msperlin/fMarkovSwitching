@@ -11,7 +11,7 @@ ms_loglik(
   indep_nS,
   k,
   S,
-  dist = c("Normal", "t", "GED"),
+  dist = c("Normal", "t", "GED", "sNormal", "st", "sGED"),
   type = c("optim", "filtering"),
   init_prob = "ergodic",
   tvtp_indep = NULL

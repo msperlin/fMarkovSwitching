@@ -70,7 +70,7 @@ ms_param_table_uni <- function(x) {
     est_v <- c(est_v, as.numeric(x@Coeff$sigma[1L, j]))
     se_v <- c(se_v, as.numeric(x@Coeff_Std$sigma[1L, j]))
   }
-  if (x@distrib == "t" && !is.null(x@Coeff$v)) {
+  if (x@distrib %in% c("t", "st") && !is.null(x@Coeff$v)) {
     for (j in seq_len(k)) {
       terms_v <- c(terms_v, sprintf("v [R%d]", j))
       regime_v <- c(regime_v, sprintf("Regime %d", j))
@@ -78,12 +78,20 @@ ms_param_table_uni <- function(x) {
       se_v <- c(se_v, as.numeric(x@Coeff_Std$v[1L, j]))
     }
   }
-  if (x@distrib == "GED" && !is.null(x@Coeff$K)) {
+  if (x@distrib %in% c("GED", "sGED") && !is.null(x@Coeff$K)) {
     for (j in seq_len(k)) {
       terms_v <- c(terms_v, sprintf("K [R%d]", j))
       regime_v <- c(regime_v, sprintf("Regime %d", j))
       est_v <- c(est_v, as.numeric(x@Coeff$K[1L, j]))
       se_v <- c(se_v, as.numeric(x@Coeff_Std$K[1L, j]))
+    }
+  }
+  if (x@distrib %in% c("sNormal", "st", "sGED") && !is.null(x@Coeff$skew)) {
+    for (j in seq_len(k)) {
+      terms_v <- c(terms_v, sprintf("skew [R%d]", j))
+      regime_v <- c(regime_v, sprintf("Regime %d", j))
+      est_v <- c(est_v, as.numeric(x@Coeff$skew[1L, j]))
+      se_v <- c(se_v, as.numeric(x@Coeff_Std$skew[1L, j]))
     }
   }
   if (!isTRUE(x@sizeModel$has_tvtp)) {
@@ -249,7 +257,10 @@ ms_mv_state_means <- function(object) {
 #' @name MS_Model-methods
 NULL
 
-S7::method(print, MS_Model) <- function(x, ...) {
+.ext_print <- S7::new_external_generic("base", "print", "x")
+.ext_plot <- S7::new_external_generic("base", "plot", "x")
+
+S7::method(.ext_print, MS_Model) <- function(x, ...) {
   n_S <- x@sizeModel$n_S
   n_nS <- x@sizeModel$n_nS
   S_S <- x@sizeModel$S_S
@@ -391,7 +402,7 @@ S7::method(summary, MS_Model) <- function(object, ...) {
   )
 }
 
-S7::method(print, MS_Model_Summary) <- function(x, ...) {
+S7::method(.ext_print, MS_Model_Summary) <- function(x, ...) {
   dur_str <- paste(sprintf("R%d = %.2f", seq_along(x@stateDur), x@stateDur), collapse = ", ")
   lines <- cli::cli_fmt({
     cli::cli_h1("Markov Switching Regression Summary")
@@ -498,7 +509,7 @@ S7::method(predict, MS_Model) <- function(object, newdata = NULL, n_ahead = 1L, 
   ms_forecast(object = object, newdata = newdata, n_ahead = n_ahead, ...)
 }
 
-S7::method(plot, MS_Model) <- function(x, ...) {
+S7::method(.ext_plot, MS_Model) <- function(x, ...) {
   k <- x@k
   col <- ms_state_colors(k)
   state_labels <- sprintf("State %i", seq_len(k))
@@ -571,7 +582,7 @@ S7::method(plot, MS_Model) <- function(x, ...) {
 #' @name MS_Simul-methods
 NULL
 
-S7::method(print, MS_Simul) <- function(x, ...) {
+S7::method(.ext_print, MS_Simul) <- function(x, ...) {
   nr <- x@nr
   S <- x@S
   n_S <- sum(S)
@@ -637,7 +648,7 @@ S7::method(dim, MS_Simul) <- function(x) {
   c(nr = x@nr, nIndep = ncol(x@indep), k = x@k)
 }
 
-S7::method(plot, MS_Simul) <- function(x, ...) {
+S7::method(.ext_plot, MS_Simul) <- function(x, ...) {
   k <- x@k
   col <- ms_state_colors(k)
   state_labels <- sprintf("State %i", seq_len(k))
@@ -987,7 +998,7 @@ S7::method(.ext_augment, MS_MV_Model) <- function(x, ...) {
 #' @name MS_MV-methods
 NULL
 
-S7::method(print, MS_MV_Model) <- function(x, ...) {
+S7::method(.ext_print, MS_MV_Model) <- function(x, ...) {
   ll <- stats::logLik(x)
   rcm_val <- ms_rcm(x)
   cov_label <- if (isTRUE(x@diag_cov)) "Diagonal" else "Full"
@@ -1173,7 +1184,7 @@ S7::method(predict, MS_MV_Model) <- function(object, newdata = NULL, n_ahead = 1
   ms_forecast_mv(object = object, newdata = newdata, n_ahead = n_ahead, ...)
 }
 
-S7::method(plot, MS_MV_Model) <- function(x, ...) {
+S7::method(.ext_plot, MS_MV_Model) <- function(x, ...) {
   k <- x@k
   col <- ms_state_colors(k)
   state_labels <- sprintf("State %i", seq_len(k))
@@ -1257,7 +1268,7 @@ S7::method(.ext_autoplot, MS_MV_Model) <- function(object, type = c("smooth", "f
     ggplot2::theme_minimal()
 }
 
-S7::method(print, MS_MV_Simul) <- function(x, ...) {
+S7::method(.ext_print, MS_MV_Simul) <- function(x, ...) {
   lines <- cli::cli_fmt({
     cli::cli_h1("Simulated Multivariate Markov Switching Process ({.cls MS_MV_Simul})")
     cli::cli_bullets(c(
@@ -1277,7 +1288,7 @@ S7::method(dim, MS_MV_Simul) <- function(x) {
   c(nr = x@nr, nEq = x@nEq, k = x@k)
 }
 
-S7::method(plot, MS_MV_Simul) <- function(x, ...) {
+S7::method(.ext_plot, MS_MV_Simul) <- function(x, ...) {
   k <- x@k
   col <- ms_state_colors(k)
   state_labels <- sprintf("State %i", seq_len(k))
@@ -1290,4 +1301,304 @@ S7::method(plot, MS_MV_Simul) <- function(x, ...) {
   graphics::title("True States")
   graphics::legend("topright", state_labels, col = col, lty = 1)
   invisible(x)
+}
+
+# ---- Additional standard R modeling generics (sigma, formula, terms, update, simulate, anova) ----
+
+S7::method(sigma, MS_Model) <- function(object, ...) {
+  vals <- as.numeric(object@Coeff$sigma)
+  names(vals) <- sprintf("Regime %d", seq_len(object@k))
+  vals
+}
+
+S7::method(sigma, MS_MV_Model) <- function(object, ...) {
+  eq_names <- if (!is.null(object@sizeModel$eq_names)) {
+    object@sizeModel$eq_names
+  } else {
+    sprintf("Eq%d", seq_len(object@nEq))
+  }
+  out <- matrix(0, nrow = object@k, ncol = object@nEq,
+                dimnames = list(sprintf("Regime %d", seq_len(object@k)), eq_names))
+  for (j in seq_len(object@k)) {
+    out[j, ] <- sqrt(pmax(diag(object@Coeff$covMat[[j]]), 0))
+  }
+  out
+}
+
+S7::method(formula, MS_Model) <- function(x, ...) {
+  x@formula
+}
+
+S7::method(terms, MS_Model) <- function(x, ...) {
+  if (is.null(x@formula)) {
+    return(NULL)
+  }
+  stats::terms(x@formula, ...)
+}
+
+ms_update_impl <- function(object, formula., ..., evaluate = TRUE) {
+  call <- object@call
+  if (is.null(call)) {
+    cli::cli_abort("Cannot {.fn update} model: original call was not stored on the object.")
+  }
+  extras <- match.call(expand.dots = FALSE)$...
+  if (!missing(formula.) && !is.null(call$formula)) {
+    call$formula <- stats::update.formula(stats::formula(object), formula.)
+  }
+  if (length(extras) > 0L) {
+    existing <- !is.na(match(names(extras), names(call)))
+    for (a in names(extras)[existing]) {
+      call[[a]] <- extras[[a]]
+    }
+    if (any(!existing)) {
+      call <- c(as.list(call), extras[!existing])
+      call <- as.call(call)
+    }
+  }
+  if (isTRUE(evaluate)) {
+    eval(call, parent.frame(2L))
+  } else {
+    call
+  }
+}
+
+S7::method(update, MS_Model) <- function(object, formula., ..., evaluate = TRUE) {
+  if (missing(formula.)) {
+    ms_update_impl(object = object, ..., evaluate = evaluate)
+  } else {
+    ms_update_impl(object = object, formula. = formula., ..., evaluate = evaluate)
+  }
+}
+
+S7::method(update, MS_MV_Model) <- function(object, ..., evaluate = TRUE) {
+  ms_update_impl(object = object, ..., evaluate = evaluate)
+}
+
+ms_draw_univariate_innov <- function(n, dist, sigma_val, dparam_val = NULL, skew_val = 1) {
+  base_dist <- sub("^s", "", dist)
+  is_skew <- startsWith(dist, "s")
+  if (!is_skew) {
+    if (base_dist == "Normal") {
+      return(stats::rnorm(n, mean = 0, sd = sigma_val))
+    } else if (base_dist == "t") {
+      return(stats::rt(n, df = dparam_val) * sigma_val)
+    } else {
+      u <- stats::rgamma(n, shape = dparam_val, rate = 0.5)
+      sgn <- ifelse(stats::runif(n) < 0.5, -1, 1)
+      return(sgn * (u^dparam_val) * sigma_val)
+    }
+  }
+  # Fernandez-Steel skewed draw with skewness xi = skew_val > 0
+  xi <- skew_val
+  p_pos <- xi^2 / (1 + xi^2)
+  u_side <- stats::runif(n)
+  z_abs <- if (base_dist == "Normal") {
+    abs(stats::rnorm(n))
+  } else if (base_dist == "t") {
+    abs(stats::rt(n, df = dparam_val))
+  } else {
+    (stats::rgamma(n, shape = dparam_val, rate = 0.5))^dparam_val
+  }
+  z <- ifelse(u_side < p_pos, xi * z_abs, -z_abs / xi)
+  z * sigma_val
+}
+
+S7::method(simulate, MS_Model) <- function(object, nsim = 1, seed = NULL, ...) {
+  if (!exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
+    stats::runif(1)
+  }
+  if (is.null(seed)) {
+    RNGstate <- get(".Random.seed", envir = .GlobalEnv)
+  } else {
+    R.seed <- get(".Random.seed", envir = .GlobalEnv)
+    set.seed(seed)
+    RNGstate <- structure(seed, kind = as.list(RNGkind()))
+    on.exit(assign(".Random.seed", R.seed, envir = .GlobalEnv))
+  }
+
+  nsim <- as.integer(nsim)
+  nr <- as.integer(object@sizeModel$nr)
+  k <- as.integer(object@k)
+  Coeff <- object@Coeff
+  dist <- object@distrib
+  S_S <- object@sizeModel$S_S
+  S_nS <- object@sizeModel$S_nS
+  X <- object@indep
+  P_mat <- Coeff$P
+
+  out <- vector("list", nsim)
+  for (s in seq_len(nsim)) {
+    u <- stats::runif(nr)
+    if (isTRUE(object@sizeModel$has_tvtp) && !is.null(Coeff$P_t)) {
+      # Simulate states with time-varying transition array P_t
+      st_idx <- integer(nr)
+      ip <- resolve_init_prob(object@init_prob, Coeff$P_t[, , 1L])
+      st_idx[1L] <- which(cumsum(ip) >= u[1L])[1L]
+      for (t in 2:nr) {
+        p_col <- Coeff$P_t[, st_idx[t - 1L], t]
+        st_idx[t] <- which(cumsum(p_col) >= u[t])[1L]
+      }
+      States <- matrix(0, nrow = nr, ncol = k)
+      States[cbind(seq_len(nr), st_idx)] <- 1
+    } else {
+      States <- simulate_states_cpp(nr, P_mat, u, init_prob = object@init_prob)
+    }
+
+    y_sim <- numeric(nr)
+    if (isTRUE(object@sizeModel$is_var) && !is.null(object@sizeModel$n_lag)) {
+      n_lag <- as.integer(object@sizeModel$n_lag)
+      has_int <- isTRUE(object@sizeModel$intercept)
+      y_hist <- as.numeric(object@dep[seq_len(min(n_lag, nr)), 1L])
+      if (length(y_hist) < n_lag) y_hist <- rep(mean(object@dep, na.rm = TRUE), n_lag)
+      for (t in seq_len(nr)) {
+        st <- which.max(States[t, ])
+        x_t <- if (has_int) c(1, rev(y_hist)) else rev(y_hist)
+        mu_t <- 0
+        if (length(S_nS) > 0L) mu_t <- mu_t + sum(x_t[S_nS] * as.numeric(Coeff$indep_nS))
+        if (length(S_S) > 0L) mu_t <- mu_t + sum(x_t[S_S] * as.numeric(Coeff$indep_S[, st]))
+        dp_val <- if (dist %in% c("t", "st")) Coeff$v[1L, st] else if (dist %in% c("GED", "sGED")) Coeff$K[1L, st] else NULL
+        sk_val <- if (!is.null(Coeff$skew)) Coeff$skew[1L, st] else 1
+        y_t <- mu_t + ms_draw_univariate_innov(1L, dist, Coeff$sigma[1L, st], dp_val, sk_val)
+        y_sim[t] <- y_t
+        if (n_lag > 1L) y_hist <- c(y_hist[-1L], y_t) else y_hist <- y_t
+      }
+    } else {
+      nS_part <- if (length(S_nS) > 0L) as.numeric(X[, S_nS, drop = FALSE] %*% Coeff$indep_nS) else rep(0, nr)
+      for (j in seq_len(k)) {
+        s_part <- if (length(S_S) > 0L) as.numeric(X[, S_S, drop = FALSE] %*% Coeff$indep_S[, j]) else rep(0, nr)
+        dp_val <- if (dist %in% c("t", "st")) Coeff$v[1L, j] else if (dist %in% c("GED", "sGED")) Coeff$K[1L, j] else NULL
+        sk_val <- if (!is.null(Coeff$skew)) Coeff$skew[1L, j] else 1
+        eps_j <- ms_draw_univariate_innov(nr, dist, Coeff$sigma[1L, j], dp_val, sk_val)
+        y_sim <- y_sim + States[, j] * (nS_part + s_part + eps_j)
+      }
+    }
+    out[[s]] <- y_sim
+  }
+  names(out) <- sprintf("sim_%d", seq_len(nsim))
+  df <- as.data.frame(out)
+  attr(df, "seed") <- RNGstate
+  df
+}
+
+S7::method(simulate, MS_MV_Model) <- function(object, nsim = 1, seed = NULL, ...) {
+  if (!exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
+    stats::runif(1)
+  }
+  if (is.null(seed)) {
+    RNGstate <- get(".Random.seed", envir = .GlobalEnv)
+  } else {
+    R.seed <- get(".Random.seed", envir = .GlobalEnv)
+    set.seed(seed)
+    RNGstate <- structure(seed, kind = as.list(RNGkind()))
+    on.exit(assign(".Random.seed", R.seed, envir = .GlobalEnv))
+  }
+
+  nsim <- as.integer(nsim)
+  nr <- as.integer(object@sizeModel$nr)
+  k <- as.integer(object@k)
+  nEq <- as.integer(object@nEq)
+  Coeff <- object@Coeff
+  out <- vector("list", nsim)
+
+  for (s in seq_len(nsim)) {
+    u <- stats::runif(nr)
+    States <- simulate_states_cpp(nr, Coeff$P, u, init_prob = object@init_prob)
+    err_list <- vector("list", k)
+    for (j in seq_len(k)) {
+      R_chol <- chol(Coeff$covMat[[j]])
+      z_mat <- matrix(stats::rnorm(nr * nEq), nrow = nr, ncol = nEq)
+      if (identical(object@distrib, "t") && !is.null(Coeff$v)) {
+        v_j <- as.numeric(Coeff$v[1L, j])
+        w_scale <- sqrt(v_j / stats::rchisq(nr, df = v_j))
+        z_mat <- z_mat * w_scale
+      }
+      err_list[[j]] <- z_mat %*% R_chol
+    }
+
+    dep_sim <- matrix(0, nrow = nr, ncol = nEq)
+    colnames(dep_sim) <- object@sizeModel$eq_names
+    for (eq in seq_len(nEq)) {
+      S_eq <- object@sizeModel$S[[eq]]
+      s_idx <- which(S_eq == 1)
+      ns_idx <- which(S_eq == 0)
+      X_eq <- object@indep[[eq]]
+      nS_part <- if (length(ns_idx) > 0L) as.numeric(X_eq[, ns_idx, drop = FALSE] %*% Coeff$indep_nS[[eq]]) else rep(0, nr)
+      mu_eq <- nS_part
+      for (j in seq_len(k)) {
+        s_part <- if (length(s_idx) > 0L) as.numeric(X_eq[, s_idx, drop = FALSE] %*% Coeff$indep_S[[eq]][, j]) else rep(0, nr)
+        mu_eq <- mu_eq + States[, j] * (s_part + err_list[[j]][, eq])
+      }
+      dep_sim[, eq] <- mu_eq
+    }
+    out[[s]] <- dep_sim
+  }
+  names(out) <- sprintf("sim_%d", seq_len(nsim))
+  attr(out, "seed") <- RNGstate
+  out
+}
+
+ms_anova_impl <- function(object, ...) {
+  models <- c(list(object), list(...))
+  if (length(models) < 2L) {
+    cli::cli_abort("Provide at least two fitted models to {.fn anova}.")
+  }
+  is_valid <- vapply(models, function(m) {
+    S7::S7_inherits(m, MS_Model) || S7::S7_inherits(m, MS_MV_Model)
+  }, logical(1))
+  if (!all(is_valid)) {
+    cli::cli_abort("All arguments to {.fn anova} must be {.cls MS_Model} or {.cls MS_MV_Model} objects.")
+  }
+
+  n_mod <- length(models)
+  npar <- vapply(models, function(m) as.numeric(m@nParameter), numeric(1))
+  ord <- order(npar)
+  models <- models[ord]
+
+  k_vec <- vapply(models, function(m) as.integer(m@k), integer(1))
+  dist_vec <- vapply(models, function(m) as.character(m@distrib), character(1))
+  ll_vec <- vapply(models, function(m) as.numeric(stats::logLik(m)), numeric(1))
+  npar_vec <- vapply(models, function(m) as.integer(m@nParameter), integer(1))
+  aic_vec <- vapply(models, stats::AIC, numeric(1))
+  bic_vec <- vapply(models, stats::BIC, numeric(1))
+
+  df_diff <- c(NA_integer_, diff(npar_vec))
+  lr_stat <- c(NA_real_, 2 * diff(ll_vec))
+  p_val <- rep(NA_real_, n_mod)
+  for (i in 2:n_mod) {
+    if (!is.na(df_diff[i]) && df_diff[i] > 0L && is.finite(lr_stat[i])) {
+      p_val[i] <- stats::pchisq(max(lr_stat[i], 0), df = df_diff[i], lower.tail = FALSE)
+    }
+  }
+
+  tab <- data.frame(
+    k = k_vec,
+    Dist = dist_vec,
+    nPar = npar_vec,
+    logLik = ll_vec,
+    AIC = aic_vec,
+    BIC = bic_vec,
+    LR = lr_stat,
+    Df = df_diff,
+    `Pr(>Chisq)` = p_val,
+    check.names = FALSE,
+    stringsAsFactors = FALSE
+  )
+  rownames(tab) <- sprintf("Model %d", seq_len(n_mod))
+  heading <- "Analysis of Likelihood Ratio Table for Markov Switching Models\n"
+  if (length(unique(k_vec)) > 1L) {
+    heading <- paste0(
+      heading,
+      "Note: Models differ in regime count `k`. Asymptotic chi-squared p-values are non-standard\n",
+      "due to the Davies (1977) nuisance-parameter problem; use `ms_lr_test()` for bootstrap p-values.\n"
+    )
+  }
+  structure(tab, heading = heading, class = c("anova", "data.frame"))
+}
+
+S7::method(anova, MS_Model) <- function(object, ...) {
+  ms_anova_impl(object, ...)
+}
+
+S7::method(anova, MS_MV_Model) <- function(object, ...) {
+  ms_anova_impl(object, ...)
 }

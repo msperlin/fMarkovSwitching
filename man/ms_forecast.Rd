@@ -13,7 +13,8 @@ ms_forecast(
   n_sim = 500L,
   level = 0.95,
   quantiles = NULL,
-  var_level = NULL
+  var_level = NULL,
+  init_prob = NULL
 )
 }
 \arguments{
@@ -47,6 +48,10 @@ TVTP model, the last in-sample TVTP covariate row is held constant.}
 \item{var_level}{Optional tail probability in \verb{(0, 0.5)} (e.g., \code{0.05} for
 5\% tail risk) at which to compute Value-at-Risk (\code{VaR}) and Expected
 Shortfall (\code{ES}).}
+
+\item{init_prob}{Optional numeric probability vector of length \code{k} giving the
+current-period state probabilities from which to forecast forward. Defaults
+to the final filtered probability row of \code{object@filtProb}.}
 }
 \value{
 A named list with:

@@ -9,10 +9,12 @@ ms_var_fit(
   n_lag = 1L,
   k = 2L,
   intercept = TRUE,
+  type = c("MSI", "MSM"),
   switching = "all",
   switching_sigma = TRUE,
   diag_cov = FALSE,
-  dist = c("Normal", "t", "GED"),
+  dist = c("Normal", "t", "GED", "sNormal", "st", "sGED"),
+  tvtp_indep = NULL,
   init_prob = "ergodic",
   std_method = c("hessian", "opg", "sandwich"),
   optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
@@ -33,6 +35,12 @@ ms_var_fit(
 
 \item{intercept}{Logical; include an intercept in each equation? Default \code{TRUE}.}
 
+\item{type}{Character specifying the autoregressive regime-switching form for
+univariate MS-AR models: \code{"MSI"} (default, Markov-Switching Intercept /
+Krolzig specification) or \code{"MSM"} (Hamilton 1989 exact Markov-Switching
+Mean specification \eqn{y_t - \mu_{S_t} = \sum_{l=1}^p \phi_l (y_{t-l} - \mu_{S_{t-l}}) + \sigma_{S_t}\varepsilon_t},
+estimated via exact \eqn{k^{p+1}} state-space expansion).}
+
 \item{switching}{Character specifying which mean coefficients switch across
 regimes: \code{"all"} (default, intercept and AR lags switch), \code{"intercept"}
 (MSI-AR / MSI-VAR: only intercept switches), \code{"ar"} (MSA-AR / MSA-VAR:
@@ -45,8 +53,11 @@ switch across regimes? Default \code{TRUE}.}
 \item{diag_cov}{Logical; for MS-VAR (\code{nEq >= 2}), estimate diagonal (\code{TRUE})
 or full (\code{FALSE}) regime covariance matrices.}
 
-\item{dist}{Error distribution for univariate MS-AR (\code{"Normal"}, \code{"t"}, or
-\code{"GED"}). Multivariate MS-VAR uses \code{"Normal"}.}
+\item{dist}{Error distribution for univariate MS-AR (\code{"Normal"}, \code{"t"}, \code{"GED"},
+\code{"sNormal"}, \code{"st"}, \code{"sGED"}) or multivariate MS-VAR (\code{"Normal"} or \code{"t"}).}
+
+\item{tvtp_indep}{Optional numeric matrix (\verb{nrow(dep) x n_z} or \verb{(nrow(dep) - n_lag) x n_z})
+of covariates driving Time-Varying Transition Probabilities (TVTP).}
 
 \item{init_prob}{Initial state probability specification (\code{"ergodic"},
 \code{"uniform"}, \code{"first"}, or numeric vector of length \code{k}).}

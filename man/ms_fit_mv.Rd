@@ -10,6 +10,8 @@ ms_fit_mv(
   S,
   k = 2L,
   diag_cov = TRUE,
+  dist = c("Normal", "t"),
+  tvtp_indep = NULL,
   init_prob = "ergodic",
   std_method = c("hessian", "opg", "sandwich"),
   optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
@@ -35,6 +37,12 @@ vector shared across all equations.}
 \item{diag_cov}{Logical; if \code{TRUE} (default), estimate diagonal regime
 covariance matrices; if \code{FALSE}, estimate full symmetric positive-definite
 covariance matrices via unconstrained Cholesky factors.}
+
+\item{dist}{Error distribution: \code{"Normal"} (default) or \code{"t"} (Multivariate
+Student-t with regime-specific degrees of freedom \code{v > 2}).}
+
+\item{tvtp_indep}{Optional numeric matrix (\verb{nr x n_z}) of covariates driving
+Time-Varying Transition Probabilities (TVTP).}
 
 \item{init_prob}{Initial state probability specification (\code{"ergodic"}, \code{"uniform"},
 \code{"first"}, or numeric vector of length \code{k}).}

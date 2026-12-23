@@ -73,13 +73,13 @@ By default (`switching = NULL`), **all** terms in `formula` and the error standa
 
 | Task | Functions |
 |---|---|
-| **Estimate a model** | `ms_fit()` (formula), `ms_fit_matrix()` (matrix), `ms_var_fit()` (MS-AR / MS-VAR), `ms_fit_mv()` (multivariate) |
-| **Select $k$ & distribution** | `ms_select()` (AIC, BIC, HQIC, ICL grid) |
-| **Inspect & visualize** | `print()`, `summary()`, `coef()`, `confint()`, `vcov()`, `fitted()`, `residuals()`, `plot()`, `ggplot2::autoplot()`, `generics::tidy()`, `generics::glance()`, `generics::augment()` |
+| **Estimate a model** | `ms_fit()` (formula), `ms_fit_matrix()` (matrix), `ms_var_fit()` (MSI/MSM MS-AR & MS-VAR), `ms_fit_mv()` (multivariate) |
+| **Select $k$ & distribution** | `ms_select()` (AIC, BIC, HQIC, ICL grid), `anova()` (model comparison) |
+| **Inspect & visualize** | `print()`, `summary()`, `coef()`, `confint()`, `vcov()`, `sigma()`, `formula()`, `terms()`, `update()`, `fitted()`, `residuals()`, `plot()`, `ggplot2::autoplot()`, `generics::tidy()`, `generics::glance()`, `generics::augment()` |
 | **Diagnose & test** | `ms_rcm()` (regime sharpness), `ms_pit()` (density calibration), `ms_spec_tests()` (autocorrelation/ARCH/Markov), `ms_lr_test()` (bootstrap LR test), `ms_order_regimes()` |
 | **Decode & filter** | `ms_viterbi()` (most likely state sequence), `ms_filter()` (out-of-sample filtering on frozen parameters) |
-| **Forecast & score** | `ms_forecast()` / `predict()` (mean, volatility, quantiles, VaR, ES), `ms_forecast_mv()`, `ms_score()` (LogS, CRPS, RMSE, MAE) |
-| **Simulate** | `ms_simulate()`, `ms_simulate_mv()` |
+| **Forecast, IRF & backtest** | `ms_forecast()` / `predict()` (mean, volatility, quantiles, VaR, ES), `ms_forecast_mv()`, `ms_irf()` (regime-dependent & generalized IRFs), `ms_score()` (LogS, CRPS, RMSE, MAE), `ms_backtest()` (rolling/expanding VaR/ES & DM/AG tests) |
+| **Simulate** | `ms_simulate()`, `ms_simulate_mv()`, `simulate()` (from fitted models) |
 
 ## Key Concepts for New Users
 
@@ -94,21 +94,114 @@ By default (`switching = NULL`), **all** terms in `formula` and the error standa
 
 ## Features
 
-- **Modern S7 OOP & Tidy Ecosystem**: `MS_Model`, `MS_Simul`, `MS_Model_Summary`, `MS_MV_Model`, and `MS_MV_Simul` S7 classes with property validation, standard R generics (`print()`, `summary()`, `dim()`, `coef()`, `vcov()`, `confint()`, `nobs()`, `fitted()`, `residuals()`, `logLik()`, `AIC()`, `BIC()`, `predict()`, `plot()`, `ggplot2::autoplot()`), and `generics` methods (`tidy()`, `glance()`, `augment()`).
-- **Univariate, Multivariate & MS-VAR Models**: Fit univariate models with `ms_fit()` / `ms_fit_matrix()`, multivariate systems with full or diagonal regime covariance matrices via `ms_fit_mv()`, and Krolzig-style MS-AR / MS-VAR systems (`switching = "all"`, `"intercept"`, `"ar"`) via `ms_var_fit()`.
-- **Flexible Distributions, TVTP, Constraints & Missing Data**: Supports `"Normal"`, `"t"`, and `"GED"` (Generalized Error Distribution) innovations, Time-Varying Transition Probabilities (`tvtp = ~ z1 + z2`), optional non-switching variance (`switching_sigma = FALSE`) and tail parameters (`switching_dist = FALSE`), fixed-parameter constraints (`const_coeff`), native `NA` handling in the Hamilton filter, selectable optimizers (`"BFGS"`, `"Nelder-Mead"`, `"nlminb"`, `"EM"`, `"EM-BFGS"`), and Delta-method Hessian, OPG/BHHH, or Huber–White QML **sandwich** standard errors (`std_method = "hessian"`, `"opg"`, `"sandwich"`).
-- **C Acceleration**: Numerically stable log-space Hamilton filter (with ergodic initialization, native `NA` propagation, and full $t = 1 \dots T$ likelihood), backward Kim (1994) smoother, log-space **Viterbi decoder** (`ms_viterbi()`), TVTP filter/smoother, univariate & MVN log-densities, and Markov state simulator implemented in pure C (`src/hamilton_filter.c`) with zero external build dependencies.
+- **Modern S7 OOP & Tidy Ecosystem**: `MS_Model`, `MS_Simul`, `MS_Model_Summary`, `MS_MV_Model`, and `MS_MV_Simul` S7 classes with property validation, standard R generics (`print()`, `summary()`, `dim()`, `coef()`, `vcov()`, `confint()`, `nobs()`, `sigma()`, `formula()`, `terms()`, `update()`, `anova()`, `simulate()`, `fitted()`, `residuals()`, `logLik()`, `AIC()`, `BIC()`, `predict()`, `plot()`, `ggplot2::autoplot()`), and `generics` methods (`tidy()`, `glance()`, `augment()`).
+- **Univariate, Multivariate, Exact MSM-AR & MS-VAR Models**: Fit univariate models with `ms_fit()` / `ms_fit_matrix()`, multivariate Normal or Student-*t* systems with full/diagonal regime covariances and TVTP via `ms_fit_mv()`, Krolzig-style MSI/MSA MS-AR & MS-VAR systems and **exact Hamilton (1989) MSM($k$)-AR($p$)** models via `ms_var_fit(..., type = "MSM")`, and **regime-dependent & generalized Impulse Response Functions** (`ms_irf()`).
+- **Flexible Distributions, Analytical Gradients, TVTP, Constraints & Missing Data**: Supports `"Normal"`, `"t"`, `"GED"`, and Fernández–Steel skewed innovations (`"sNormal"`, `"st"`, `"sGED"`), Time-Varying Transition Probabilities (`tvtp = ~ z1 + z2`) for both univariate and multivariate models, optional non-switching variance (`switching_sigma = FALSE`) and tail parameters (`switching_dist = FALSE`), fixed-parameter constraints (`const_coeff`), native `NA` handling in the Hamilton filter, **exact analytical gradients via Fisher's identity** for `BFGS`/`nlminb` and Hessian/sandwich covariance, selectable optimizers (`"BFGS"`, `"Nelder-Mead"`, `"nlminb"`, `"EM"`, `"EM-BFGS"`), and Delta-method Hessian, OPG/BHHH, or Huber–White QML **sandwich** standard errors.
+- **C Acceleration**: Numerically stable log-space Hamilton filter (with ergodic initialization, native `NA` propagation, and full $t = 1 \dots T$ likelihood), backward Kim (1994) smoother, log-space **Viterbi decoder** (`ms_viterbi()`), TVTP filter/smoother, univariate (symmetric & skewed), MVN, and MV Student-*t* log-densities, and Markov state simulator implemented in pure C (`src/hamilton_filter.c`) with zero external build dependencies.
 - **Model Selection & Diagnostics**: Automated model selection grids (`ms_select()`) ranking `k = 1:K` and distributions by AIC, BIC, HQIC, and **ICL** (Integrated Completed Likelihood); Ang & Bekaert's (2002) Regime Classification Measure (`ms_rcm()`); parametric bootstrap Likelihood Ratio Test (`ms_lr_test()`); 1-step-ahead **PIT density calibration** (`ms_pit()`); Hamilton (1996) & Ljung–Box **specification tests** (`ms_spec_tests()`); regime ordering (`ms_order_regimes()`); and optional parallel multi-start estimation (`n_starts`, `parallel = TRUE`).
-- **Real-Time Filtering, Tail Risk & Out-of-Sample Scoring**: Out-of-sample filtering on frozen parameters via `ms_filter()`; 1-step and *h*-step ahead conditional mean, Law-of-Total-Variance volatility/covariance, regime probabilities, **predictive mixture quantiles**, **Value-at-Risk (VaR)**, and **Expected Shortfall (ES)** via `ms_forecast()`; out-of-sample **Log Predictive Score & CRPS** via `ms_score()`; and automatic `Date`/`ts`/`xts` time-index preservation with NBER-style recession/regime shading (`autoplot(fit, type = "regimes")`).
+- **Real-Time Filtering, Tail Risk & Out-of-Sample Backtesting**: Out-of-sample filtering on frozen parameters via `ms_filter()`; 1-step and *h*-step ahead conditional mean, Law-of-Total-Variance volatility/covariance, regime probabilities, **predictive mixture quantiles**, **Value-at-Risk (VaR)**, and **Expected Shortfall (ES)** via `ms_forecast()`; out-of-sample **Log Predictive Score & CRPS** via `ms_score()`; rolling/expanding-window backtesting with Kupiec, Christoffersen, Diebold–Mariano & Amisano–Giacomini tests via `ms_backtest()`; and automatic `Date`/`ts`/`xts` time-index preservation with NBER-style recession/regime shading (`autoplot(fit, type = "regimes")`).
+
+## Speed Benchmarks
+
+All likelihood filtering, smoothing, Viterbi decoding, and density evaluations run in pure C (`src/hamilton_filter.c`), paired with exact analytical gradients via Fisher's identity for `BFGS` and `nlminb`. Measured on an AMD Ryzen 3 5400U (Linux, R 4.6.2, GCC 16.2):
+
+### 1. Hamilton Filter: Pure C vs. Pure R Loop
+
+| Sample Size ($T$) | Regimes ($k$) | Pure C (`fMarkovSwitching`) | Pure R Loop | Speedup |
+|---:|---:|---:|---:|---:|
+| 500 | 2 | **0.06 ms** | 4.80 ms | **80x** |
+| 500 | 3 | **0.09 ms** | 4.30 ms | **48x** |
+| 2,000 | 2 | **0.24 ms** | 17.50 ms | **74x** |
+| 2,000 | 3 | **0.36 ms** | 16.90 ms | **47x** |
+| 10,000 | 2 | **1.25 ms** | 75.67 ms | **61x** |
+| 10,000 | 3 | **1.65 ms** | 76.33 ms | **46x** |
+| 50,000 | 2 | **5.75 ms** | 379.00 ms | **66x** |
+| 50,000 | 3 | **8.20 ms** | 381.00 ms | **46x** |
+
+### 2. End-to-End MLE Estimation (`ms_fit_matrix`, Normal)
+
+Includes parameter optimization, Kim smoothing, and Delta-method standard errors (median elapsed time over 3 runs):
+
+| Sample Size ($T$) | Regimes ($k$) | `optimizer = "EM"` | `optimizer = "EM-BFGS"` | `optimizer = "BFGS"` (analytic grad) |
+|---:|---:|---:|---:|---:|
+| 500 | 2 | **15 ms** | 34 ms | 41 ms |
+| 500 | 3 | **32 ms** | 68 ms | 63 ms |
+| 2,000 | 2 | **23 ms** | 53 ms | 81 ms |
+| 2,000 | 3 | **56 ms** | 109 ms | 156 ms |
+| 10,000 | 2 | **79 ms** | 201 ms | 200 ms |
+| 10,000 | 3 | **182 ms** | 401 ms | 737 ms |
+
+Specialized models on bundled empirical datasets:
+- **Hamilton (1989) exact `MSM(2)-AR(4)`** (`gnp_hamilton`, $T = 131$, $2^5 = 32$ expanded states): **~0.74 s**
+- **Bivariate `MS-VAR(1)` with full regime covariance** (`us_macro`, $T = 176$, $k = 2$): **~0.87 s**
+
+### 3. Head-to-Head Comparison Against Other CRAN Packages
+
+Fitting the same 2-regime Normal switching mean-and-variance model ($y_t = \mu_{S_t} + \sigma_{S_t}\varepsilon_t$, $k = 2$) on identical simulated series (median elapsed time over 3 runs; all regression packages converge to the same maximized log-likelihood, and `fMarkovSwitching` timings include Kim smoothing and Delta-method Hessian standard errors):
+
+| Sample Size ($T$) | `fMarkovSwitching` (`EM`) | `fMarkovSwitching` (`BFGS`) | `depmixS4` (1.5.4) | `MSwM` (1.5) | `MSGARCH` (2.51)\* | Speedup vs. `depmixS4` | Speedup vs. `MSwM` |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 500 | **19 ms** | **25 ms** | 268 ms | 1,418 ms | 704 ms | **14x** (EM) / **11x** (BFGS) | **75x** (EM) / **57x** (BFGS) |
+| 2,000 | **38 ms** | **51 ms** | 333 ms | 4,943 ms | 1,986 ms | **9x** (EM) / **7x** (BFGS) | **130x** (EM) / **97x** (BFGS) |
+| 10,000 | **159 ms** | **188 ms** | 1,536 ms | 28,923 ms | 3,694 ms | **10x** (EM) / **8x** (BFGS) | **182x** (EM) / **154x** (BFGS) |
+
+> **Fairness & Model-Equivalence Note**: `fMarkovSwitching`, `depmixS4`, and `MSwM` all estimate the **exact same** 2-regime Normal switching mean-and-variance model ($y_t = \mu_{S_t} + \sigma_{S_t}\varepsilon_t$) using each package's default convergence settings on a single CPU thread (`parallelization = FALSE` for `MSwM`), and converge to the same maximized log-likelihood (modulo a ~0.5 difference at $t = 1$ because `fMarkovSwitching` uses ergodic initial probabilities by default whereas `depmixS4` estimates $\pi_0$ freely). Both `fMarkovSwitching` and `MSwM` compute Hessian standard errors inside the timed call, whereas `depmixS4::fit()` does not compute standard errors by default.
+>
+> *\*`MSGARCH` is **not** an apples-to-apples equivalent model: it is a volatility-focused package that estimates a zero-mean 2-regime Normal `sGARCH(1,1)` model (`CreateSpec` + `FitML`) with GARCH persistence dynamics and a different parameter count rather than a switching mean regression. It is included solely as a rough reference point for a compiled C++ (`Rcpp`) Markov-switching package on the same series.*
+
+<details>
+<summary>Reproducible benchmark code</summary>
+
+```r
+library(fMarkovSwitching)
+library(MSwM)
+library(depmixS4)
+library(MSGARCH)
+
+for (T_len in c(500, 2000, 10000)) {
+  set.seed(42)
+  coeff <- list(
+    P = matrix(c(0.95, 0.05, 0.05, 0.95), 2, 2),
+    S = c(1),
+    nS_param = matrix(numeric(0), 0, 1),
+    S_param = matrix(c(-1.0, 1.0), 1, 2),
+    sigma = matrix(c(0.5, 1.5), 1, 2)
+  )
+  sim <- ms_simulate(nr = T_len, coeff = coeff, k = 2, dist = "Normal")
+  df <- data.frame(y = as.numeric(sim@dep))
+  lm0 <- lm(y ~ 1, data = df)
+
+  t_em   <- system.time(ms_fit(y ~ 1, data = df, k = 2, optimizer = "EM"))["elapsed"] * 1000
+  t_bfgs <- system.time(ms_fit(y ~ 1, data = df, k = 2, optimizer = "BFGS"))["elapsed"] * 1000
+  t_dep  <- system.time(depmixS4::fit(depmixS4::depmix(y ~ 1, data = df, nstates = 2), verbose = FALSE))["elapsed"] * 1000
+  t_mswm <- system.time(MSwM::msmFit(lm0, k = 2, sw = c(TRUE, TRUE), control = list(parallelization = FALSE)))["elapsed"] * 1000
+
+  spec_g <- MSGARCH::CreateSpec(
+    variance.spec = list(model = "sGARCH"),
+    distribution.spec = list(distribution = "norm"),
+    switch.spec = list(K = 2)
+  )
+  t_msg <- system.time(MSGARCH::FitML(spec = spec_g, data = df$y))["elapsed"] * 1000
+
+  cat(sprintf("T=%5d | fMS(EM): %5.0f ms | fMS(BFGS): %5.0f ms | depmixS4: %5.0f ms | MSwM: %6.0f ms | MSGARCH: %5.0f ms\n",
+              T_len, t_em, t_bfgs, t_dep, t_mswm, t_msg))
+}
+```
+
+</details>
 
 ## Comparison with Other R Packages
 
 | Feature | `fMarkovSwitching` | `MSwM` | `MSGARCH` | `depmixS4` | `NHMSAR` |
 |---|:---:|:---:|:---:|:---:|:---:|
 | General MS regression (switching & non-switching $X$) | **Yes** (formula & matrix) | Yes (`lm`/`glm`) | No (volatility focus) | Yes (GLM responses) | AR focus |
-| Multivariate MS regression & MS-VAR | **Yes** (`ms_fit_mv`, `ms_var_fit`) | No | No (univariate) | Yes (independent/MVN) | Yes (MS-AR) |
-| Error distributions | **Normal, Student-*t*, GED** | Normal, GLM | Normal, *t*, GED, skewed | GLM families | Normal |
-| Time-varying transition probabilities (TVTP) | **Yes** (`tvtp = ~ z`) | No | No | Yes (`transition = ~ z`) | Yes (non-homog.) |
+| Multivariate MS regression & MS-VAR | **Yes** (`ms_fit_mv`, `ms_var_fit`, `ms_irf`) | No | No (univariate) | Yes (independent/MVN) | Yes (MS-AR) |
+| Exact Hamilton (1989) MSM($k$)-AR($p$) | **Yes** (`type = "MSM"`) | No | No | No | No |
+| Error distributions | **Normal, *t*, GED + skewed (`sNormal`, `st`, `sGED`), MV-*t*** | Normal, GLM | Normal, *t*, GED, skewed | GLM families | Normal |
+| Time-varying transition probabilities (TVTP) | **Yes** (univariate & multivariate) | No | No | Yes (`transition = ~ z`) | Yes (non-homog.) |
+| Regime-dependent & generalized IRFs | **Yes** (`ms_irf`) | No | No | No | No |
+| Rolling/expanding VaR/ES backtesting & DM/AG tests | **Yes** (`ms_backtest`) | No | Backtest | No | No |
+| Analytical gradients (Fisher's identity) | **Yes** (C + exact ergodic adj.) | No | No | Yes (EM) | No |
 | Native missing-data (`NA`) handling in filter | **Yes** (C Hamilton filter) | No | No | Yes | No |
 | Out-of-sample real-time filtering (`ms_filter`) | **Yes** (frozen params) | No | Yes (`State()`) | Partial | No |
 | Viterbi global state decoding (`ms_viterbi`) | **Yes** (C) | No | Yes | Yes | No |
@@ -173,6 +266,7 @@ For fuller walkthroughs, see the [package website](https://msperlin.github.io/fM
 - `vignette("filtering-risk-and-visualization", package = "fMarkovSwitching")` — Out-of-sample filtering, NAs, VaR/ES & regime shading
 - `vignette("advanced-models", package = "fMarkovSwitching")` — GED, constraints, TVTP, multivariate MS & MS-VAR
 - `vignette("literature-replications", package = "fMarkovSwitching")` — Six classic macro & finance replications
+- `vignette("benchmarks", package = "fMarkovSwitching")` — Computational performance & cross-package speed benchmarks
 
 ## Practical Advice for Your Own Data
 

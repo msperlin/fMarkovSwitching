@@ -77,6 +77,7 @@ ms_order_regimes <- function(object, by = c("sigma", "indep_S", "duration"),
     Coeff$indep_S <- Coeff$indep_S[, perm, drop = FALSE]
     if (!is.null(Coeff$v)) Coeff$v <- Coeff$v[, perm, drop = FALSE]
     if (!is.null(Coeff$K)) Coeff$K <- Coeff$K[, perm, drop = FALSE]
+    if (!is.null(Coeff$skew)) Coeff$skew <- Coeff$skew[, perm, drop = FALSE]
     Coeff$P <- Coeff$P[perm, perm, drop = FALSE]
     if (!is.null(Coeff$P_t)) {
       Coeff$P_t <- Coeff$P_t[perm, perm, , drop = FALSE]
@@ -88,6 +89,7 @@ ms_order_regimes <- function(object, by = c("sigma", "indep_S", "duration"),
     if (!is.null(Coeff_Std$indep_S)) Coeff_Std$indep_S <- Coeff_Std$indep_S[, perm, drop = FALSE]
     if (!is.null(Coeff_Std$v)) Coeff_Std$v <- Coeff_Std$v[, perm, drop = FALSE]
     if (!is.null(Coeff_Std$K)) Coeff_Std$K <- Coeff_Std$K[, perm, drop = FALSE]
+    if (!is.null(Coeff_Std$skew)) Coeff_Std$skew <- Coeff_Std$skew[, perm, drop = FALSE]
     if (!is.null(Coeff_Std$P)) Coeff_Std$P <- Coeff_Std$P[perm, perm, drop = FALSE]
     object@Coeff_Std <- Coeff_Std
   } else {
@@ -98,7 +100,11 @@ ms_order_regimes <- function(object, by = c("sigma", "indep_S", "duration"),
       }
     }
     Coeff$covMat <- Coeff$covMat[perm]
+    if (!is.null(Coeff$v)) Coeff$v <- Coeff$v[, perm, drop = FALSE]
     Coeff$P <- Coeff$P[perm, perm, drop = FALSE]
+    if (!is.null(Coeff$P_t)) {
+      Coeff$P_t <- Coeff$P_t[perm, perm, , drop = FALSE]
+    }
     object@Coeff <- Coeff
 
     Coeff_Std <- object@Coeff_Std
@@ -109,6 +115,7 @@ ms_order_regimes <- function(object, by = c("sigma", "indep_S", "duration"),
         }
       }
       if (!is.null(Coeff_Std$covMat)) Coeff_Std$covMat <- Coeff_Std$covMat[perm]
+      if (!is.null(Coeff_Std$v)) Coeff_Std$v <- Coeff_Std$v[, perm, drop = FALSE]
       if (!is.null(Coeff_Std$P)) Coeff_Std$P <- Coeff_Std$P[perm, perm, drop = FALSE]
       object@Coeff_Std <- Coeff_Std
     }
@@ -322,18 +329,27 @@ ms_viterbi <- function(object) {
   cli::cli_abort("`object` must be an {.cls MS_Model}, {.cls MS_MV_Model}, or {.cls ms_filter} object.")
 }
 
-# Internal single-regime CDF for Normal, Student-t, and GED
-regime_cdf <- function(x, mu, sigma, dist, dist_param = NULL) {
+# Internal single-regime CDF for Normal, Student-t, GED, and skewed variants
+regime_cdf <- function(x, mu, sigma, dist, dist_param = NULL, skew = 1) {
   z <- (x - mu) / sigma
-  if (dist == "Normal") {
-    return(stats::pnorm(z))
+  bdist <- base_sym_dist(dist)
+  sym_cdf <- function(u) {
+    if (bdist == "Normal") {
+      return(stats::pnorm(u))
+    }
+    if (bdist == "t") {
+      return(stats::pt(u, df = dist_param))
+    }
+    K <- dist_param
+    0.5 + 0.5 * sign(u) * stats::pgamma(0.5 * abs(u)^(1 / K), shape = K, rate = 1)
   }
-  if (dist == "t") {
-    return(stats::pt(z, df = dist_param))
+  if (!is_skew_dist(dist) || is.null(skew) || skew == 1) {
+    return(sym_cdf(z))
   }
-  # GED: F(z; K) = 0.5 + 0.5 * sign(z) * pgamma(0.5 * |z|^(1/K), shape = K, rate = 1)
-  K <- dist_param
-  0.5 + 0.5 * sign(z) * stats::pgamma(0.5 * abs(z)^(1 / K), shape = K, rate = 1)
+  xi <- skew
+  w_neg <- 2 / (1 + xi^2)
+  w_pos <- 2 * xi^2 / (1 + xi^2)
+  ifelse(z < 0, w_neg * sym_cdf(xi * z), 1 / (1 + xi^2) + w_pos * (sym_cdf(z / xi) - 0.5))
 }
 
 #' Probability Integral Transform (PIT) & Density Calibration Diagnostics
@@ -379,9 +395,11 @@ ms_pit <- function(object, lags = 4L) {
   u_ok <- rep(0, sum(obs_ok))
   y_ok <- y[obs_ok]
 
+  bdist <- base_sym_dist(dist)
   for (j in seq_len(k)) {
-    dp_j <- if (dist == "t") Coeff$v[1L, j] else if (dist == "GED") Coeff$K[1L, j] else NULL
-    u_ok <- u_ok + W[obs_ok, j] * regime_cdf(y_ok, M[obs_ok, j], Coeff$sigma[1L, j], dist, dp_j)
+    dp_j <- if (bdist == "t") Coeff$v[1L, j] else if (bdist == "GED") Coeff$K[1L, j] else NULL
+    sk_j <- if (!is.null(Coeff$skew)) Coeff$skew[1L, j] else 1
+    u_ok <- u_ok + W[obs_ok, j] * regime_cdf(y_ok, M[obs_ok, j], Coeff$sigma[1L, j], dist, dp_j, skew = sk_j)
   }
 
   u_ok <- pmin(pmax(u_ok, 1e-12), 1 - 1e-12)

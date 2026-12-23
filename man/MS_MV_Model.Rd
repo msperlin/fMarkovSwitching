@@ -27,7 +27,10 @@ MS_MV_Model(
   predProb = NULL,
   Coeff_Std = list(),
   init_prob = "ergodic",
-  time_index = NULL
+  time_index = NULL,
+  distrib = "Normal",
+  tvtp_indep = NULL,
+  call = NULL
 )
 }
 \arguments{
@@ -80,6 +83,12 @@ state probabilities.}
 
 \item{time_index}{Optional vector of observation timestamps (\code{Date}, \code{POSIXt},
 or numeric time index).}
+
+\item{distrib}{Character scalar error distribution (\code{"Normal"} or \code{"t"}).}
+
+\item{tvtp_indep}{Optional numeric matrix of TVTP covariates.}
+
+\item{call}{Optional matched function call preserved for \code{update()}.}
 }
 \value{
 An S7 object of class \code{MS_MV_Model}.

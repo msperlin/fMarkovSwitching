@@ -1,20 +1,48 @@
 # Internal helpers for parameter unpacking, unconstrained reparameterization,
 # Law of Total Variance moments, and TVTP transition arrays.
 
-# Compute per-regime innovation variance for Normal, Student-t, and GED
+# Helper: check if distribution is skewed (Fernandez-Steel)
+is_skew_dist <- function(dist) {
+  dist %in% c("sNormal", "st", "sGED")
+}
+
+# Helper: base symmetric distribution name
+base_sym_dist <- function(dist) {
+  sub("^s", "", dist)
+}
+
+# Compute per-regime innovation variance for Normal, Student-t, GED, and skewed variants
 regime_innovation_var <- function(Coeff, dist) {
   sig2 <- as.numeric(Coeff$sigma)^2
-  if (dist == "Normal") {
-    return(sig2)
+  bdist <- base_sym_dist(dist)
+  if (!is_skew_dist(dist)) {
+    if (bdist == "Normal") {
+      return(sig2)
+    }
+    if (bdist == "t") {
+      v <- as.numeric(Coeff$v)
+      return(ifelse(v > 2, sig2 * v / (v - 2), sig2))
+    }
+    K <- as.numeric(Coeff$K)
+    return(sig2 * (2^(2 * K)) * exp(lgamma(3 * K) - lgamma(K)))
   }
-  if (dist == "t") {
+  # Fernandez-Steel skewed innovation variance: Var(Z) = M2*(xi^2 + 1/xi^2 - 1) - (M1*(xi - 1/xi))^2
+  xi <- as.numeric(Coeff$skew)
+  if (bdist == "Normal") {
+    M1 <- sqrt(2 / pi)
+    M2 <- rep(1, length(sig2))
+  } else if (bdist == "t") {
     v <- as.numeric(Coeff$v)
-    # Variance of t_v is v / (v - 2) for v > 2; fall back to scale^2 if v <= 2
-    return(ifelse(v > 2, sig2 * v / (v - 2), sig2))
+    M1 <- ifelse(v > 1.05, sqrt(v / pi) * exp(lgamma(0.5 * (v - 1)) - lgamma(0.5 * v)), sqrt(2 / pi))
+    M2 <- ifelse(v > 2, v / (v - 2), rep(1, length(sig2)))
+  } else {
+    K <- as.numeric(Coeff$K)
+    M1 <- (2^K) * exp(lgamma(2 * K) - lgamma(K))
+    M2 <- (2^(2 * K)) * exp(lgamma(3 * K) - lgamma(K))
   }
-  # GED: f(z) propto exp(-0.5 * |z/sigma|^(1/K)), Var(Z) = sigma^2 * 2^(2K) * Gamma(3K)/Gamma(K)
-  K <- as.numeric(Coeff$K)
-  sig2 * (2^(2 * K)) * exp(lgamma(3 * K) - lgamma(K))
+  ez <- M1 * (xi - 1 / xi)
+  ez2 <- M2 * (xi^2 + 1 / (xi^2) - 1)
+  sig2 * pmax(ez2 - ez^2, 1e-12)
 }
 
 # Compute mixture conditional mean and standard deviation using Law of Total Variance:
@@ -88,12 +116,19 @@ unpack_raw_params <- function(param, k, n_S, n_nS, dist, n_z = 0L) {
   }
 
   pos_after_S <- k + n_nS + n_S * k
+  bdist <- base_sym_dist(dist)
   dp_val <- NULL
-  if (dist == "t") {
+  if (bdist == "t") {
     dp_val <- matrix(param[(pos_after_S + 1L):(pos_after_S + k)], nrow = 1L, ncol = k)
     pos_after_S <- pos_after_S + k
-  } else if (dist == "GED") {
+  } else if (bdist == "GED") {
     dp_val <- matrix(param[(pos_after_S + 1L):(pos_after_S + k)], nrow = 1L, ncol = k)
+    pos_after_S <- pos_after_S + k
+  }
+
+  skew_val <- NULL
+  if (is_skew_dist(dist)) {
+    skew_val <- matrix(param[(pos_after_S + 1L):(pos_after_S + k)], nrow = 1L, ncol = k)
     pos_after_S <- pos_after_S + k
   }
 
@@ -121,8 +156,9 @@ unpack_raw_params <- function(param, k, n_S, n_nS, dist, n_z = 0L) {
     )
   }
 
-  if (dist == "t") res$v <- dp_val
-  if (dist == "GED") res$K <- dp_val
+  if (bdist == "t") res$v <- dp_val
+  if (bdist == "GED") res$K <- dp_val
+  if (is_skew_dist(dist)) res$skew <- skew_val
   res
 }
 
@@ -171,23 +207,39 @@ build_param_spec <- function(k, n_S, n_nS, dist,
     S_fixed <- as.numeric(smat)
   }
 
-  # Dist shape mask (v for t, K for GED)
-  has_dist_param <- dist %in% c("t", "GED")
+  # Dist shape mask (v for t/st, K for GED/sGED)
+  bdist <- base_sym_dist(dist)
+  has_dist_param <- bdist %in% c("t", "GED")
   n_dp <- if (!has_dist_param) 0L else if (switching_dist) k else 1L
   dp_fixed <- rep(NA_real_, n_dp)
-  dp_name <- if (dist == "t") "v" else if (dist == "GED") "K" else NULL
+  dp_name <- if (bdist == "t") "v" else if (bdist == "GED") "K" else NULL
   if (has_dist_param && !is.null(const_coeff[[dp_name]])) {
     dp_in <- as.numeric(const_coeff[[dp_name]])
     if (length(dp_in) != n_dp) {
       cli::cli_abort("`const_coeff${dp_name}` must have length {n_dp}.")
     }
-    if (dist == "t" && any(!is.na(dp_in) & dp_in <= 1)) {
+    if (bdist == "t" && any(!is.na(dp_in) & dp_in <= 1)) {
       cli::cli_abort("Fixed values in `const_coeff$v` must be > 1.")
     }
-    if (dist == "GED" && any(!is.na(dp_in) & dp_in <= 0)) {
+    if (bdist == "GED" && any(!is.na(dp_in) & dp_in <= 0)) {
       cli::cli_abort("Fixed values in `const_coeff$K` must be > 0.")
     }
     dp_fixed <- dp_in
+  }
+
+  # Skewness parameter mask (skew > 0 for sNormal, st, sGED)
+  has_skew <- is_skew_dist(dist)
+  n_sk <- if (!has_skew) 0L else if (switching_dist) k else 1L
+  skew_fixed <- rep(NA_real_, n_sk)
+  if (has_skew && !is.null(const_coeff$skew)) {
+    sk_in <- as.numeric(const_coeff$skew)
+    if (length(sk_in) != n_sk) {
+      cli::cli_abort("`const_coeff$skew` must have length {n_sk}.")
+    }
+    if (any(!is.na(sk_in) & sk_in <= 0)) {
+      cli::cli_abort("Fixed values in `const_coeff$skew` must be > 0.")
+    }
+    skew_fixed <- sk_in
   }
 
   # Transition matrix P column-wise mask (only for constant P)
@@ -218,9 +270,10 @@ build_param_spec <- function(k, n_S, n_nS, dist,
   n_free_nS <- sum(is.na(nS_fixed))
   n_free_S <- sum(is.na(S_fixed))
   n_free_dp <- sum(is.na(dp_fixed))
+  n_free_sk <- sum(is.na(skew_fixed))
   free_P_cols <- if (has_tvtp) integer(0) else which(vapply(P_col_fixed, is.null, logical(1)))
   n_free_P <- if (has_tvtp) as.integer(n_z * (k - 1L) * k) else length(free_P_cols) * (k - 1L)
-  n_free <- n_free_sig + n_free_nS + n_free_S + n_free_dp + n_free_P
+  n_free <- n_free_sig + n_free_nS + n_free_S + n_free_dp + n_free_sk + n_free_P
 
   if (n_free == 0L) {
     cli::cli_abort("At least one parameter must be free (unconstrained) to estimate the model.")
@@ -237,6 +290,7 @@ build_param_spec <- function(k, n_S, n_nS, dist,
     nS_fixed = nS_fixed,
     S_fixed = S_fixed,
     dp_fixed = dp_fixed,
+    skew_fixed = skew_fixed,
     P_col_fixed = P_col_fixed,
     free_P_cols = free_P_cols,
     has_tvtp = has_tvtp,
@@ -273,16 +327,27 @@ pack_free_unconstrained <- function(raw_param, spec) {
   }
 
   # Distribution parameter (v or K)
-  if (spec$dist %in% c("t", "GED")) {
-    dp_raw <- if (spec$dist == "t") as.numeric(coeff$v) else as.numeric(coeff$K)
+  bdist <- base_sym_dist(spec$dist)
+  if (bdist %in% c("t", "GED")) {
+    dp_raw <- if (bdist == "t") as.numeric(coeff$v) else as.numeric(coeff$K)
     dp_vals <- if (spec$switching_dist) dp_raw else dp_raw[1L]
     free_dp <- is.na(spec$dp_fixed)
     if (any(free_dp)) {
-      if (spec$dist == "t") {
+      if (bdist == "t") {
         out <- c(out, log(pmax(dp_vals[free_dp] - 1, 1e-4)))
       } else {
         out <- c(out, log(pmax(dp_vals[free_dp], 1e-4)))
       }
+    }
+  }
+
+  # Skewness parameter (log(skew))
+  if (is_skew_dist(spec$dist)) {
+    sk_raw <- as.numeric(coeff$skew)
+    sk_vals <- if (spec$switching_dist) sk_raw else sk_raw[1L]
+    free_sk <- is.na(spec$skew_fixed)
+    if (any(free_sk)) {
+      out <- c(out, log(pmax(sk_vals[free_sk], 1e-4)))
     }
   }
 
@@ -334,13 +399,14 @@ unpack_free_unconstrained <- function(theta_free, spec) {
   }
 
   # Distribution parameter
+  bdist <- base_sym_dist(spec$dist)
   dp_full <- numeric(0)
-  if (spec$dist %in% c("t", "GED")) {
+  if (bdist %in% c("t", "GED")) {
     dp_vec <- spec$dp_fixed
     free_dp <- is.na(dp_vec)
     if (any(free_dp)) {
       raw_u <- take(sum(free_dp))
-      if (spec$dist == "t") {
+      if (bdist == "t") {
         dp_vec[free_dp] <- 1 + exp(pmin(pmax(raw_u, -12), 12))
       } else {
         dp_vec[free_dp] <- exp(pmin(pmax(raw_u, -8), 8))
@@ -349,10 +415,21 @@ unpack_free_unconstrained <- function(theta_free, spec) {
     dp_full <- if (spec$switching_dist) dp_vec else rep(dp_vec[1L], spec$k)
   }
 
+  # Skewness parameter
+  sk_full <- numeric(0)
+  if (is_skew_dist(spec$dist)) {
+    sk_vec <- spec$skew_fixed
+    free_sk <- is.na(sk_vec)
+    if (any(free_sk)) {
+      sk_vec[free_sk] <- exp(pmin(pmax(take(sum(free_sk)), -4), 4))
+    }
+    sk_full <- if (spec$switching_dist) sk_vec else rep(sk_vec[1L], spec$k)
+  }
+
   # Transition parameters
   if (isTRUE(spec$has_tvtp)) {
     gamma_vec <- take(spec$n_z * (spec$k - 1L) * spec$k)
-    return(c(sigma_full, nS_vec, S_vec, dp_full, gamma_vec))
+    return(c(sigma_full, nS_vec, S_vec, dp_full, sk_full, gamma_vec))
   }
 
   P_free <- numeric(spec$k * (spec$k - 1L))
@@ -371,7 +448,7 @@ unpack_free_unconstrained <- function(theta_free, spec) {
     p_idx <- p_idx + spec$k - 1L
   }
 
-  c(sigma_full, nS_vec, S_vec, dp_full, P_free)
+  c(sigma_full, nS_vec, S_vec, dp_full, sk_full, P_free)
 }
 
 # Map unconstrained theta_free -> full display vector including all k*k entries of P
@@ -379,13 +456,15 @@ unpack_free_unconstrained <- function(theta_free, spec) {
 unpack_display_params <- function(theta_free, spec) {
   raw_p <- unpack_free_unconstrained(theta_free, spec)
   coeff <- unpack_raw_params(raw_p, spec$k, spec$n_S, spec$n_nS, spec$dist, n_z = spec$n_z)
-  dp_part <- if (spec$dist == "t") {
+  bdist <- base_sym_dist(spec$dist)
+  dp_part <- if (bdist == "t") {
     as.numeric(coeff$v)
-  } else if (spec$dist == "GED") {
+  } else if (bdist == "GED") {
     as.numeric(coeff$K)
   } else {
     numeric(0)
   }
+  sk_part <- if (is_skew_dist(spec$dist)) as.numeric(coeff$skew) else numeric(0)
   trans_part <- if (isTRUE(spec$has_tvtp)) {
     coeff$tvtp_gamma
   } else {
@@ -396,6 +475,7 @@ unpack_display_params <- function(theta_free, spec) {
     as.numeric(coeff$indep_nS),
     as.numeric(coeff$indep_S),
     dp_part,
+    sk_part,
     trans_part
   )
 }
@@ -414,9 +494,14 @@ unpack_display_se <- function(se_display, spec) {
   indep_nS_Std <- matrix(take(spec$n_nS), nrow = spec$n_nS, ncol = 1L)
   indep_S_Std <- matrix(take(spec$n_S * spec$k), nrow = spec$n_S, ncol = spec$k)
 
+  bdist <- base_sym_dist(spec$dist)
   dp_Std <- NULL
-  if (spec$dist %in% c("t", "GED")) {
+  if (bdist %in% c("t", "GED")) {
     dp_Std <- matrix(take(spec$k), nrow = 1L, ncol = spec$k)
+  }
+  sk_Std <- NULL
+  if (is_skew_dist(spec$dist)) {
+    sk_Std <- matrix(take(spec$k), nrow = 1L, ncol = spec$k)
   }
 
   if (isTRUE(spec$has_tvtp)) {
@@ -439,8 +524,9 @@ unpack_display_se <- function(se_display, spec) {
     )
   }
 
-  if (spec$dist == "t") out$v <- dp_Std
-  if (spec$dist == "GED") out$K <- dp_Std
+  if (bdist == "t") out$v <- dp_Std
+  if (bdist == "GED") out$K <- dp_Std
+  if (is_skew_dist(spec$dist)) out$skew <- sk_Std
   out
 }
 
@@ -449,19 +535,26 @@ compute_log_densities <- function(dep, indep_S, indep_nS, Coeff, k, dist) {
   nS_part <- if (ncol(indep_nS) > 0L) as.numeric(indep_nS %*% Coeff$indep_nS) else rep(0, nr)
   condMean <- indep_S %*% Coeff$indep_S + nS_part
 
-  dparam <- if (dist == "t") {
+  bdist <- base_sym_dist(dist)
+  dparam <- if (bdist == "t") {
     as.numeric(Coeff$v)
-  } else if (dist == "GED") {
+  } else if (bdist == "GED") {
     as.numeric(Coeff$K)
   } else {
     rep(0, k)
+  }
+  skew_vec <- if (is_skew_dist(dist) && !is.null(Coeff$skew)) {
+    as.numeric(Coeff$skew)
+  } else {
+    rep(1, k)
   }
   log_lik <- univariate_log_densities_cpp(
     dep = as.numeric(dep),
     cond_mean = condMean,
     sigma = as.numeric(Coeff$sigma),
     dist_param = dparam,
-    dist = dist
+    dist = dist,
+    skew = skew_vec
   )
 
   list(condMean = condMean, log_lik = log_lik)
@@ -511,7 +604,7 @@ compute_log_densities <- function(dep, indep_S, indep_nS, Coeff, k, dist) {
 #' ll
 #' @export
 ms_loglik <- function(param, dep, indep_S, indep_nS, k, S,
-                      dist = c("Normal", "t", "GED"),
+                      dist = c("Normal", "t", "GED", "sNormal", "st", "sGED"),
                       type = c("optim", "filtering"),
                       init_prob = "ergodic",
                       tvtp_indep = NULL) {
@@ -524,13 +617,15 @@ ms_loglik <- function(param, dep, indep_S, indep_nS, k, S,
   n_z <- if (is.null(tvtp_indep)) 0L else ncol(tvtp_indep)
 
   Coeff <- unpack_raw_params(param, k = k, n_S = n_S, n_nS = n_nS, dist = dist, n_z = n_z)
+  bdist <- base_sym_dist(dist)
 
   if (type == "optim") {
     if (any(!is.finite(param)) ||
         any(Coeff$sigma <= 0) ||
         (n_z == 0L && (any(Coeff$P < 0) || any(Coeff$P > 1))) ||
-        (dist == "t" && any(Coeff$v <= 0)) ||
-        (dist == "GED" && any(Coeff$K <= 0))) {
+        (bdist == "t" && any(Coeff$v <= 0)) ||
+        (bdist == "GED" && any(Coeff$K <= 0)) ||
+        (is_skew_dist(dist) && any(Coeff$skew <= 0))) {
       return(-nr * 100)
     }
   }

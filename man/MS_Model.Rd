@@ -30,7 +30,8 @@ MS_Model(
   init_prob = "ergodic",
   tvtp_formula = NULL,
   tvtp_indep = NULL,
-  time_index = NULL
+  time_index = NULL,
+  call = NULL
 )
 }
 \arguments{
@@ -92,6 +93,8 @@ state probabilities.}
 
 \item{time_index}{Optional vector of observation timestamps (\code{Date}, \code{POSIXt},
 or numeric time index) preserved for plotting and \code{augment()}.}
+
+\item{call}{Optional matched function call preserved for \code{update()}.}
 }
 \value{
 An S7 object of class \code{MS_Model}.

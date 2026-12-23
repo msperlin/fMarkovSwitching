@@ -33,8 +33,9 @@
 #' sim <- ms_simulate(nr = 200, coeff = coeff, k = 2, dist = "Normal")
 #' print(sim)
 ms_simulate <- function(nr, coeff, k = 2L, dist = "Normal", init_prob = "ergodic") {
-  if (!is.character(dist) || length(dist) != 1L || !(dist %in% c("Normal", "t", "GED"))) {
-    cli::cli_abort("`dist` must be {.val Normal}, {.val t}, or {.val GED}.")
+  valid_dists <- c("Normal", "t", "GED", "sNormal", "st", "sGED")
+  if (!is.character(dist) || length(dist) != 1L || !(dist %in% valid_dists)) {
+    cli::cli_abort("`dist` must be one of {.val {valid_dists}}.")
   }
   if (!is.numeric(nr) || length(nr) != 1L || nr <= 0) {
     cli::cli_abort("`nr` must be a positive integer.")
@@ -67,11 +68,15 @@ ms_simulate <- function(nr, coeff, k = 2L, dist = "Normal", init_prob = "ergodic
   if (ncol(coeff$S_param) != k) {
     cli::cli_abort("`ncol(coeff$S_param)` ({ncol(coeff$S_param)}) must equal `k` ({k}).")
   }
-  if (dist == "t" && (is.null(coeff$v) || ncol(coeff$v) != k || any(coeff$v <= 0))) {
-    cli::cli_abort("For `dist = 't'`, `coeff$v` must be a 1 x {k} matrix of positive degrees of freedom.")
+  bdist <- base_sym_dist(dist)
+  if (bdist == "t" && (is.null(coeff$v) || ncol(coeff$v) != k || any(coeff$v <= 0))) {
+    cli::cli_abort("For `dist = '{dist}'`, `coeff$v` must be a 1 x {k} matrix of positive degrees of freedom.")
   }
-  if (dist == "GED" && (is.null(coeff$K) || ncol(coeff$K) != k || any(coeff$K <= 0))) {
-    cli::cli_abort("For `dist = 'GED'`, `coeff$K` must be a 1 x {k} matrix of positive GED shape parameters.")
+  if (bdist == "GED" && (is.null(coeff$K) || ncol(coeff$K) != k || any(coeff$K <= 0))) {
+    cli::cli_abort("For `dist = '{dist}'`, `coeff$K` must be a 1 x {k} matrix of positive GED shape parameters.")
+  }
+  if (is_skew_dist(dist) && (is.null(coeff$skew) || ncol(coeff$skew) != k || any(coeff$skew <= 0))) {
+    cli::cli_abort("For `dist = '{dist}'`, `coeff$skew` must be a 1 x {k} matrix of positive skewness parameters.")
   }
 
   nr <- as.integer(nr)
@@ -90,15 +95,9 @@ ms_simulate <- function(nr, coeff, k = 2L, dist = "Normal", init_prob = "ergodic
 
   rndError <- matrix(0, nrow = nr, ncol = k)
   for (i in seq_len(k)) {
-    if (dist == "Normal") {
-      rndError[, i] <- coeff$sigma[1L, i] * stats::rnorm(nr)
-    } else if (dist == "t") {
-      rndError[, i] <- coeff$sigma[1L, i] * stats::rt(nr, df = coeff$v[1L, i])
-    } else {
-      K_i <- coeff$K[1L, i]
-      signs <- ifelse(stats::runif(nr) < 0.5, -1, 1)
-      rndError[, i] <- coeff$sigma[1L, i] * signs * (stats::rgamma(nr, shape = K_i, rate = 0.5)^K_i)
-    }
+    dp_i <- if (bdist == "t") coeff$v[1L, i] else if (bdist == "GED") coeff$K[1L, i] else NULL
+    sk_i <- if (is_skew_dist(dist)) coeff$skew[1L, i] else 1
+    rndError[, i] <- ms_draw_univariate_innov(nr, dist, coeff$sigma[1L, i], dp_i, sk_i)
   }
 
   onesVec <- matrix(1, nrow = k, ncol = 1L)

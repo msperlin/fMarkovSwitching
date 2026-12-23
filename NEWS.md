@@ -1,3 +1,14 @@
+# fMarkovSwitching 2.2.0
+
+## New Features
+
+* **Regime-Dependent Impulse Response Functions (`ms_irf()`)**: Added Ehrmann, Ellison & Valla (2003) within-regime IRFs and Monte Carlo state-switching Generalized IRFs (GIRFs) for MS-VAR and MS-AR models, with Krinsky–Robb asymptotic confidence bands and `print()`, `plot()`, and `ggplot2::autoplot()` methods.
+* **Exact Hamilton (1989) `MSM-AR` Estimation (`ms_var_fit(..., type = "MSM")`)**: Added exact $k^{p+1}$ state-space expansion for Markov-Switching Mean autoregressive models ($y_t - \mu_{S_t} = \sum_{\ell=1}^p \phi_\ell (y_{t-\ell} - \mu_{S_{t-\ell}}) + \sigma_{S_t} \varepsilon_t$), reproducing Hamilton (1989) Table I to 4 decimal places.
+* **Rolling & Expanding-Window Backtesting (`ms_backtest()`)**: Added recursive out-of-sample evaluation with configurable `refit_every` (using `ms_filter()` between refits), Kupiec (1995) POF and Christoffersen (1998) independence/conditional-coverage VaR tests, and Diebold–Mariano (1995) / Amisano–Giacomini (2007) comparisons against a `k = 1` benchmark, with `print()`, `plot()`, and `ggplot2::autoplot()` methods.
+* **Exact Analytical Gradients via Fisher's Identity**: Implemented exact expected complete-data score gradients for univariate Normal, Student-*t*, and GED models (including TVTP, constraints, missing data, and exact adjoint differentiation of ergodic initial probabilities) for `BFGS`, `nlminb`, and Hessian/sandwich covariance computation.
+* **Skewed Univariate Distributions & Multivariate Student-*t* / TVTP**: Added Fernández–Steel skewed univariate distributions (`"sNormal"`, `"st"`, `"sGED"`) in pure C with full CDF/quantile/VaR/ES/PIT/simulation support, plus Multivariate Student-*t* (`mvt_log_density_c`) and Multivariate TVTP in `ms_fit_mv()` and `ms_var_fit()`.
+* **Standard R Modeling Generics**: Added `anova()`, `update()`, `sigma()`, `formula()`, `terms()`, and `simulate()` S7 methods for `MS_Model` and `MS_MV_Model`, and fixed S7 `print`/`plot` external generic registration so S3 `print.*`/`plot.*` methods dispatch cleanly alongside S7 classes.
+
 # fMarkovSwitching 2.1.0
 
 ## New Features
