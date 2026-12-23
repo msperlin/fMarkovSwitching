@@ -4,6 +4,8 @@
 
 Originally written by Marcelo Perlin as an R translation of the MATLAB [`MS_Regress`](http://www.mathworks.com/matlabcentral/fileexchange/15789) package, version 2.0.0 modernizes the package with S7 classes, a formula interface, C-accelerated Hamilton filtering and Kim smoothing, unconstrained optimization, multi-step forecasting, and `cli`-formatted diagnostics.
 
+**Documentation & pkgdown site:** <https://msperlin.github.io/fMarkovSwitching/>
+
 ## Features
 
 - **Modern S7 OOP & Tidy Ecosystem**: `MS_Model`, `MS_Simul`, `MS_Model_Summary`, `MS_MV_Model`, and `MS_MV_Simul` S7 classes with property validation, standard R generics (`print()`, `summary()`, `dim()`, `coef()`, `vcov()`, `confint()`, `nobs()`, `fitted()`, `residuals()`, `logLik()`, `AIC()`, `BIC()`, `predict()`, `plot()`, `ggplot2::autoplot()`), and `generics` methods (`tidy()`, `glance()`, `augment()`).
@@ -136,7 +138,7 @@ print(myModel)
 plot(myModel)
 ```
 
-For fuller walkthroughs, see the package vignettes:
+For fuller walkthroughs, see the [package website](https://msperlin.github.io/fMarkovSwitching/) or the package vignettes:
 
 - `vignette("introduction", package = "fMarkovSwitching")`
 - `vignette("estimation-and-forecasting", package = "fMarkovSwitching")`
