@@ -19,9 +19,9 @@ test_that("print, dim, and plot methods work for MS_Model objects", {
   data(indep, package = "fMarkovSwitching")
 
   nr <- 100
-  m_norm <- MS_Regress_Fit(dep[1:nr], indep[1:nr, ], S = c(1, 0, 0), k = 2, distIn = "Normal")
-  m_t <- MS_Regress_Fit(dep[1:nr], indep[1:nr, ], S = c(1, 0, 0), k = 2, distIn = "t")
-  m_only_s <- MS_Regress_Fit(dep[1:nr], indep[1:nr, 1:2], S = c(1, 1), k = 2, distIn = "Normal")
+  m_norm <- ms_fit_matrix(dep[1:nr], indep[1:nr, ], S = c(1, 0, 0), k = 2, dist = "Normal")
+  m_t <- ms_fit_matrix(dep[1:nr], indep[1:nr, ], S = c(1, 0, 0), k = 2, dist = "t")
+  m_only_s <- ms_fit_matrix(dep[1:nr], indep[1:nr, 1:2], S = c(1, 1), k = 2, dist = "Normal")
 
   out_norm <- capture.output(print(m_norm))
   expect_true(any(grepl("Markov Switching Regression Model", out_norm)))
@@ -56,7 +56,7 @@ test_that("print and plot methods work for MS_Simul objects including k > 4", {
     sigma = matrix(c(0.05, 0.01), nrow = 1, ncol = 2),
     v = matrix(c(6, 10), nrow = 1, ncol = 2)
   )
-  sim_t <- MS_Regress_Simul(nr = 80, Coeff = coeff2, k = 2, distrib = "t")
+  sim_t <- ms_simulate(nr = 80, coeff = coeff2, k = 2, dist = "t")
 
   out_sim <- capture.output(print(sim_t))
   expect_true(any(grepl("Simulated Markov Switching Process", out_sim)))
@@ -70,7 +70,7 @@ test_that("print and plot methods work for MS_Simul objects including k > 4", {
     S_param = matrix(c(0.2, -0.3), nrow = 1, ncol = 2),
     sigma = matrix(c(0.05, 0.01), nrow = 1, ncol = 2)
   )
-  sim_ns0 <- MS_Regress_Simul(nr = 50, Coeff = coeff_ns0, k = 2, distrib = "Normal")
+  sim_ns0 <- ms_simulate(nr = 50, coeff = coeff_ns0, k = 2, dist = "Normal")
   out_ns0 <- capture.output(print(sim_ns0))
   expect_true(any(grepl("No non-switching parameters", out_ns0)))
 
@@ -84,7 +84,7 @@ test_that("print and plot methods work for MS_Simul objects including k > 4", {
     S_param = matrix(seq(-0.4, 0.4, length.out = k5), nrow = 1, ncol = k5),
     sigma = matrix(rep(0.05, k5), nrow = 1, ncol = k5)
   )
-  sim5 <- MS_Regress_Simul(nr = 80, Coeff = coeff5, k = k5, distrib = "Normal")
+  sim5 <- ms_simulate(nr = 80, coeff = coeff5, k = k5, dist = "Normal")
 
   pdf(NULL)
   on.exit(dev.off(), add = TRUE)

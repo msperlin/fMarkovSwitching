@@ -1,6 +1,6 @@
 #' S7 Class for Fitted Markov Switching Regression Models
 #'
-#' Represents the output of [ms_fit()] or [MS_Regress_Fit()].
+#' Represents the output of [ms_fit()] or [ms_fit_matrix()].
 #'
 #' @param filtProb Numeric matrix (`nr x k`) of filtered state probabilities.
 #' @param smoothProb Numeric matrix (`nr x k`) of Kim-smoothed state probabilities.
@@ -87,7 +87,7 @@ MS_Model <- S7::new_class(
 
 #' S7 Class for Simulated Markov Switching Processes
 #'
-#' Represents the output of [ms_simulate()] or [MS_Regress_Simul()].
+#' Represents the output of [ms_simulate()].
 #'
 #' @param nr Integer number of simulated observations.
 #' @param dep Numeric matrix (`nr x 1`) of simulated dependent observations.

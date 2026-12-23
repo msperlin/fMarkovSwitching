@@ -706,24 +706,3 @@ ms_fit <- function(formula, data, switching = NULL, tvtp = NULL, k = 2L,
   fit@tvtp_formula <- tvtp
   fit
 }
-
-#' Estimate a Markov Switching Regression Model (Legacy Interface)
-#'
-#' Backward-compatible wrapper around [ms_fit_matrix()].
-#'
-#' @param dep Dependent variable vector or 1-column matrix.
-#' @param indep Matrix of explanatory variables.
-#' @param S Switching indicator vector (`1` = switching, `0` = non-switching).
-#' @param k Integer number of states (`>= 2`).
-#' @param distIn Error distribution: `"Normal"`, `"t"`, or `"GED"`.
-#'
-#' @return An S7 object of class [MS_Model].
-#' @export
-#' @examples
-#' data(dep)
-#' data(indep)
-#' myModel <- MS_Regress_Fit(dep[1:200], indep[1:200, ], S = c(1, 0, 0), k = 2)
-#' print(myModel)
-MS_Regress_Fit <- function(dep, indep, S, k = 2, distIn = "Normal") {
-  ms_fit_matrix(dep = dep, indep = indep, S = S, k = k, dist = distIn)
-}

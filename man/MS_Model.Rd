@@ -97,5 +97,5 @@ or numeric time index) preserved for plotting and \code{augment()}.}
 An S7 object of class \code{MS_Model}.
 }
 \description{
-Represents the output of \code{\link[=ms_fit]{ms_fit()}} or \code{\link[=MS_Regress_Fit]{MS_Regress_Fit()}}.
+Represents the output of \code{\link[=ms_fit]{ms_fit()}} or \code{\link[=ms_fit_matrix]{ms_fit_matrix()}}.
 }

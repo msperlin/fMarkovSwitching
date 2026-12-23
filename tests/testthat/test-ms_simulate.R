@@ -36,10 +36,10 @@ make_simul_coeff <- function(k = 2, S = c(1, 0, 0), distrib = "Normal") {
   coeff
 }
 
-test_that("MS_Regress_Simul / ms_simulate simulates 2-state Normal MS process accurately", {
+test_that("ms_simulate simulates 2-state Normal MS process accurately", {
   set.seed(123)
   coeff <- make_simul_coeff(k = 2, S = c(1, 0, 0), distrib = "Normal")
-  sim <- MS_Regress_Simul(nr = 200, Coeff = coeff, k = 2, distrib = "Normal")
+  sim <- ms_simulate(nr = 200, coeff = coeff, k = 2, dist = "Normal", init_prob = "first")
 
   expect_true(S7::S7_inherits(sim, MS_Simul))
   expect_equal(sim@nr, 200)
@@ -92,43 +92,43 @@ test_that("ms_simulate supports 3 states, t distribution, and all-switching mode
   expect_true(all(is.finite(sim_all_s@dep)))
 })
 
-test_that("MS_Regress_Simul validates arguments and throws informative errors", {
+test_that("ms_simulate validates arguments and throws informative errors", {
   base_coeff <- make_simul_coeff(k = 2)
 
-  expect_error(MS_Regress_Simul(100, base_coeff, 2, distrib = "Gamma"), "Normal")
-  expect_error(MS_Regress_Simul(-10, base_coeff, 2), "positive integer")
+  expect_error(ms_simulate(100, base_coeff, 2, dist = "Gamma"), "Normal")
+  expect_error(ms_simulate(-10, base_coeff, 2), "positive integer")
 
   bad_P_rect <- base_coeff
   bad_P_rect$P <- matrix(c(0.5, 0.5, 0.5, 0.5, 0.5, 0.5), nrow = 2, ncol = 3)
-  expect_error(MS_Regress_Simul(100, bad_P_rect, 2), "square matrix")
+  expect_error(ms_simulate(100, bad_P_rect, 2), "square matrix")
 
-  expect_error(MS_Regress_Simul(100, base_coeff, k = 3), "dimensions")
+  expect_error(ms_simulate(100, base_coeff, k = 3), "dimensions")
 
   bad_P_sum <- base_coeff
   bad_P_sum$P <- matrix(c(0.5, 0.2, 0.5, 0.5), nrow = 2, ncol = 2)
-  expect_error(MS_Regress_Simul(100, bad_P_sum, 2), "sum to 1")
+  expect_error(ms_simulate(100, bad_P_sum, 2), "sum to 1")
 
   bad_P_range <- base_coeff
   bad_P_range$P <- matrix(c(1.2, -0.2, 0.5, 0.5), nrow = 2, ncol = 2)
-  expect_error(MS_Regress_Simul(100, bad_P_range, 2), "\\[0, 1\\]")
+  expect_error(ms_simulate(100, bad_P_range, 2), "\\[0, 1\\]")
 
   bad_sigma <- base_coeff
   bad_sigma$sigma <- matrix(c(-0.05, 0.01), nrow = 1, ncol = 2)
-  expect_error(MS_Regress_Simul(100, bad_sigma, 2), "non-negative")
+  expect_error(ms_simulate(100, bad_sigma, 2), "non-negative")
 
   bad_S <- base_coeff
   bad_S$S <- c(1, 2, 0)
-  expect_error(MS_Regress_Simul(100, bad_S, 2), "only `0` and `1`")
+  expect_error(ms_simulate(100, bad_S, 2), "only `0` and `1`")
 
   bad_nS <- base_coeff
   bad_nS$nS_param <- matrix(0.5, nrow = 1, ncol = 1)
-  expect_error(MS_Regress_Simul(100, bad_nS, 2), "nS_param")
+  expect_error(ms_simulate(100, bad_nS, 2), "nS_param")
 
   bad_S_rows <- base_coeff
   bad_S_rows$S_param <- matrix(c(0.1, 0.2, 0.3, 0.4), nrow = 2, ncol = 2)
-  expect_error(MS_Regress_Simul(100, bad_S_rows, 2), "S_param")
+  expect_error(ms_simulate(100, bad_S_rows, 2), "S_param")
 
   bad_S_cols <- base_coeff
   bad_S_cols$S_param <- matrix(c(0.1, 0.2, 0.3), nrow = 1, ncol = 3)
-  expect_error(MS_Regress_Simul(100, bad_S_cols, 2), "equal `k`")
+  expect_error(ms_simulate(100, bad_S_cols, 2), "equal `k`")
 })

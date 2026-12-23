@@ -116,18 +116,3 @@ ms_simulate <- function(nr, coeff, k = 2L, dist = "Normal", init_prob = "ergodic
     distrib = dist
   )
 }
-
-#' Simulate a Markov Switching Regression Process (Legacy Interface)
-#'
-#' Backward-compatible wrapper around [ms_simulate()].
-#'
-#' @param nr Positive integer number of observations.
-#' @param Coeff List of true parameters (see [ms_simulate()]).
-#' @param k Integer number of regimes (`>= 2`).
-#' @param distrib Error distribution: `"Normal"`, `"t"`, or `"GED"`.
-#'
-#' @return An S7 object of class [MS_Simul].
-#' @export
-MS_Regress_Simul <- function(nr, Coeff, k, distrib = "Normal") {
-  ms_simulate(nr = nr, coeff = Coeff, k = k, dist = distrib, init_prob = "first")
-}

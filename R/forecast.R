@@ -488,17 +488,3 @@ print.ms_score <- function(x, ...) {
   cli::cat_line(lines)
   invisible(x)
 }
-
-#' 1-Step-Ahead Forecast for a Markov Switching Model (Legacy Interface)
-#'
-#' Backward-compatible wrapper around [ms_forecast()].
-#'
-#' @param myModel An S7 object of class [MS_Model].
-#' @param newIndep Matrix (1 row) of explanatory variables for `t + 1`.
-#'
-#' @return A list with `condMean` and `condStd` (`1 x 1` numeric matrices).
-#' @export
-MS_Regress_For <- function(myModel, newIndep) {
-  fc <- ms_forecast(object = myModel, newdata = newIndep, n_ahead = 1L)
-  list(condMean = fc$condMean, condStd = fc$condStd)
-}

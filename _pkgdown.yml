@@ -64,14 +64,6 @@ reference:
       - us_macro
       - sp500_monthly
 
-  - title: Legacy 1.0 Wrappers
-    desc: Backward-compatible functions preserved from fMarkovSwitching 1.0.
-    contents:
-      - MS_Regress_Fit
-      - MS_Regress_Simul
-      - MS_Regress_For
-      - MS_Regress_Lik
-
 articles:
   - title: Guides & Walkthroughs
     navbar: ~

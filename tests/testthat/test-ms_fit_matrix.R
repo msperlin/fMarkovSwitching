@@ -1,9 +1,9 @@
-test_that("MS_Regress_Fit fits a 2-state Normal model on package data", {
+test_that("ms_fit_matrix fits a 2-state Normal model on package data", {
   data(dep, package = "fMarkovSwitching")
   data(indep, package = "fMarkovSwitching")
 
   nr <- 200
-  m <- MS_Regress_Fit(dep[1:nr], indep[1:nr, ], S = c(1, 0, 0), k = 2, distIn = "Normal")
+  m <- ms_fit_matrix(dep[1:nr], indep[1:nr, ], S = c(1, 0, 0), k = 2, dist = "Normal")
 
   expect_true(S7::S7_inherits(m, MS_Model))
   expect_equal(m@k, 2)
@@ -40,7 +40,7 @@ test_that("MS_Regress_Fit fits a 2-state Normal model on package data", {
   expect_gt(m@LL, ols_ll)
 })
 
-test_that("MS_Regress_Fit recovers parameters from simulated 2-state Normal data", {
+test_that("ms_fit_matrix recovers parameters from simulated 2-state Normal data", {
   set.seed(2025)
   k <- 2
   S <- c(1, 0)
@@ -52,8 +52,8 @@ test_that("MS_Regress_Fit recovers parameters from simulated 2-state Normal data
     S_param = matrix(c(1.5, -1.5), nrow = 1, ncol = 2),
     sigma = matrix(c(0.15, 0.60), nrow = 1, ncol = 2)
   )
-  sim <- MS_Regress_Simul(nr = 350, Coeff = coeff, k = k, distrib = "Normal")
-  fit <- MS_Regress_Fit(sim@dep, sim@indep, S = S, k = k, distIn = "Normal")
+  sim <- ms_simulate(nr = 350, coeff = coeff, k = k, dist = "Normal", init_prob = "first")
+  fit <- ms_fit_matrix(sim@dep, sim@indep, S = S, k = k, dist = "Normal")
 
   expect_true(S7::S7_inherits(fit, MS_Model))
   expect_equal(as.numeric(fit@Coeff$indep_nS), 0.8, tolerance = 0.15)
@@ -61,12 +61,12 @@ test_that("MS_Regress_Fit recovers parameters from simulated 2-state Normal data
   expect_equal(sort(as.numeric(fit@Coeff$indep_S)), c(-1.5, 1.5), tolerance = 0.25)
 })
 
-test_that("MS_Regress_Fit supports Student-t distribution", {
+test_that("ms_fit_matrix supports Student-t distribution", {
   data(dep, package = "fMarkovSwitching")
   data(indep, package = "fMarkovSwitching")
 
   nr <- 150
-  m_t <- MS_Regress_Fit(dep[1:nr], indep[1:nr, ], S = c(1, 0, 0), k = 2, distIn = "t")
+  m_t <- ms_fit_matrix(dep[1:nr], indep[1:nr, ], S = c(1, 0, 0), k = 2, dist = "t")
 
   expect_true(S7::S7_inherits(m_t, MS_Model))
   expect_equal(m_t@distrib, "t")
@@ -78,12 +78,12 @@ test_that("MS_Regress_Fit supports Student-t distribution", {
   expect_true(all(m_t@Coeff$v >= 1))
 })
 
-test_that("MS_Regress_Fit supports 3-state models and all-switching models", {
+test_that("ms_fit_matrix supports 3-state models and all-switching models", {
   data(dep, package = "fMarkovSwitching")
   data(indep, package = "fMarkovSwitching")
 
   nr <- 120
-  m3 <- MS_Regress_Fit(dep[1:nr], indep[1:nr, ], S = c(1, 0, 0), k = 3, distIn = "Normal")
+  m3 <- ms_fit_matrix(dep[1:nr], indep[1:nr, ], S = c(1, 0, 0), k = 3, dist = "Normal")
   expect_true(S7::S7_inherits(m3, MS_Model))
   expect_equal(m3@k, 3)
   expect_equal(dim(m3@Coeff$P), c(3, 3))
@@ -91,32 +91,32 @@ test_that("MS_Regress_Fit supports 3-state models and all-switching models", {
   expect_equal(dim(m3@filtProb), c(nr, 3))
   expect_equal(rowSums(m3@filtProb), rep(1, nr), tolerance = 1e-6)
 
-  m_only_s <- MS_Regress_Fit(dep[1:nr], indep[1:nr, 1:2], S = c(1, 1), k = 2, distIn = "Normal")
+  m_only_s <- ms_fit_matrix(dep[1:nr], indep[1:nr, 1:2], S = c(1, 1), k = 2, dist = "Normal")
   expect_true(S7::S7_inherits(m_only_s, MS_Model))
   expect_equal(m_only_s@sizeModel$n_nS, 0)
   expect_equal(m_only_s@sizeModel$n_S, 2)
   expect_equal(nrow(m_only_s@Coeff$indep_nS), 0)
   expect_true(is.finite(m_only_s@LL))
 
-  m_only_s_t <- MS_Regress_Fit(dep[1:nr], indep[1:nr, 1:2], S = c(1, 1), k = 2, distIn = "t")
+  m_only_s_t <- ms_fit_matrix(dep[1:nr], indep[1:nr, 1:2], S = c(1, 1), k = 2, dist = "t")
   expect_true(S7::S7_inherits(m_only_s_t, MS_Model))
   expect_equal(m_only_s_t@distrib, "t")
   expect_equal(m_only_s_t@sizeModel$n_nS, 0)
   expect_true(is.finite(m_only_s_t@LL))
 })
 
-test_that("MS_Regress_Fit validates arguments and rejects invalid inputs", {
+test_that("ms_fit_matrix validates arguments and rejects invalid inputs", {
   data(dep, package = "fMarkovSwitching")
   data(indep, package = "fMarkovSwitching")
 
   d <- dep[1:50]
   x <- indep[1:50, ]
 
-  expect_error(MS_Regress_Fit(d, x, S = c(1, 0, 0), k = 2, distIn = "Cauchy"), "Normal")
-  expect_error(MS_Regress_Fit(cbind(d, d), x, S = c(1, 0, 0), k = 2), "single-column")
-  expect_error(MS_Regress_Fit(d[1:40], x, S = c(1, 0, 0), k = 2), "number of rows")
-  expect_error(MS_Regress_Fit(d, x, S = c(1, 0, 0), k = 1), "integer >= 2")
-  expect_error(MS_Regress_Fit(d, x, S = c(0, 0, 0), k = 2), "at least one")
-  expect_error(MS_Regress_Fit(d, x, S = c(1, 0), k = 2), "number of columns")
-  expect_error(MS_Regress_Fit(d, x, S = c(1, 2, 0), k = 2), "only `0` and `1`")
+  expect_error(ms_fit_matrix(d, x, S = c(1, 0, 0), k = 2, dist = "Cauchy"), "Normal")
+  expect_error(ms_fit_matrix(cbind(d, d), x, S = c(1, 0, 0), k = 2), "single-column")
+  expect_error(ms_fit_matrix(d[1:40], x, S = c(1, 0, 0), k = 2), "number of rows")
+  expect_error(ms_fit_matrix(d, x, S = c(1, 0, 0), k = 1), "integer >= 2")
+  expect_error(ms_fit_matrix(d, x, S = c(0, 0, 0), k = 2), "at least one")
+  expect_error(ms_fit_matrix(d, x, S = c(1, 0), k = 2), "number of columns")
+  expect_error(ms_fit_matrix(d, x, S = c(1, 2, 0), k = 2), "only `0` and `1`")
 })

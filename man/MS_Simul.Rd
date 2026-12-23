@@ -36,5 +36,5 @@ MS_Simul(
 An S7 object of class \code{MS_Simul}.
 }
 \description{
-Represents the output of \code{\link[=ms_simulate]{ms_simulate()}} or \code{\link[=MS_Regress_Simul]{MS_Regress_Simul()}}.
+Represents the output of \code{\link[=ms_simulate]{ms_simulate()}}.
 }
