@@ -12,6 +12,9 @@ interface, C-accelerated Hamilton filtering and Kim smoothing,
 unconstrained optimization, multi-step forecasting, and `cli`-formatted
 diagnostics.
 
+**Documentation & pkgdown site:**
+<https://msperlin.github.io/fMarkovSwitching/>
+
 ## Features
 
 - **Modern S7 OOP & Tidy Ecosystem**: `MS_Model`, `MS_Simul`,
@@ -251,7 +254,9 @@ print(myModel)
 plot(myModel)
 ```
 
-For fuller walkthroughs, see the package vignettes:
+For fuller walkthroughs, see the [package
+website](https://msperlin.github.io/fMarkovSwitching/) or the package
+vignettes:
 
 - [`vignette("introduction", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/introduction.md)
 - [`vignette("estimation-and-forecasting", package = "fMarkovSwitching")`](https://msperlin.github.io/fMarkovSwitching/articles/estimation-and-forecasting.md)
