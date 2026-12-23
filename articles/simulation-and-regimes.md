@@ -94,9 +94,9 @@ summary(fit_2t)
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
 #> ✔ Optimization converged (code 0)
 #> • Observations: 250 | Regimes: 2 | Distribution: "t"
-#> • Parameters: 10 | Log-Likelihood: 67.1779
-#> • AIC: -114.3557 | BIC: -79.1411
-#> • Expected regime durations: R1 = 696558.14, R2 = 149.85 periods
+#> • Parameters: 10 | Log-Likelihood: 67.2036
+#> • AIC: -114.4071 | BIC: -79.1925
+#> • Expected regime durations: R1 = 485165179.00, R2 = 1.06 periods
 ```
 
 ## 3. Three-State Normal Simulation and Estimation
@@ -125,9 +125,9 @@ summary(fit_3n)
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
 #> ✔ Optimization converged (code 0)
 #> • Observations: 250 | Regimes: 3 | Distribution: "Normal"
-#> • Parameters: 14 | Log-Likelihood: 632.3511
-#> • AIC: -1236.7022 | BIC: -1187.4018
-#> • Expected regime durations: R1 = 7.04, R2 = 1.00, R3 = 19.69 periods
+#> • Parameters: 14 | Log-Likelihood: 632.3191
+#> • AIC: -1236.6382 | BIC: -1187.3378
+#> • Expected regime durations: R1 = 6.10, R2 = 1.01, R3 = 19.47 periods
 ```
 
 ## 4. Four-State Normal Simulation and Estimation
