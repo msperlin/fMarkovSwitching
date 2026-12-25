@@ -32,10 +32,13 @@ and rolling out-of-sample backtests (`ms_backtest()`).
    with exact adjoint differentiation of ergodic initial probabilities) for `BFGS`
    and `nlminb`, eliminating $O(p)$ finite-difference filter evaluations per iteration.
 
-*Note: All benchmark timings below are pre-computed on an AMD Ryzen 3 5400U
-(Linux, R 4.6.2, GCC 16.2) and stored directly in the vignette so that CRAN
-builds remain fast and deterministic. Every code chunk is self-contained and can
-be executed locally to reproduce the results on your own hardware.*
+*Note: All benchmark timings below were pre-computed on an AMD Ryzen 3 5400U
+(x86\_64 Linux, R 4.6.2, GCC 16.2, `markovswitch` 0.5.0, `depmixS4` 1.5.4,
+`MSwM` 1.5, `MSGARCH` 2.51, single-threaded) and stored directly in the
+vignette so that CRAN builds remain fast and deterministic. The complete
+reproducible runner script—which also prints full hardware and `sessionInfo()`
+metadata—lives at `tools/benchmarks.R` in the package source repository
+(`Rscript tools/benchmarks.R`).*
 
 ## 1. Pure-C Core vs. Pure-R Hamilton Filter
 
@@ -174,8 +177,8 @@ GCC 16.2, median elapsed time over 3 runs, single-threaded; single run for
 bench_df <- data.frame(
   k = rep(c(2L, 3L, 4L), each = 3L),
   T = rep(c(500L, 2000L, 10000L), times = 3L),
-  fMS_EM = c(19, 38, 159, 41, 64, 289, 92, 269, 953),
-  fMS_BFGS = c(25, 51, 188, 84, 152, 509, 106, 290, 1774),
+  markovswitch_EM = c(19, 38, 159, 41, 64, 289, 92, 269, 953),
+  markovswitch_BFGS = c(25, 51, 188, 84, 152, 509, 106, 290, 1774),
   depmixS4 = c(268, 333, 1536, 909, 1670, 6832, 717, 1737, 8782),
   MSwM = c(1418, 4943, 28923, 1959, 6833, 36122, 2811, 10587, 52788),
   MSGARCH = c(704, 1986, 3694, 1935, 4353, 15279, NA, NA, 40231),
@@ -239,8 +242,8 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
       )
     ),
     Time_ms = c(
-      bench_df$fMS_EM,
-      bench_df$fMS_BFGS,
+      bench_df$markovswitch_EM,
+      bench_df$markovswitch_BFGS,
       bench_df$depmixS4,
       bench_df$MSwM,
       bench_df$MSGARCH
@@ -293,69 +296,19 @@ For transparent and reproducible benchmarking:
    For $k = 4$ at $T = 500$ and $T = 2{,}000$, `MSGARCH::FitML()` threw an optimizer
    convergence error (shown as `---` in the table).
 
-### Reproducible Cross-Package Benchmark Script
+### Hardware, `sessionInfo()` & Reproducible Benchmark Script
 
-To reproduce the cross-package table locally (requires `MSwM`, `depmixS4`, and
-`MSGARCH` from CRAN):
+All timings in this vignette were recorded on:
 
-```{r reproducible-script, eval = FALSE}
-library(markovswitch)
-library(MSwM)
-library(depmixS4)
-library(MSGARCH)
+- **CPU**: AMD Ryzen 3 5400U (single-threaded execution)
+- **OS / Toolchain**: x86\_64 Linux, R 4.6.2, GCC 16.2
+- **Packages**: `markovswitch` 0.5.0, `depmixS4` 1.5.4, `MSwM` 1.5, `MSGARCH` 2.51
 
-bench_one <- function(T_len, k, reps = 3L) {
-  set.seed(42 + k)
-  P <- matrix((1 - 0.92) / (k - 1), k, k)
-  diag(P) <- 0.92
-  coeff <- list(
-    P = P, S = c(1),
-    nS_param = matrix(numeric(0), 0, 1),
-    S_param = matrix(seq(-2.0, 2.0, length.out = k), 1, k),
-    sigma = matrix(seq(0.4, 1.6, length.out = k), 1, k)
-  )
-  sim <- ms_simulate(nr = T_len, coeff = coeff, k = k, dist = "Normal")
-  df <- data.frame(y = as.numeric(sim@dep))
-  lm0 <- lm(y ~ 1, data = df)
+To reproduce all three benchmark tables—along with your local hardware and
+`sessionInfo()` metadata—run the standalone script shipped in the source
+repository (`tools/benchmarks.R`, excluded from CRAN tarballs via
+`.Rbuildignore`):
 
-  t_em <- median(replicate(reps, system.time(
-    ms_fit(y ~ 1, data = df, k = k, dist = "Normal", optimizer = "EM")
-  )[["elapsed"]])) * 1000
-
-  t_bfgs <- median(replicate(reps, system.time(
-    ms_fit(y ~ 1, data = df, k = k, dist = "Normal", optimizer = "BFGS")
-  )[["elapsed"]])) * 1000
-
-  t_dep <- median(replicate(reps, system.time({
-    set.seed(1)
-    depmixS4::fit(depmixS4::depmix(y ~ 1, data = df, nstates = k), verbose = FALSE)
-  })[["elapsed"]])) * 1000
-
-  reps_slow <- if (T_len >= 10000L && k >= 3L) 1L else reps
-  t_mswm <- median(replicate(reps_slow, system.time(
-    suppressWarnings(MSwM::msmFit(lm0, k = k, sw = c(TRUE, TRUE),
-                                  control = list(parallelization = FALSE)))
-  )[["elapsed"]])) * 1000
-
-  spec_g <- MSGARCH::CreateSpec(
-    variance.spec = list(model = "sGARCH"),
-    distribution.spec = list(distribution = "norm"),
-    switch.spec = list(K = k)
-  )
-  t_msg <- tryCatch(
-    median(replicate(reps_slow, system.time(
-      MSGARCH::FitML(spec = spec_g, data = df$y)
-    )[["elapsed"]])) * 1000,
-    error = function(e) NA_real_
-  )
-
-  data.frame(
-    k = k, T = T_len,
-    fMS_EM = t_em, fMS_BFGS = t_bfgs,
-    depmixS4 = t_dep, MSwM = t_mswm, MSGARCH = t_msg
-  )
-}
-
-grid <- expand.grid(T_len = c(500L, 2000L, 10000L), k = c(2L, 3L, 4L))
-do.call(rbind, Map(bench_one, grid$T_len, grid$k))
+```bash
+Rscript tools/benchmarks.R
 ```

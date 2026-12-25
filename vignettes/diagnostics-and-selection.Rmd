@@ -26,6 +26,8 @@ through:
 3. Global Viterbi state decoding (`ms_viterbi()`) vs. marginal smoothed probabilities
 4. Predictive density calibration via Probability Integral Transforms (`ms_pit()`)
 5. Residual and Hamilton (1996) score-based specification tests (`ms_spec_tests()`)
+6. Regime-wise and global mean-square stationarity diagnostics (`ms_stability()`)
+7. Regime-dependent Impulse Response Functions (`ms_irf()`) and Variance Decompositions (`ms_fevd()`)
 
 ```{r setup}
 library(markovswitch)
@@ -133,4 +135,49 @@ misspecification:
 ```{r spec-tests}
 spec <- ms_spec_tests(fit_sand, lags = 4)
 print(spec)
+```
+
+## 6. Stability & Mean-Square Stationarity (`ms_stability()`)
+
+For autoregressive (`MS-AR` and `MS-VAR`) models, `ms_stability()` checks both
+**within-regime stationarity** ($\max |\lambda(\mathbf{F}_j)| < 1$ for every
+regime $j$) and **global Mean-Square Stability (MSS)** via the spectral radius
+of the coupled second-moment operator $\rho(\mathbf{\Psi}) < 1$
+(Francq & Zakoian, 2001):
+
+```{r stability}
+data(us_macro)
+Y_us <- cbind(
+  gdp_growth = 100 * diff(log(us_macro$gdp)),
+  d_unrate   = diff(us_macro$unrate)
+)
+
+set.seed(2025)
+fit_var <- ms_var_fit(Y_us[1:120, ], n_lag = 1, k = 2, diag_cov = FALSE)
+stab <- ms_stability(fit_var)
+print(stab)
+```
+
+## 7. Impulse Responses & Variance Decompositions (`ms_irf()` & `ms_fevd()`)
+
+`ms_irf()` computes both within-regime IRFs (Ehrmann, Ellison & Valla, 2003)
+and state-switching Generalized IRFs (`type = "generalized"`), supporting
+either lower-triangular Cholesky (`identification = "cholesky"`) or
+order-invariant Pesaran & Shin (1998) generalized shock identification
+(`identification = "generalized"`). `ms_fevd()` computes the corresponding
+Forecast Error Variance Decompositions:
+
+```{r irf-fevd}
+irf_chol <- ms_irf(fit_var, n_ahead = 8, identification = "cholesky")
+irf_gen  <- ms_irf(fit_var, n_ahead = 8, identification = "generalized")
+print(irf_gen)
+
+fevd_chol <- ms_fevd(fit_var, n_ahead = 8, identification = "cholesky")
+fevd_gen  <- ms_fevd(fit_var, n_ahead = 8, identification = "generalized")
+print(fevd_gen)
+
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  ggplot2::autoplot(irf_gen)
+  ggplot2::autoplot(fevd_gen)
+}
 ```

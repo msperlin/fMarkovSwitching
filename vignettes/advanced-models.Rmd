@@ -1,8 +1,8 @@
 ---
-title: "Advanced Models: GED, Constraints, Hamilton (1989), Multivariate & MS-VAR"
+title: "Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate & MS-VAR"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Advanced Models: GED, Constraints, Hamilton (1989), Multivariate & MS-VAR}
+  %\VignetteIndexEntry{Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate & MS-VAR}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -16,12 +16,12 @@ knitr::opts_chunk$set(
 )
 ```
 
-This vignette demonstrates the advanced modeling features ported from
-`MS_Regress-Matlab`: the Generalized Error Distribution (`"GED"`),
-non-switching variance (`switching_sigma = FALSE`), constrained parameter
-estimation (`const_coeff`), OPG standard errors (`std_method = "opg"`),
-selectable optimizers, multivariate MS regressions (`ms_fit_mv()`), and
-MS-VAR (`ms_var_fit()`).
+This vignette demonstrates advanced modeling features in `markovswitch`:
+homoskedastic regimes (`switching_sigma = FALSE`), the Generalized Error
+Distribution (`"GED"`), Fernández–Steel skewed distributions (`"sNormal"`,
+`"st"`, `"sGED"`), Time-Varying Transition Probabilities (`tvtp = ~ ...`),
+constrained parameter estimation (`const_coeff`), multivariate Normal and
+Student-*t* MS regressions (`ms_fit_mv()`), and MS-VAR (`ms_var_fit()`).
 
 ```{r setup}
 library(markovswitch)
@@ -80,10 +80,91 @@ fit_const <- ms_fit(
   k = 2,
   const_coeff = const
 )
-fit_const@Coeff$P
+ms_transition(fit_const)
 ```
 
-## 3. Multivariate Markov Switching Regression & MS-VAR
+## 3. Skewed Innovations (`sNormal`, `st`, `sGED`)
+
+Financial returns frequently exhibit asymmetric tails even within a given
+volatility regime. `markovswitch` supports mean-zero Fernández–Steel skewed
+versions of the Normal (`"sNormal"`), Student-*t* (`"st"`), and GED (`"sGED"`)
+distributions, where skewness parameter $\xi_j > 0$ satisfies $\xi_j = 1$ for
+symmetry, $\xi_j < 1$ for negative (left) skewness, and $\xi_j > 1$ for
+positive (right) skewness:
+
+```{r skewed-dist}
+data(sp500_monthly)
+df_sp <- sp500_monthly[1:200, ]
+
+fit_snorm <- ms_fit(
+  ret ~ 1,
+  data = df_sp,
+  k = 2,
+  dist = "sNormal",
+  sort_regimes = "sigma"
+)
+fit_st <- ms_fit(
+  ret ~ 1,
+  data = df_sp,
+  k = 2,
+  dist = "st",
+  sort_regimes = "sigma"
+)
+fit_sged <- ms_fit(
+  ret ~ 1,
+  data = df_sp,
+  k = 2,
+  dist = "sGED",
+  sort_regimes = "sigma"
+)
+
+knitr::kable(data.frame(
+  Distribution = c("sNormal", "st", "sGED"),
+  logLik = round(c(as.numeric(logLik(fit_snorm)), as.numeric(logLik(fit_st)), as.numeric(logLik(fit_sged))), 2),
+  AIC = round(c(AIC(fit_snorm), AIC(fit_st), AIC(fit_sged)), 2),
+  Skew_R1 = round(c(ms_params(fit_snorm)$skew[1, 1], ms_params(fit_st)$skew[1, 1], ms_params(fit_sged)$skew[1, 1]), 3),
+  Skew_R2 = round(c(ms_params(fit_snorm)$skew[1, 2], ms_params(fit_st)$skew[1, 2], ms_params(fit_sged)$skew[1, 2]), 3)
+), align = c("l", "r", "r", "r", "r"))
+```
+
+## 4. Time-Varying Transition Probabilities (TVTP)
+
+With `tvtp = ~ ...`, regime transition probabilities evolve over time as a
+multinomial logit function of exogenous or lagged state variables
+(Diebold, Lee & Weinbach, 1994). Below, lagged absolute S&P 500 returns serve
+as a real-time turbulence indicator driving regime transitions:
+
+```{r tvtp}
+df_tvtp <- data.frame(
+  ret = sp500_monthly$ret[2:201],
+  lag_abs_ret = abs(sp500_monthly$ret[1:200])
+)
+
+fit_tvtp <- ms_fit(
+  ret ~ 1,
+  data = df_tvtp,
+  tvtp = ~ lag_abs_ret,
+  k = 2,
+  dist = "Normal",
+  sort_regimes = "sigma"
+)
+print(fit_tvtp)
+
+# Sample-average transition matrix vs. transition matrix at a calm vs. turbulent date
+ms_transition(fit_tvtp)
+quiet_t <- which.min(df_tvtp$lag_abs_ret)
+shock_t <- which.max(df_tvtp$lag_abs_ret)
+round(ms_transition(fit_tvtp, time = quiet_t), 3)
+round(ms_transition(fit_tvtp, time = shock_t), 3)
+```
+
+## 5. Multivariate Markov Switching Regression (Normal & Student-*t*) & MS-VAR
+
+`ms_fit_mv()` estimates multivariate Markov switching systems with either
+diagonal (`diag_cov = TRUE`) or full Cholesky-parameterized (`diag_cov = FALSE`)
+regime covariance matrices, under Multivariate Normal (`dist = "Normal"`) or
+heavy-tailed Multivariate Student-*t* (`dist = "t"`) innovations—both powered
+by analytical gradients:
 
 ```{r mv-var}
 set.seed(42)
@@ -102,6 +183,14 @@ coeff_mv <- list(
 sim_mv <- ms_simulate(nr = 150, coeff = coeff_mv, k = 2)
 fit_mv <- ms_fit_mv(sim_mv@dep, sim_mv@indep, S = coeff_mv$S, k = 2, diag_cov = FALSE)
 print(fit_mv)
+
+# Multivariate Student-t model with regime-specific degrees of freedom
+fit_mv_t <- ms_fit_mv(
+  sim_mv@dep, sim_mv@indep,
+  S = coeff_mv$S, k = 2, dist = "t", diag_cov = FALSE
+)
+print(fit_mv_t)
+round(ms_params(fit_mv_t)$v, 2)
 
 # MS-VAR(1) on the simulated bivariate system
 fit_var <- ms_var_fit(sim_mv@dep, n_lag = 1, k = 2, intercept = TRUE, diag_cov = TRUE)

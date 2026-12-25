@@ -25,10 +25,11 @@ completely redesigned, it is being submitted under the new name `markovswitch`:
 
 ## Test environments
 
-* local Linux (x86_64-pc-linux-gnu), R 4.6.2
+* local Linux (x86_64-pc-linux-gnu), R 4.6.2 (2026-10-29)
 * GitHub Actions (ubuntu-latest): R-devel, R-release, R-oldrel-1
 * GitHub Actions (macos-latest): R-release
 * GitHub Actions (windows-latest): R-release
+* win-builder: R-devel, R-release (TODO: verify prior to CRAN upload)
 
 ## Downstream dependencies
 

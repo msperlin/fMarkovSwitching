@@ -26,10 +26,11 @@ reference:
       - ms_score
       - ms_backtest
 
-  - title: Diagnostics & Model Selection
-    desc: Model selection grids, regime ordering, Viterbi decoding, PIT calibration, and specification tests.
+  - title: Diagnostics, Stability & Model Selection
+    desc: Model selection grids, stability checks, regime ordering, Viterbi decoding, PIT calibration, and specification tests.
     contents:
       - ms_select
+      - ms_stability
       - ms_viterbi
       - ms_rcm
       - ms_lr_test
@@ -38,23 +39,43 @@ reference:
       - ms_order_regimes
 
   - title: Multivariate & MS-VAR Models
-    desc: Multivariate Markov switching regressions, autoregressive / VAR wrappers, and impulse responses.
+    desc: Multivariate Markov switching regressions, autoregressive / VAR wrappers, impulse responses, and variance decompositions.
     contents:
       - ms_fit_mv
       - ms_var_fit
       - ms_irf
+      - ms_fevd
+
+  - title: Accessors
+    desc: Clean extractors for regime probabilities, transition matrices, durations, and structured parameters.
+    contents:
+      - ms_probs
+      - ms_transition
+      - ms_durations
+      - ms_params
 
   - title: Simulation
     desc: Univariate and multivariate Markov switching process simulation.
     contents:
       - ms_simulate
 
-  - title: S7 Methods
-    desc: Standard R modeling and tidy generics for fitted and simulated S7 objects.
+  - title: Classes
+    desc: Validated S7 classes representing fitted models, summaries, and simulated Markov switching processes.
+    contents:
+      - MS_BaseModel
+      - MS_Model
+      - MS_MV_Model
+      - MS_Simul
+      - MS_MV_Simul
+      - MS_Model_Summary
+
+  - title: S7 & S3 Methods
+    desc: Standard R modeling, tidy, print, and ggplot2::autoplot generics for fitted, simulated, forecast, and diagnostic objects.
     contents:
       - MS_Model-methods
       - MS_Simul-methods
       - MS_MV-methods
+      - ms_diagnostics-methods
 
   - title: Datasets
     desc: Bundled sample and benchmark datasets.

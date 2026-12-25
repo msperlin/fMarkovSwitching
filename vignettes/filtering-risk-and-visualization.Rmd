@@ -24,6 +24,7 @@ is only the first step. Analysts routinely need to:
 3. Forecast **predictive quantiles, Value-at-Risk (VaR), and Expected Shortfall (ES)**
 4. Score out-of-sample **predictive densities** via Log Score and CRPS (`ms_score()`)
 5. Preserve **date/time indices** and plot **NBER-style shaded regime bands**
+6. Run **rolling/expanding VaR & Expected Shortfall backtests** (`ms_backtest()`) and visualize forecasts, PITs, and filters with `autoplot()`
 
 ```{r setup}
 library(markovswitch)
@@ -148,4 +149,46 @@ sc_t    <- ms_score(fit_sp_t, newdata = test_df)
 
 print(sc_norm)
 print(sc_t)
+```
+
+## 6. Expanding-Window VaR & Expected Shortfall Backtesting (`ms_backtest()`)
+
+`ms_backtest()` automates recursive expanding- or rolling-window out-of-sample
+evaluation. Between refits (`refit_every`), it updates regime probabilities in
+real time via `ms_filter()` and computes 1-step-ahead forecasts, VaR, Expected
+Shortfall (ES), Kupiec (1995) and Christoffersen (1998) VaR tests, **ES
+exceedance residual tests**, and Diebold–Mariano / Amisano–Giacomini
+comparisons against a single-regime (`k = 1`) benchmark:
+
+```{r backtest}
+bt <- ms_backtest(
+  ret ~ 1,
+  data = sp500_monthly[1:140, ],
+  k = 2,
+  window_type = "expanding",
+  init_window = 90,
+  refit_every = 15,
+  var_level = 0.05
+)
+print(bt)
+```
+
+## 7. `ggplot2::autoplot()` Methods for Forecasts, PITs & Filters
+
+In addition to `autoplot(fit)` for fitted models, `markovswitch` provides
+dedicated `ggplot2::autoplot()` methods for `ms_forecast`, `ms_pit`,
+`ms_filter`, `ms_backtest`, `ms_select`, `ms_irf`, and `ms_fevd` objects:
+
+```{r autoplot-gallery}
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  # Forecast fan chart (mean, quantiles, VaR, ES)
+  print(ggplot2::autoplot(fc_risk, type = "forecast"))
+
+  # 1-step-ahead PIT calibration histogram with uniform confidence band
+  pit_sp <- ms_pit(fit_sp, lags = 4)
+  print(ggplot2::autoplot(pit_sp, bins = 10))
+
+  # Out-of-sample filtered regime shading on test data
+  print(ggplot2::autoplot(oos, type = "regimes", regime = 2, threshold = 0.5))
+}
 ```
