@@ -2,13 +2,13 @@
 #' @useDynLib markovswitch, .registration = TRUE
 #' @import S7
 #' @importFrom cli cli_abort cli_warn
-#' @importFrom grDevices colors
+#' @importFrom grDevices hcl.colors
 #' @importFrom graphics abline legend lines matplot par plot points title
 #' @importFrom stats AIC BIC Box.test anova coef complete.cases confint cov dt
 #'   dnorm fitted formula ks.test lm lm.fit logLik model.frame model.matrix
 #'   model.response nlminb nobs optim optimHess pchisq pgamma pnorm predict pt
-#'   qnorm quantile residuals rgamma rnorm rt runif sd sigma simulate terms time
-#'   uniroot update update.formula var vcov
+#'   qnorm quantile rchisq residuals rgamma rnorm rt runif sd setNames sigma
+#'   simulate terms time uniroot update update.formula var vcov
 #' @importFrom utils capture.output modifyList
 "_PACKAGE"
 
