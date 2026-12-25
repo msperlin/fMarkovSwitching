@@ -109,13 +109,13 @@ per iteration.</li>
 </ol>
 <p><em>Note: All benchmark timings below were pre-computed on an AMD
 Ryzen 3 5400U (x86_64 Linux, R 4.6.2, GCC 16.2,
-<code>markovswitch</code> 0.5.0, <code>depmixS4</code> 1.5.4,
-<code>MSwM</code> 1.5, <code>MSGARCH</code> 2.51, single-threaded) and
-stored directly in the vignette so that CRAN builds remain fast and
-deterministic. The complete reproducible runner script—which also prints
-full hardware and <code><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo()</a></code> metadata—lives at
-<code>tools/benchmarks.R</code> in the package source repository
-(<code>Rscript tools/benchmarks.R</code>).</em></p>
+<code>markovswitch</code> 0.5.0, <code>depmixS4</code> 1.5-4,
+<code>MSwM</code> 1.5, <code>MSGARCH</code> 2.51, <code>mhsmm</code>
+0.5.0, single-threaded) and stored directly in the vignette so that CRAN
+builds remain fast and deterministic. The complete reproducible runner
+script—which also prints full hardware and <code><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo()</a></code>
+metadata—lives at <code>tools/benchmarks.R</code> in the package source
+repository (<code>Rscript tools/benchmarks.R</code>).</em></p>
 <div class="section level2">
 <h2 id="pure-c-core-vs--pure-r-hamilton-filter">1. Pure-C Core vs. Pure-R Hamilton Filter<a class="anchor" aria-label="anchor" href="#pure-c-core-vs--pure-r-hamilton-filter"></a>
 </h2>
@@ -182,65 +182,65 @@ log-likelihood matrices across <span class="math inline">\(T \in \{500,
 <tr class="odd">
 <td align="right">500</td>
 <td align="right">2</td>
-<td align="right">0.06</td>
-<td align="right">4.80</td>
-<td align="right">80x</td>
+<td align="right">0.04</td>
+<td align="right">4.50</td>
+<td align="right">113x</td>
 </tr>
 <tr class="even">
 <td align="right">500</td>
 <td align="right">3</td>
-<td align="right">0.09</td>
-<td align="right">4.30</td>
-<td align="right">48x</td>
+<td align="right">0.05</td>
+<td align="right">3.70</td>
+<td align="right">82x</td>
 </tr>
 <tr class="odd">
 <td align="right">2000</td>
 <td align="right">2</td>
-<td align="right">0.24</td>
-<td align="right">17.50</td>
+<td align="right">0.15</td>
+<td align="right">14.50</td>
+<td align="right">97x</td>
+</tr>
+<tr class="even">
+<td align="right">2000</td>
+<td align="right">3</td>
+<td align="right">0.20</td>
+<td align="right">14.80</td>
 <td align="right">74x</td>
 </tr>
-<tr class="even">
-<td align="right">2000</td>
-<td align="right">3</td>
-<td align="right">0.36</td>
-<td align="right">16.90</td>
-<td align="right">47x</td>
-</tr>
 <tr class="odd">
 <td align="right">10000</td>
 <td align="right">2</td>
-<td align="right">1.25</td>
-<td align="right">75.67</td>
-<td align="right">61x</td>
+<td align="right">0.70</td>
+<td align="right">73.00</td>
+<td align="right">104x</td>
 </tr>
 <tr class="even">
 <td align="right">10000</td>
 <td align="right">3</td>
-<td align="right">1.65</td>
-<td align="right">76.33</td>
-<td align="right">46x</td>
+<td align="right">0.95</td>
+<td align="right">74.67</td>
+<td align="right">79x</td>
 </tr>
 <tr class="odd">
 <td align="right">50000</td>
 <td align="right">2</td>
-<td align="right">5.75</td>
-<td align="right">379.00</td>
-<td align="right">66x</td>
+<td align="right">3.95</td>
+<td align="right">368.00</td>
+<td align="right">93x</td>
 </tr>
 <tr class="even">
 <td align="right">50000</td>
 <td align="right">3</td>
-<td align="right">8.20</td>
-<td align="right">381.00</td>
-<td align="right">46x</td>
+<td align="right">5.20</td>
+<td align="right">368.00</td>
+<td align="right">71x</td>
 </tr>
 </tbody>
 </table>
-<p>The C filter sustains a <strong>46x–80x</strong> speedup across all
+<p>The C filter sustains a <strong>71x–113x</strong> speedup across all
 sample sizes, filtering <span class="math inline">\(T =
 50{,}000\)</span> observations with <span class="math inline">\(k =
-2\)</span> in <strong>5.75 ms</strong>.</p>
+2\)</span> in <strong>3.95 ms</strong>.</p>
 </div>
 <div class="section level2">
 <h2 id="optimizers-inside-markovswitch">2. Optimizers Inside <code>markovswitch</code><a class="anchor" aria-label="anchor" href="#optimizers-inside-markovswitch"></a>
@@ -290,44 +290,44 @@ probabilities and Delta-method Hessian standard errors:</p>
 <tr class="odd">
 <td align="right">500</td>
 <td align="right">2</td>
-<td align="right">15</td>
-<td align="right">34</td>
-<td align="right">41</td>
+<td align="right">22</td>
+<td align="right">24</td>
+<td align="right">23</td>
 </tr>
 <tr class="even">
 <td align="right">500</td>
 <td align="right">3</td>
-<td align="right">32</td>
-<td align="right">68</td>
-<td align="right">63</td>
+<td align="right">35</td>
+<td align="right">73</td>
+<td align="right">41</td>
 </tr>
 <tr class="odd">
 <td align="right">2000</td>
 <td align="right">2</td>
-<td align="right">23</td>
-<td align="right">53</td>
-<td align="right">81</td>
+<td align="right">29</td>
+<td align="right">47</td>
+<td align="right">44</td>
 </tr>
 <tr class="even">
 <td align="right">2000</td>
 <td align="right">3</td>
-<td align="right">56</td>
-<td align="right">109</td>
-<td align="right">156</td>
+<td align="right">64</td>
+<td align="right">113</td>
+<td align="right">107</td>
 </tr>
 <tr class="odd">
 <td align="right">10000</td>
 <td align="right">2</td>
-<td align="right">79</td>
-<td align="right">201</td>
-<td align="right">200</td>
+<td align="right">137</td>
+<td align="right">174</td>
+<td align="right">183</td>
 </tr>
 <tr class="even">
 <td align="right">10000</td>
 <td align="right">3</td>
-<td align="right">182</td>
-<td align="right">401</td>
-<td align="right">737</td>
+<td align="right">282</td>
+<td align="right">461</td>
+<td align="right">397</td>
 </tr>
 </tbody>
 </table>
@@ -375,101 +375,101 @@ runs, single-threaded; single run for
 <tr class="odd">
 <td align="right">2</td>
 <td align="right">500</td>
+<td align="right">14</td>
 <td align="right">19</td>
-<td align="right">25</td>
-<td align="right">268</td>
+<td align="right">468</td>
 <td align="right">1418</td>
-<td align="right">704</td>
-<td align="right">14x / 11x</td>
-<td align="right">75x / 57x</td>
+<td align="right">410</td>
+<td align="right">33x / 25x</td>
+<td align="right">101x / 75x</td>
 </tr>
 <tr class="even">
 <td align="right">2</td>
 <td align="right">2000</td>
+<td align="right">49</td>
 <td align="right">38</td>
-<td align="right">51</td>
-<td align="right">333</td>
-<td align="right">4943</td>
-<td align="right">1986</td>
-<td align="right">9x / 7x</td>
-<td align="right">130x / 97x</td>
+<td align="right">689</td>
+<td align="right">4939</td>
+<td align="right">1068</td>
+<td align="right">14x / 18x</td>
+<td align="right">101x / 130x</td>
 </tr>
 <tr class="odd">
 <td align="right">2</td>
 <td align="right">10000</td>
-<td align="right">159</td>
-<td align="right">188</td>
-<td align="right">1536</td>
-<td align="right">28923</td>
-<td align="right">3694</td>
-<td align="right">10x / 8x</td>
-<td align="right">182x / 154x</td>
+<td align="right">73</td>
+<td align="right">223</td>
+<td align="right">4570</td>
+<td align="right">—</td>
+<td align="right">6441</td>
+<td align="right">63x / 20x</td>
+<td align="right">—</td>
 </tr>
 <tr class="even">
 <td align="right">3</td>
 <td align="right">500</td>
-<td align="right">41</td>
-<td align="right">84</td>
-<td align="right">909</td>
-<td align="right">1959</td>
-<td align="right">1935</td>
-<td align="right">22x / 11x</td>
-<td align="right">48x / 23x</td>
+<td align="right">26</td>
+<td align="right">62</td>
+<td align="right">526</td>
+<td align="right">1856</td>
+<td align="right">1880</td>
+<td align="right">20x / 8x</td>
+<td align="right">71x / 30x</td>
 </tr>
 <tr class="odd">
 <td align="right">3</td>
 <td align="right">2000</td>
-<td align="right">64</td>
-<td align="right">152</td>
-<td align="right">1670</td>
-<td align="right">6833</td>
-<td align="right">4353</td>
-<td align="right">26x / 11x</td>
-<td align="right">107x / 45x</td>
+<td align="right">42</td>
+<td align="right">109</td>
+<td align="right">1301</td>
+<td align="right">6782</td>
+<td align="right">4263</td>
+<td align="right">31x / 12x</td>
+<td align="right">161x / 62x</td>
 </tr>
 <tr class="even">
 <td align="right">3</td>
 <td align="right">10000</td>
-<td align="right">289</td>
-<td align="right">509</td>
-<td align="right">6832</td>
-<td align="right">36122</td>
-<td align="right">15279</td>
-<td align="right">24x / 13x</td>
-<td align="right">125x / 71x</td>
+<td align="right">184</td>
+<td align="right">361</td>
+<td align="right">5934</td>
+<td align="right">37616</td>
+<td align="right">15386</td>
+<td align="right">32x / 16x</td>
+<td align="right">204x / 104x</td>
 </tr>
 <tr class="odd">
 <td align="right">4</td>
 <td align="right">500</td>
-<td align="right">92</td>
-<td align="right">106</td>
-<td align="right">717</td>
+<td align="right">54</td>
+<td align="right">74</td>
+<td align="right">705</td>
 <td align="right">2811</td>
 <td align="right">—</td>
-<td align="right">8x / 7x</td>
-<td align="right">31x / 27x</td>
+<td align="right">13x / 10x</td>
+<td align="right">52x / 38x</td>
 </tr>
 <tr class="even">
 <td align="right">4</td>
 <td align="right">2000</td>
-<td align="right">269</td>
-<td align="right">290</td>
-<td align="right">1737</td>
-<td align="right">10587</td>
+<td align="right">140</td>
+<td align="right">191</td>
+<td align="right">1699</td>
+<td align="right">10483</td>
 <td align="right">—</td>
-<td align="right">6x / 6x</td>
-<td align="right">39x / 37x</td>
+<td align="right">12x / 9x</td>
+<td align="right">75x / 55x</td>
 </tr>
 <tr class="odd">
 <td align="right">4</td>
 <td align="right">10000</td>
-<td align="right">953</td>
-<td align="right">1774</td>
-<td align="right">8782</td>
-<td align="right">52788</td>
-<td align="right">40231</td>
-<td align="right">9x / 5x</td>
-<td align="right">55x / 30x</td>
+<td align="right">500</td>
+<td align="right">1254</td>
+<td align="right">8238</td>
+<td align="right">54429</td>
+<td align="right">40967</td>
+<td align="right">16x / 7x</td>
+<td align="right">109x / 43x</td>
 </tr>
 </tbody>
 </table>
@@ -521,6 +521,211 @@ convergence error (shown as <code>---</code> in the table).</li>
 </li>
 </ol>
 </div>
+</div>
+<div class="section level2">
+<h2 id="multivariate-ms-cross-package-speed-comparison">4. Multivariate MS Cross-Package Speed Comparison<a class="anchor" aria-label="anchor" href="#multivariate-ms-cross-package-speed-comparison"></a>
+</h2>
+<p>To benchmark multivariate regime-switching estimation, we fit a <span class="math inline">\(p\)</span>-equation, <span class="math inline">\(k\)</span>-regime Multivariate Normal Markov
+switching model:</p>
+<p><span class="math display">\[\mathbf{y}_t = \boldsymbol{\mu}_{S_t} +
+\boldsymbol{\varepsilon}_t, \qquad \boldsymbol{\varepsilon}_t \sim
+\mathcal{N}(\mathbf{0}, \boldsymbol{\Sigma}_{S_t}), \qquad S_t \in \{1,
+\dots, k\}\]</span></p>
+<p>across <span class="math inline">\(p \in \{2, 3\}\)</span> equations,
+<span class="math inline">\(k \in \{2, 3\}\)</span> regimes, and <span class="math inline">\(T \in \{500, 2{,}000, 10{,}000\}\)</span>
+observations. We compare:</p>
+<ul>
+<li>
+<strong>Diagonal covariance</strong> (<code>diag_cov = TRUE</code>):
+<code>markovswitch</code> (<code>EM</code> and analytical-gradient
+<code>BFGS</code>) vs. <code>depmixS4</code> (<code>depmix()</code> with
+independent Gaussian responses).</li>
+<li>
+<strong>Full covariance</strong> (<code>diag_cov = FALSE</code>):
+<code>markovswitch</code> (<code>EM</code> and analytical-gradient
+<code>BFGS</code>) vs. <code>mhsmm</code>
+(<code>hmmfit(..., mstep = mstep.mvnorm)</code>).</li>
+</ul>
+<table class="table">
+<colgroup>
+<col width="1%">
+<col width="1%">
+<col width="3%">
+<col width="14%">
+<col width="15%">
+<col width="13%">
+<col width="8%">
+<col width="14%">
+<col width="15%">
+<col width="12%">
+</colgroup>
+<thead><tr class="header">
+<th align="right">p</th>
+<th align="right">k</th>
+<th align="right">T</th>
+<th align="right">markovswitch EM (diag, ms)</th>
+<th align="right">markovswitch BFGS (diag, ms)</th>
+<th align="right">depmixS4 1.5-4 (diag, ms)</th>
+<th align="right">EM vs. depmixS4</th>
+<th align="right">markovswitch EM (full, ms)</th>
+<th align="right">markovswitch BFGS (full, ms)</th>
+<th align="right">mhsmm 0.5.0* (full, ms)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">500</td>
+<td align="right">18</td>
+<td align="right">54</td>
+<td align="right">31</td>
+<td align="right">1.7x</td>
+<td align="right">22</td>
+<td align="right">70</td>
+<td align="right">7</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2000</td>
+<td align="right">28</td>
+<td align="right">112</td>
+<td align="right">93</td>
+<td align="right">3.3x</td>
+<td align="right">33</td>
+<td align="right">136</td>
+<td align="right">144</td>
+</tr>
+<tr class="odd">
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">10000</td>
+<td align="right">87</td>
+<td align="right">378</td>
+<td align="right">429</td>
+<td align="right">4.9x</td>
+<td align="right">98</td>
+<td align="right">473</td>
+<td align="right">86</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">500</td>
+<td align="right">40</td>
+<td align="right">486</td>
+<td align="right">100</td>
+<td align="right">2.5x</td>
+<td align="right">47</td>
+<td align="right">135</td>
+<td align="right">20</td>
+</tr>
+<tr class="odd">
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">2000</td>
+<td align="right">61</td>
+<td align="right">165</td>
+<td align="right">305</td>
+<td align="right">5.0x</td>
+<td align="right">74</td>
+<td align="right">193</td>
+<td align="right">51</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">10000</td>
+<td align="right">238</td>
+<td align="right">619</td>
+<td align="right">1731</td>
+<td align="right">7.3x</td>
+<td align="right">240</td>
+<td align="right">976</td>
+<td align="right">271</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="right">2</td>
+<td align="right">500</td>
+<td align="right">26</td>
+<td align="right">85</td>
+<td align="right">34</td>
+<td align="right">1.3x</td>
+<td align="right">35</td>
+<td align="right">85</td>
+<td align="right">7</td>
+</tr>
+<tr class="even">
+<td align="right">3</td>
+<td align="right">2</td>
+<td align="right">2000</td>
+<td align="right">41</td>
+<td align="right">183</td>
+<td align="right">91</td>
+<td align="right">2.2x</td>
+<td align="right">55</td>
+<td align="right">163</td>
+<td align="right">18</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="right">2</td>
+<td align="right">10000</td>
+<td align="right">134</td>
+<td align="right">593</td>
+<td align="right">446</td>
+<td align="right">3.3x</td>
+<td align="right">188</td>
+<td align="right">599</td>
+<td align="right">76</td>
+</tr>
+<tr class="even">
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">500</td>
+<td align="right">64</td>
+<td align="right">128</td>
+<td align="right">119</td>
+<td align="right">1.9x</td>
+<td align="right">74</td>
+<td align="right">176</td>
+<td align="right">58</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">2000</td>
+<td align="right">100</td>
+<td align="right">265</td>
+<td align="right">245</td>
+<td align="right">2.5x</td>
+<td align="right">130</td>
+<td align="right">346</td>
+<td align="right">67</td>
+</tr>
+<tr class="even">
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">10000</td>
+<td align="right">359</td>
+<td align="right">924</td>
+<td align="right">1486</td>
+<td align="right">4.1x</td>
+<td align="right">438</td>
+<td align="right">1627</td>
+<td align="right">239</td>
+</tr>
+</tbody>
+</table>
+<p><em>Multivariate fairness note:</em> <code>markovswitch</code>
+performs automatic initialization and computes Delta-method Hessian
+standard errors inside the timed call, whereas neither
+<code>depmixS4::fit()</code> nor <code>mhsmm::hmmfit()</code> computes
+standard errors by default. <code>mhsmm</code> (*) is an intercept-only
+HMM (no covariates, MS-VAR lags, TVTP, or Multivariate
+Student-<em>t</em>) timed with pre-computed <code>kmeans</code> starting
+values.</p>
 <div class="section level3">
 <h3 id="hardware-sessioninfo-reproducible-benchmark-script">Hardware, <code>sessionInfo()</code> &amp; Reproducible Benchmark
 Script<a class="anchor" aria-label="anchor" href="#hardware-sessioninfo-reproducible-benchmark-script"></a>
@@ -535,8 +740,8 @@ execution)</li>
 16.2</li>
 <li>
 <strong>Packages</strong>: <code>markovswitch</code> 0.5.0,
-<code>depmixS4</code> 1.5.4, <code>MSwM</code> 1.5, <code>MSGARCH</code>
-2.51</li>
+<code>depmixS4</code> 1.5-4, <code>MSwM</code> 1.5, <code>MSGARCH</code>
+2.51, <code>mhsmm</code> 0.5.0</li>
 </ul>
 <p>To reproduce all three benchmark tables—along with your local
 hardware and <code><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo()</a></code> metadata—run the standalone

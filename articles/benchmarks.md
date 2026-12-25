@@ -22,9 +22,10 @@ and rolling out-of-sample backtests
 
 *Note: All benchmark timings below were pre-computed on an AMD Ryzen 3
 5400U (x86_64 Linux, R 4.6.2, GCC 16.2, `markovswitch` 0.5.0, `depmixS4`
-1.5.4, `MSwM` 1.5, `MSGARCH` 2.51, single-threaded) and stored directly
-in the vignette so that CRAN builds remain fast and deterministic. The
-complete reproducible runner script—which also prints full hardware and
+1.5-4, `MSwM` 1.5, `MSGARCH` 2.51, `mhsmm` 0.5.0, single-threaded) and
+stored directly in the vignette so that CRAN builds remain fast and
+deterministic. The complete reproducible runner script—which also prints
+full hardware and
 [`sessionInfo()`](https://rdrr.io/r/utils/sessionInfo.html)
 metadata—lives at `tools/benchmarks.R` in the package source repository
 (`Rscript tools/benchmarks.R`).*
@@ -87,17 +88,17 @@ do.call(rbind, rows)
 
 | Sample Size (T) | Regimes (k) | Pure C (ms) | Pure R (ms) | Speedup |
 |----------------:|------------:|------------:|------------:|--------:|
-|             500 |           2 |        0.06 |        4.80 |     80x |
-|             500 |           3 |        0.09 |        4.30 |     48x |
-|            2000 |           2 |        0.24 |       17.50 |     74x |
-|            2000 |           3 |        0.36 |       16.90 |     47x |
-|           10000 |           2 |        1.25 |       75.67 |     61x |
-|           10000 |           3 |        1.65 |       76.33 |     46x |
-|           50000 |           2 |        5.75 |      379.00 |     66x |
-|           50000 |           3 |        8.20 |      381.00 |     46x |
+|             500 |           2 |        0.04 |        4.50 |    113x |
+|             500 |           3 |        0.05 |        3.70 |     82x |
+|            2000 |           2 |        0.15 |       14.50 |     97x |
+|            2000 |           3 |        0.20 |       14.80 |     74x |
+|           10000 |           2 |        0.70 |       73.00 |    104x |
+|           10000 |           3 |        0.95 |       74.67 |     79x |
+|           50000 |           2 |        3.95 |      368.00 |     93x |
+|           50000 |           3 |        5.20 |      368.00 |     71x |
 
-The C filter sustains a **46x–80x** speedup across all sample sizes,
-filtering \\T = 50{,}000\\ observations with \\k = 2\\ in **5.75 ms**.
+The C filter sustains a **71x–113x** speedup across all sample sizes,
+filtering \\T = 50{,}000\\ observations with \\k = 2\\ in **3.95 ms**.
 
 ## 2. Optimizers Inside `markovswitch`
 
@@ -133,12 +134,12 @@ for (T_len in c(500L, 2000L, 10000L)) {
 
 | Sample Size (T) | Regimes (k) | EM (ms) | EM-BFGS (ms) | BFGS analytic grad (ms) |
 |----------------:|------------:|--------:|-------------:|------------------------:|
-|             500 |           2 |      15 |           34 |                      41 |
-|             500 |           3 |      32 |           68 |                      63 |
-|            2000 |           2 |      23 |           53 |                      81 |
-|            2000 |           3 |      56 |          109 |                     156 |
-|           10000 |           2 |      79 |          201 |                     200 |
-|           10000 |           3 |     182 |          401 |                     737 |
+|             500 |           2 |      22 |           24 |                      23 |
+|             500 |           3 |      35 |           73 |                      41 |
+|            2000 |           2 |      29 |           47 |                      44 |
+|            2000 |           3 |      64 |          113 |                     107 |
+|           10000 |           2 |     137 |          174 |                     183 |
+|           10000 |           3 |     282 |          461 |                     397 |
 
 ## 3. Cross-Package Speed Comparison on CRAN
 
@@ -156,15 +157,15 @@ runs, single-threaded; single run for `MSwM`/`MSGARCH` at \\T =
 
 | k | T | markovswitch (EM, ms) | markovswitch (BFGS, ms) | depmixS4 1.5.4 (ms) | MSwM 1.5 (ms) | MSGARCH 2.51\* (ms) | vs. depmixS4 (EM / BFGS) | vs. MSwM (EM / BFGS) |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2 | 500 | 19 | 25 | 268 | 1418 | 704 | 14x / 11x | 75x / 57x |
-| 2 | 2000 | 38 | 51 | 333 | 4943 | 1986 | 9x / 7x | 130x / 97x |
-| 2 | 10000 | 159 | 188 | 1536 | 28923 | 3694 | 10x / 8x | 182x / 154x |
-| 3 | 500 | 41 | 84 | 909 | 1959 | 1935 | 22x / 11x | 48x / 23x |
-| 3 | 2000 | 64 | 152 | 1670 | 6833 | 4353 | 26x / 11x | 107x / 45x |
-| 3 | 10000 | 289 | 509 | 6832 | 36122 | 15279 | 24x / 13x | 125x / 71x |
-| 4 | 500 | 92 | 106 | 717 | 2811 | — | 8x / 7x | 31x / 27x |
-| 4 | 2000 | 269 | 290 | 1737 | 10587 | — | 6x / 6x | 39x / 37x |
-| 4 | 10000 | 953 | 1774 | 8782 | 52788 | 40231 | 9x / 5x | 55x / 30x |
+| 2 | 500 | 14 | 19 | 468 | 1418 | 410 | 33x / 25x | 101x / 75x |
+| 2 | 2000 | 49 | 38 | 689 | 4939 | 1068 | 14x / 18x | 101x / 130x |
+| 2 | 10000 | 73 | 223 | 4570 | — | 6441 | 63x / 20x | — |
+| 3 | 500 | 26 | 62 | 526 | 1856 | 1880 | 20x / 8x | 71x / 30x |
+| 3 | 2000 | 42 | 109 | 1301 | 6782 | 4263 | 31x / 12x | 161x / 62x |
+| 3 | 10000 | 184 | 361 | 5934 | 37616 | 15386 | 32x / 16x | 204x / 104x |
+| 4 | 500 | 54 | 74 | 705 | 2811 | — | 13x / 10x | 52x / 38x |
+| 4 | 2000 | 140 | 191 | 1699 | 10483 | — | 12x / 9x | 75x / 55x |
+| 4 | 10000 | 500 | 1254 | 8238 | 54429 | 40967 | 16x / 7x | 109x / 43x |
 
 ### Visualizing Scaling Across Regimes and Sample Sizes
 
@@ -201,14 +202,55 @@ For transparent and reproducible benchmarking:
       `MSGARCH::FitML()` threw an optimizer convergence error (shown as
       `---` in the table).
 
+## 4. Multivariate MS Cross-Package Speed Comparison
+
+To benchmark multivariate regime-switching estimation, we fit a
+\\p\\-equation, \\k\\-regime Multivariate Normal Markov switching model:
+
+\\\mathbf{y}\_t = \boldsymbol{\mu}\_{S_t} + \boldsymbol{\varepsilon}\_t,
+\qquad \boldsymbol{\varepsilon}\_t \sim \mathcal{N}(\mathbf{0},
+\boldsymbol{\Sigma}\_{S_t}), \qquad S_t \in \\1, \dots, k\\\\
+
+across \\p \in \\2, 3\\\\ equations, \\k \in \\2, 3\\\\ regimes, and \\T
+\in \\500, 2{,}000, 10{,}000\\\\ observations. We compare:
+
+- **Diagonal covariance** (`diag_cov = TRUE`): `markovswitch` (`EM` and
+  analytical-gradient `BFGS`) vs. `depmixS4` (`depmix()` with
+  independent Gaussian responses).
+- **Full covariance** (`diag_cov = FALSE`): `markovswitch` (`EM` and
+  analytical-gradient `BFGS`) vs. `mhsmm`
+  (`hmmfit(..., mstep = mstep.mvnorm)`).
+
+| p | k | T | markovswitch EM (diag, ms) | markovswitch BFGS (diag, ms) | depmixS4 1.5-4 (diag, ms) | EM vs. depmixS4 | markovswitch EM (full, ms) | markovswitch BFGS (full, ms) | mhsmm 0.5.0\* (full, ms) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 2 | 500 | 18 | 54 | 31 | 1.7x | 22 | 70 | 7 |
+| 2 | 2 | 2000 | 28 | 112 | 93 | 3.3x | 33 | 136 | 144 |
+| 2 | 2 | 10000 | 87 | 378 | 429 | 4.9x | 98 | 473 | 86 |
+| 2 | 3 | 500 | 40 | 486 | 100 | 2.5x | 47 | 135 | 20 |
+| 2 | 3 | 2000 | 61 | 165 | 305 | 5.0x | 74 | 193 | 51 |
+| 2 | 3 | 10000 | 238 | 619 | 1731 | 7.3x | 240 | 976 | 271 |
+| 3 | 2 | 500 | 26 | 85 | 34 | 1.3x | 35 | 85 | 7 |
+| 3 | 2 | 2000 | 41 | 183 | 91 | 2.2x | 55 | 163 | 18 |
+| 3 | 2 | 10000 | 134 | 593 | 446 | 3.3x | 188 | 599 | 76 |
+| 3 | 3 | 500 | 64 | 128 | 119 | 1.9x | 74 | 176 | 58 |
+| 3 | 3 | 2000 | 100 | 265 | 245 | 2.5x | 130 | 346 | 67 |
+| 3 | 3 | 10000 | 359 | 924 | 1486 | 4.1x | 438 | 1627 | 239 |
+
+*Multivariate fairness note:* `markovswitch` performs automatic
+initialization and computes Delta-method Hessian standard errors inside
+the timed call, whereas neither `depmixS4::fit()` nor `mhsmm::hmmfit()`
+computes standard errors by default. `mhsmm` (\*) is an intercept-only
+HMM (no covariates, MS-VAR lags, TVTP, or Multivariate Student-*t*)
+timed with pre-computed `kmeans` starting values.
+
 ### Hardware, `sessionInfo()` & Reproducible Benchmark Script
 
 All timings in this vignette were recorded on:
 
 - **CPU**: AMD Ryzen 3 5400U (single-threaded execution)
 - **OS / Toolchain**: x86_64 Linux, R 4.6.2, GCC 16.2
-- **Packages**: `markovswitch` 0.5.0, `depmixS4` 1.5.4, `MSwM` 1.5,
-  `MSGARCH` 2.51
+- **Packages**: `markovswitch` 0.5.0, `depmixS4` 1.5-4, `MSwM` 1.5,
+  `MSGARCH` 2.51, `mhsmm` 0.5.0
 
 To reproduce all three benchmark tables—along with your local hardware
 and [`sessionInfo()`](https://rdrr.io/r/utils/sessionInfo.html)
