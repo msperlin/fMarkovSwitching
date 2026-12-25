@@ -1,5 +1,5 @@
-# Single-regime (k = 1) MLE helper for Normal, Student-t, and GED baselines
-fit_single_regime_mle <- function(y, X, dist = c("Normal", "t", "GED")) {
+# Single-regime (k = 1) MLE helper for Normal, Student-t, GED, and skewed variants
+fit_single_regime_mle <- function(y, X, dist = c("Normal", "t", "GED", "sNormal", "st", "sGED")) {
   dist <- match.arg(dist)
   ok <- is.finite(y)
   y_ok <- y[ok]
@@ -20,35 +20,66 @@ fit_single_regime_mle <- function(y, X, dist = c("Normal", "t", "GED")) {
                 coef = beta0, sigma = sig0, convergence = 0L))
   }
 
-  if (dist == "t") {
-    neg_ll <- function(th) {
-      b <- th[seq_len(p_x)]
-      sig <- exp(th[p_x + 1L])
-      df_v <- 1 + exp(th[p_x + 2L])
-      r <- y_ok - as.numeric(X_ok %*% b)
-      -sum(stats::dt(r / sig, df = df_v, log = TRUE) - log(sig))
+  bdist <- base_sym_dist(dist)
+  is_sk <- is_skew_dist(dist)
+  has_dp <- bdist %in% c("t", "GED")
+
+  start_par <- c(beta0, log(sig0))
+  if (bdist == "t") start_par <- c(start_par, log(9))
+  if (bdist == "GED") start_par <- c(start_par, log(0.5))
+  if (is_sk) start_par <- c(start_par, 0)
+
+  neg_ll <- function(th) {
+    pos <- p_x
+    b <- th[seq_len(p_x)]
+    pos <- pos + 1L
+    sig <- exp(min(max(th[pos], -20), 20))
+    dp <- 0
+    if (bdist == "t") {
+      pos <- pos + 1L
+      dp <- 1 + exp(min(max(th[pos], -12), 12))
+    } else if (bdist == "GED") {
+      pos <- pos + 1L
+      dp <- exp(min(max(th[pos], -8), 8))
     }
-    opt <- stats::optim(c(beta0, log(sig0), log(9)), neg_ll, method = "BFGS")
-    return(list(LL = -opt$value, nParameter = p_x + 2L, nobs = n_obs, k = 1L,
-                distrib = dist, coef = opt$par[seq_len(p_x)],
-                sigma = exp(opt$par[p_x + 1L]), v = 1 + exp(opt$par[p_x + 2L]),
-                convergence = opt$convergence))
+    sk <- 1
+    if (is_sk) {
+      pos <- pos + 1L
+      sk <- exp(min(max(th[pos], -4), 4))
+    }
+    cm <- matrix(as.numeric(X_ok %*% b), ncol = 1L)
+    ll_mat <- univariate_log_densities_cpp(y_ok, cm, sig, dp, dist, skew = sk)
+    val <- -sum(ll_mat[, 1L])
+    if (!is.finite(val)) 1e12 else val
   }
 
-  # GED
-  neg_ll <- function(th) {
-    b <- th[seq_len(p_x)]
-    sig <- exp(th[p_x + 1L])
-    K_v <- exp(th[p_x + 2L])
-    r <- y_ok - as.numeric(X_ok %*% b)
-    ll_vec <- -0.5 * abs(r / sig)^(1 / K_v) - (K_v + 1) * log(2) - log(sig) - lgamma(K_v + 1)
-    -sum(ll_vec)
+  opt <- stats::optim(start_par, neg_ll, method = "BFGS")
+  pos <- p_x
+  b_hat <- opt$par[seq_len(p_x)]
+  pos <- pos + 1L
+  sig_hat <- exp(min(max(opt$par[pos], -20), 20))
+  out <- list(
+    LL = -opt$value,
+    nParameter = length(start_par),
+    nobs = n_obs,
+    k = 1L,
+    distrib = dist,
+    coef = b_hat,
+    sigma = sig_hat,
+    convergence = opt$convergence
+  )
+  if (bdist == "t") {
+    pos <- pos + 1L
+    out$v <- 1 + exp(min(max(opt$par[pos], -12), 12))
+  } else if (bdist == "GED") {
+    pos <- pos + 1L
+    out$K <- exp(min(max(opt$par[pos], -8), 8))
   }
-  opt <- stats::optim(c(beta0, log(sig0), log(0.5)), neg_ll, method = "BFGS")
-  list(LL = -opt$value, nParameter = p_x + 2L, nobs = n_obs, k = 1L,
-       distrib = dist, coef = opt$par[seq_len(p_x)],
-       sigma = exp(opt$par[p_x + 1L]), K = exp(opt$par[p_x + 2L]),
-       convergence = opt$convergence)
+  if (is_sk) {
+    pos <- pos + 1L
+    out$skew <- exp(min(max(opt$par[pos], -4), 4))
+  }
+  out
 }
 
 # Integrated Completed Likelihood (ICL) = BIC - 2 * sum(p * log(p))
@@ -62,9 +93,9 @@ compute_icl <- function(bic, smooth_prob) {
 #'
 #' Fits a grid of candidate models across numbers of regimes `k` (including the
 #' single-regime `k = 1` baseline) and error distributions (`"Normal"`, `"t"`,
-#' `"GED"`), and ranks them by information criteria: AIC, BIC, HQIC
-#' (Hannan-Quinn), and ICL (Integrated Completed Likelihood, which penalizes
-#' BIC by the smoothed classification entropy).
+#' `"GED"`, `"sNormal"`, `"st"`, `"sGED"`), and ranks them by information
+#' criteria: AIC, BIC, HQIC (Hannan-Quinn), and ICL (Integrated Completed
+#' Likelihood, which penalizes BIC by the smoothed classification entropy).
 #'
 #' @param formula A two-sided model formula of the form `y ~ x1 + x2`.
 #' @param data A data frame containing the variables in `formula`.
@@ -72,7 +103,8 @@ compute_icl <- function(bic, smooth_prob) {
 #' @param tvtp Optional one-sided TVTP formula passed to [ms_fit()].
 #' @param k Integer vector of candidate regime counts (default `1:3`).
 #' @param dist Character vector of candidate error distributions (default
-#'   `c("Normal", "t")`).
+#'   `c("Normal", "t")`). Supports `"Normal"`, `"t"`, `"GED"`, `"sNormal"`,
+#'   `"st"`, and `"sGED"`.
 #' @param criterion Ranking criterion used to select `$best`: `"BIC"`
 #'   (default), `"ICL"`, `"AIC"`, or `"HQIC"`.
 #' @param ... Additional arguments forwarded to [ms_fit()] (such as
@@ -105,7 +137,7 @@ ms_select <- function(formula, data, switching = NULL, tvtp = NULL,
   if (any(k < 1L)) {
     cli::cli_abort("All values in `k` must be >= 1.")
   }
-  valid_dists <- c("Normal", "t", "GED")
+  valid_dists <- c("Normal", "t", "GED", "sNormal", "st", "sGED")
   if (!all(dist %in% valid_dists)) {
     cli::cli_abort("`dist` entries must be among {.val {valid_dists}}.")
   }

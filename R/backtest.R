@@ -51,21 +51,89 @@ christoffersen_ind_test <- function(hits) {
   list(lr = lr, p_value = pval)
 }
 
-# Diebold-Mariano / Amisano-Giacomini two-sided z-test on loss/score differential d_t
-dm_ag_test <- function(d) {
+# Diebold-Mariano / Amisano-Giacomini two-sided test with Newey-West HAC
+# long-run variance and Harvey-Leybourne-Newbold (1997) finite-sample adjustment
+dm_ag_test <- function(d, lag = NULL) {
   d <- d[is.finite(d)]
   n <- length(d)
   if (n < 5L) {
     return(list(stat = NA_real_, p_value = NA_real_, mean_diff = mean(d)))
   }
   m <- mean(d)
-  v <- stats::var(d)
-  if (!is.finite(v) || v <= 1e-16) {
+  dc <- d - m
+  gamma0 <- sum(dc^2) / n
+  if (!is.finite(gamma0) || gamma0 <= 1e-16) {
     return(list(stat = 0, p_value = 1, mean_diff = m))
   }
-  stat <- m / sqrt(v / n)
-  pval <- 2 * stats::pnorm(abs(stat), lower.tail = FALSE)
+  L <- if (is.null(lag)) {
+    max(1L, as.integer(floor(n^(1 / 3))))
+  } else {
+    as.integer(lag)
+  }
+  L <- min(L, n - 2L)
+  lrv <- gamma0
+  if (L >= 1L) {
+    for (l in seq_len(L)) {
+      w_l <- 1 - l / (L + 1)
+      gamma_l <- sum(dc[(l + 1L):n] * dc[seq_len(n - l)]) / n
+      lrv <- lrv + 2 * w_l * gamma_l
+    }
+  }
+  if (!is.finite(lrv) || lrv <= 1e-16) {
+    lrv <- gamma0
+  }
+  # Harvey-Leybourne-Newbold (1997) finite-sample adjustment for h = 1
+  hln_factor <- sqrt((n - 1) / n)
+  stat <- hln_factor * m / sqrt(lrv / n)
+  pval <- 2 * stats::pt(abs(stat), df = n - 1, lower.tail = FALSE)
   list(stat = stat, p_value = pval, mean_diff = m)
+}
+
+# Expected Shortfall (ES) backtests:
+# 1. McNeil & Frey (2000) exceedance residual t-test: r_t = (y_t - ES_t) / sd_t on y_t < VaR_t
+# 2. Acerbi & Szekely (2014) Z2 statistic: 1 + (1 / (n * alpha)) * sum(y_t * I(y_t < VaR_t) / ES_t)
+es_backtest <- function(actual, var_vec, es_vec, pred_sd, alpha) {
+  ok <- is.finite(actual) & is.finite(var_vec) & is.finite(es_vec) & is.finite(pred_sd)
+  y <- actual[ok]
+  v <- var_vec[ok]
+  es <- es_vec[ok]
+  sd_v <- pred_sd[ok]
+  n <- length(y)
+  viol <- which(y < v)
+  n_v <- length(viol)
+
+  mf_mean <- NA_real_
+  mf_t <- NA_real_
+  mf_p <- NA_real_
+  mf_p_one <- NA_real_
+  if (n_v >= 2L) {
+    exc_resid <- (y[viol] - es[viol]) / pmax(sd_v[viol], 1e-8)
+    mf_mean <- mean(exc_resid)
+    s_exc <- stats::sd(exc_resid)
+    if (is.finite(s_exc) && s_exc > 1e-12) {
+      mf_t <- mf_mean / (s_exc / sqrt(n_v))
+      mf_p <- 2 * stats::pt(abs(mf_t), df = n_v - 1, lower.tail = FALSE)
+      mf_p_one <- stats::pt(mf_t, df = n_v - 1, lower.tail = TRUE)
+    }
+  }
+
+  z2 <- NA_real_
+  if (n > 0L) {
+    if (n_v == 0L) {
+      z2 <- 1
+    } else if (all(es[viol] < -1e-12)) {
+      z2 <- 1 + sum(y[viol] / es[viol]) / (n * alpha)
+    }
+  }
+
+  list(
+    mcneil_frey_mean = mf_mean,
+    mcneil_frey_t = mf_t,
+    mcneil_frey_p = mf_p,
+    mcneil_frey_p_lower = mf_p_one,
+    acerbi_szekely_z2 = z2,
+    n_violations = as.integer(n_v)
+  )
 }
 
 #' Rolling or Expanding-Window Out-of-Sample Backtesting
@@ -180,7 +248,8 @@ ms_backtest <- function(formula, data, switching = NULL, tvtp = NULL,
   }
 
   current_fit <- NULL
-  last_refit_pos <- 0L
+  p_prev <- NULL
+  has_start_arg <- "start" %in% names(formals(ms_fit))
 
   for (i in seq_len(n_oos)) {
     t_now <- oos_idx[i]
@@ -191,34 +260,51 @@ ms_backtest <- function(formula, data, switching = NULL, tvtp = NULL,
 
     need_refit <- is.null(current_fit) || ((i - 1L) %% refit_every == 0L)
     if (need_refit) {
-      fit_try <- tryCatch(
-        ms_fit(
-          formula = formula, data = df_train, switching = switching, tvtp = tvtp,
-          k = k, dist = dist, optimizer = optimizer, n_starts = n_starts, ...
-        ),
-        error = function(e) NULL
-      )
+      start_theta <- NULL
+      if (!is.null(current_fit) && has_start_arg) {
+        start_theta <- tryCatch({
+          spec_prev <- build_param_spec(
+            k = as.integer(current_fit@k),
+            n_S = current_fit@sizeModel$n_S,
+            n_nS = current_fit@sizeModel$n_nS,
+            dist = current_fit@distrib,
+            switching_sigma = isTRUE(current_fit@sizeModel$switching_sigma),
+            switching_dist = isTRUE(current_fit@sizeModel$switching_dist),
+            n_z = if (!is.null(current_fit@sizeModel$n_z)) as.integer(current_fit@sizeModel$n_z) else 0L
+          )
+          pack_free_unconstrained(current_fit@paramVec, spec_prev)
+        }, error = function(e) NULL)
+      }
+      fit_try <- if (!is.null(start_theta)) {
+        tryCatch(
+          ms_fit(
+            formula = formula, data = df_train, switching = switching, tvtp = tvtp,
+            k = k, dist = dist, optimizer = optimizer, n_starts = n_starts,
+            start = start_theta, ...
+          ),
+          error = function(e) NULL
+        )
+      } else {
+        NULL
+      }
+      if (is.null(fit_try)) {
+        fit_try <- tryCatch(
+          ms_fit(
+            formula = formula, data = df_train, switching = switching, tvtp = tvtp,
+            k = k, dist = dist, optimizer = optimizer, n_starts = n_starts, ...
+          ),
+          error = function(e) NULL
+        )
+      }
       if (!is.null(fit_try)) {
         current_fit <- fit_try
-        last_refit_pos <- train_end
+        p_prev <- as.numeric(current_fit@filtProb[nrow(current_fit@filtProb), ])
       }
     }
 
     if (!is.null(current_fit)) {
-      # Determine state probability vector at train_end
-      if (train_end > last_refit_pos) {
-        upd_idx <- seq.int(last_refit_pos + 1L, train_end)
-        z_upd <- if (!is.null(Z_all)) Z_all[upd_idx, , drop = FALSE] else NULL
-        flt_upd <- ms_filter(
-          current_fit,
-          newdata = X_all[upd_idx, , drop = FALSE],
-          dep = y_all[upd_idx],
-          tvtp_newdata = z_upd,
-          init_prob = "last"
-        )
-        p_prev <- flt_upd$filtProb[nrow(flt_upd$filtProb), ]
-      } else {
-        p_prev <- current_fit@filtProb[nrow(current_fit@filtProb), ]
+      if (is.null(p_prev)) {
+        p_prev <- as.numeric(current_fit@filtProb[nrow(current_fit@filtProb), ])
       }
 
       x_next <- X_all[t_now, , drop = FALSE]
@@ -237,33 +323,52 @@ ms_backtest <- function(formula, data, switching = NULL, tvtp = NULL,
       var_vec[i] <- fc$VaR[1L, 1L]
       es_vec[i] <- fc$ES[1L, 1L]
 
+      # O(1) 1-step forward filter update for log score and next-step p_prev
+      flt_1 <- ms_filter(
+        current_fit,
+        newdata = x_next,
+        dep = actual[i],
+        tvtp_newdata = z_next,
+        init_prob = as.numeric(fc$stateProb[1L, ])
+      )
       if (is.finite(actual[i])) {
-        # 1-step-ahead predictive log density at y[t_now]
-        flt_1 <- ms_filter(
-          current_fit,
-          newdata = x_next,
-          dep = actual[i],
-          tvtp_newdata = z_next,
-          init_prob = as.numeric(fc$stateProb[1L, ])
-        )
         log_score[i] <- flt_1$log_ft[1L]
       }
+      p_prev <- as.numeric(flt_1$filtProb[1L, ])
     }
 
     if (isTRUE(benchmark)) {
       y_tr <- y_all[train_idx]
       X_tr <- X_all[train_idx, , drop = FALSE]
-      ok_tr <- is.finite(y_tr)
-      ols <- stats::lm.fit(X_tr[ok_tr, , drop = FALSE], y_tr[ok_tr])
-      beta_ols <- ols$coefficients
-      beta_ols[is.na(beta_ols)] <- 0
-      sig_ols <- sqrt(mean(ols$residuals^2))
-      mu_b <- as.numeric(X_all[t_now, , drop = FALSE] %*% beta_ols)
-      bench_mean[i] <- mu_b
-      bench_sd[i] <- sig_ols
-      bench_var[i] <- mu_b + stats::qnorm(var_level) * sig_ols
-      if (is.finite(actual[i])) {
-        bench_ls[i] <- stats::dnorm(actual[i], mean = mu_b, sd = sig_ols, log = TRUE)
+      f1 <- tryCatch(fit_single_regime_mle(y_tr, X_tr, dist = dist), error = function(e) NULL)
+      if (!is.null(f1)) {
+        mu_b <- as.numeric(X_all[t_now, , drop = FALSE] %*% f1$coef)
+        sig_b <- f1$sigma
+        bdist_b <- base_sym_dist(dist)
+        dp_b <- if (bdist_b == "t") f1$v else if (bdist_b == "GED") f1$K else NULL
+        sk_b <- if (is_skew_dist(dist)) f1$skew else 1
+        coeff_b <- list(sigma = matrix(sig_b, 1L, 1L))
+        if (bdist_b == "t") coeff_b$v <- matrix(dp_b, 1L, 1L)
+        if (bdist_b == "GED") coeff_b$K <- matrix(dp_b, 1L, 1L)
+        if (is_skew_dist(dist)) coeff_b$skew <- matrix(sk_b, 1L, 1L)
+
+        bench_mean[i] <- mu_b
+        bench_sd[i] <- sqrt(regime_innovation_var(coeff_b, dist)[1L])
+        bench_var[i] <- if (dist == "Normal") {
+          mu_b + stats::qnorm(var_level) * sig_b
+        } else {
+          mixture_quantile(var_level, 1, mu_b, sig_b, dist, dp_b, sk_b)
+        }
+        if (is.finite(actual[i])) {
+          bench_ls[i] <- as.numeric(univariate_log_densities_cpp(
+            dep = actual[i],
+            cond_mean = matrix(mu_b, 1L, 1L),
+            sigma = sig_b,
+            dist_param = if (is.null(dp_b)) 0 else dp_b,
+            dist = dist,
+            skew = sk_b
+          )[1L, 1L])
+        }
       }
     }
 
@@ -291,6 +396,8 @@ ms_backtest <- function(formula, data, switching = NULL, tvtp = NULL,
     expected_rate = var_level,
     n_oos = sum(ok)
   )
+
+  es_tests <- es_backtest(actual, var_vec, es_vec, pred_sd, var_level)
 
   err_ms <- actual[ok] - pred_mean[ok]
   metrics <- list(
@@ -345,6 +452,7 @@ ms_backtest <- function(formula, data, switching = NULL, tvtp = NULL,
       forecasts = fc_df,
       metrics = metrics,
       var_tests = var_tests,
+      es_tests = es_tests,
       comparison = comparison,
       window_type = window_type,
       init_window = init_window,
@@ -369,19 +477,25 @@ print.ms_backtest <- function(x, ...) {
     cli::cli_bullets(c(
       "*" = "RMSE: {.val {round(x$metrics$rmse, 4)}} | MAE: {.val {round(x$metrics$mae, 4)}} | Mean Log Score: {.val {round(x$metrics$mean_log_score, 4)}}"
     ))
-    cli::cli_h2("Value-at-Risk Calibration Tests")
+    cli::cli_h2("Value-at-Risk & Expected Shortfall Calibration Tests")
     cli::cli_bullets(c(
       "*" = "Violations: {.val {x$var_tests$n_violations}} / {.val {x$var_tests$n_oos}} ({sprintf('%.2f%%', 100 * x$var_tests$violation_rate)} vs expected {sprintf('%.2f%%', 100 * x$var_tests$expected_rate)})",
       "*" = "Kupiec POF (UC):       LR = {.val {round(x$var_tests$kupiec_lr, 3)}}, p = {.val {round(x$var_tests$kupiec_p, 4)}}",
       "*" = "Christoffersen Indep.: LR = {.val {round(x$var_tests$christoffersen_ind_lr, 3)}}, p = {.val {round(x$var_tests$christoffersen_ind_p, 4)}}",
       "*" = "Christoffersen CC:     LR = {.val {round(x$var_tests$christoffersen_cc_lr, 3)}}, p = {.val {round(x$var_tests$christoffersen_cc_p, 4)}}"
     ))
+    if (!is.null(x$es_tests)) {
+      cli::cli_bullets(c(
+        "*" = "McNeil-Frey ES:        t = {.val {round(x$es_tests$mcneil_frey_t, 3)}}, p = {.val {round(x$es_tests$mcneil_frey_p, 4)}} (mean exc. resid = {.val {round(x$es_tests$mcneil_frey_mean, 4)}})",
+        "*" = "Acerbi-Szekely Z2:     Z2 = {.val {round(x$es_tests$acerbi_szekely_z2, 4)}} (0 = well-calibrated)"
+      ))
+    }
     if (!is.null(x$comparison)) {
-      cli::cli_h2("Comparison vs. Single-Regime (k = 1) Benchmark")
+      cli::cli_h2("Comparison vs. Single-Regime (k = 1, {x$dist}) Benchmark")
       cli::cli_bullets(c(
         "*" = "Benchmark RMSE: {.val {round(x$metrics$bench_rmse, 4)}} (ratio = {.val {round(x$comparison$rmse_ratio, 4)}}) | Mean Log Score: {.val {round(x$metrics$bench_mean_log_score, 4)}}",
-        "*" = "Diebold-Mariano (MSE):       z = {.val {round(x$comparison$dm_stat, 3)}}, p = {.val {round(x$comparison$dm_p, 4)}}",
-        "*" = "Amisano-Giacomini (LogS):    z = {.val {round(x$comparison$ag_stat, 3)}}, p = {.val {round(x$comparison$ag_p, 4)}} (diff = {.val {round(x$comparison$log_score_diff, 4)}})"
+        "*" = "Diebold-Mariano (MSE, HAC/HLN):    t = {.val {round(x$comparison$dm_stat, 3)}}, p = {.val {round(x$comparison$dm_p, 4)}}",
+        "*" = "Amisano-Giacomini (LogS, HAC/HLN): t = {.val {round(x$comparison$ag_stat, 3)}}, p = {.val {round(x$comparison$ag_p, 4)}} (diff = {.val {round(x$comparison$log_score_diff, 4)}})"
       ))
     }
   })

@@ -169,11 +169,28 @@ ms_filter <- function(object, newdata, dep = NULL, tvtp_newdata = NULL,
 
   X_list <- if (!is.list(newdata)) rep(list(as.matrix(newdata)), nEq) else lapply(newdata, as.matrix)
   S_list <- object@sizeModel$S
+  is_t <- identical(object@distrib, "t")
+  has_tvtp <- isTRUE(object@sizeModel$has_tvtp)
+
+  Z_new <- NULL
+  if (has_tvtp) {
+    if (is.null(tvtp_newdata)) {
+      cli::cli_abort("`tvtp_newdata` is required for multivariate TVTP models.")
+    }
+    Z_new <- as.matrix(tvtp_newdata)
+    if (nrow(Z_new) != nr_new) {
+      cli::cli_abort("`nrow(tvtp_newdata)` ({nrow(Z_new)}) must equal `nrow(dep)` ({nr_new}).")
+    }
+    if (ncol(Z_new) != object@sizeModel$n_z) {
+      cli::cli_abort("`ncol(tvtp_newdata)` ({ncol(Z_new)}) must equal `n_z` ({object@sizeModel$n_z}).")
+    }
+  }
 
   cond_means <- array(0, dim = c(nr_new, nEq, k))
+  cond_means_list <- vector("list", k)
   log_lik <- matrix(0, nrow = nr_new, ncol = k)
   for (j in seq_len(k)) {
-    E_j <- matrix(0, nrow = nr_new, ncol = nEq)
+    mu_j <- matrix(0, nrow = nr_new, ncol = nEq)
     for (eq in seq_len(nEq)) {
       s_idx <- which(S_list[[eq]] == 1)
       ns_idx <- which(S_list[[eq]] == 0)
@@ -184,23 +201,44 @@ ms_filter <- function(object, newdata, dep = NULL, tvtp_newdata = NULL,
       if (length(s_idx) > 0L) {
         mu_eq <- mu_eq + as.numeric(X_list[[eq]][, s_idx, drop = FALSE] %*% Coeff$indep_S[[eq]][, j])
       }
-      cond_means[, eq, j] <- mu_eq
-      E_j[, eq] <- Y_new[, eq] - mu_eq
+      mu_j[, eq] <- mu_eq
     }
+    cond_means[, , j] <- mu_j
+    cond_means_list[[j]] <- mu_j
+    E_j <- Y_new - mu_j
     R_chol <- chol(Coeff$covMat[[j]])
-    log_lik[, j] <- mvn_log_density_cpp(E_j, R_chol)
+    log_lik[, j] <- if (is_t) {
+      mvt_log_density_cpp(E_j, R_chol, Coeff$v[1L, j])
+    } else {
+      mvn_log_density_cpp(E_j, R_chol)
+    }
   }
 
-  ip <- if (identical(init_prob, "last")) {
-    as.numeric(Coeff$P %*% last_filt)
+  if (has_tvtp) {
+    gamma_vec <- unlist(lapply(Coeff$tvtp, as.numeric), use.names = FALSE)
+    P_arr <- tvtp_build_P_array(gamma_vec, Z_new, k)
+    ip <- if (identical(init_prob, "last")) {
+      as.numeric(P_arr[, , 1L] %*% last_filt)
+    } else {
+      init_prob
+    }
+    filt <- hamilton_filter_tvtp_cpp(log_lik, P_arr, init_prob = ip)
+    smooth <- kim_smoother_tvtp_cpp(filt$filt_prob, filt$pred_prob, P_arr)
+    vit <- viterbi_tvtp_cpp(log_lik, P_arr, init_prob = ip)
   } else {
-    init_prob
+    ip <- if (identical(init_prob, "last")) {
+      as.numeric(Coeff$P %*% last_filt)
+    } else {
+      init_prob
+    }
+    filt <- hamilton_filter_cpp(log_lik, Coeff$P, init_prob = ip)
+    smooth <- kim_smoother_cpp(filt$filt_prob, filt$pred_prob, Coeff$P)
+    vit <- viterbi_cpp(log_lik, Coeff$P, init_prob = ip)
   }
-  filt <- hamilton_filter_cpp(log_lik, Coeff$P, init_prob = ip)
-  smooth <- kim_smoother_cpp(filt$filt_prob, filt$pred_prob, Coeff$P)
-  vit <- viterbi_cpp(log_lik, Coeff$P, init_prob = ip)
-  filt_mom <- mv_mixture_moments(filt$filt_prob, cond_means, Coeff$covMat, nEq)
-  pred_mom <- mv_mixture_moments(filt$pred_prob, cond_means, Coeff$covMat, nEq)
+
+  v_vec <- if (is_t) as.numeric(Coeff$v) else NULL
+  filt_mom <- mv_mixture_moments(filt$filt_prob, cond_means_list, Coeff$covMat, nEq, v_vec = v_vec)
+  pred_mom <- mv_mixture_moments(filt$pred_prob, cond_means_list, Coeff$covMat, nEq, v_vec = v_vec)
 
   structure(
     list(
@@ -217,7 +255,7 @@ ms_filter <- function(object, newdata, dep = NULL, tvtp_newdata = NULL,
       stateMean = cond_means,
       dep = Y_new,
       k = k,
-      distrib = "MVNormal",
+      distrib = if (is_t) "MVt" else "MVNormal",
       time_index = time_index
     ),
     class = "ms_filter"

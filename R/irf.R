@@ -39,17 +39,30 @@ extract_var_mats <- function(Coeff, S_list, nEq, k, n_lag, has_intercept) {
   list(A = A_list, c = c_list)
 }
 
+# Compute impact matrix B0 for Cholesky or Pesaran-Shin (1998) generalized identification
+compute_impact_matrix <- function(Sigma_j, ortho = TRUE,
+                                  identification = c("cholesky", "generalized")) {
+  identification <- match.arg(identification)
+  nEq <- nrow(Sigma_j)
+  if (!isTRUE(ortho)) {
+    return(diag(nEq))
+  }
+  if (identification == "cholesky") {
+    return(t(chol(Sigma_j)))
+  }
+  # Pesaran & Shin (1998) order-invariant generalized 1-s.d. impact matrix:
+  # column m is Sigma_j %*% e_m / sqrt(Sigma_j[m, m])
+  inv_sd <- 1 / sqrt(pmax(diag(Sigma_j), 1e-16))
+  Sigma_j %*% diag(inv_sd, nrow = nEq, ncol = nEq)
+}
+
 # Compute within-regime IRF array: (n_ahead + 1) x nEq x nEq x k
-compute_regime_irf_core <- function(A_list, cov_list, n_ahead, nEq, k, n_lag, ortho = TRUE) {
+compute_regime_irf_core <- function(A_list, cov_list, n_ahead, nEq, k, n_lag,
+                                    ortho = TRUE, identification = "cholesky") {
   H <- as.integer(n_ahead)
   out <- array(0, dim = c(H + 1L, nEq, nEq, k))
   for (j in seq_len(k)) {
-    Sigma_j <- cov_list[[j]]
-    B0 <- if (isTRUE(ortho)) {
-      t(chol(Sigma_j))
-    } else {
-      diag(nEq)
-    }
+    B0 <- compute_impact_matrix(cov_list[[j]], ortho = ortho, identification = identification)
     Phi <- vector("list", H + 1L)
     Phi[[1L]] <- diag(nEq)
     out[1L, , , j] <- Phi[[1L]] %*% B0
@@ -70,15 +83,14 @@ compute_regime_irf_core <- function(A_list, cov_list, n_ahead, nEq, k, n_lag, or
 
 # Compute state-switching Generalized IRF via common-random-numbers Monte Carlo
 compute_girf_core <- function(A_list, c_list, cov_list, P, n_ahead, nEq, k, n_lag,
-                              ortho = TRUE, n_sim = 500L) {
+                              ortho = TRUE, identification = "cholesky", n_sim = 500L) {
   H <- as.integer(n_ahead)
   n_sim <- as.integer(n_sim)
   out <- array(0, dim = c(H + 1L, nEq, nEq, k))
 
   B0_list <- lapply(seq_len(k), function(j) {
-    if (isTRUE(ortho)) t(chol(cov_list[[j]])) else diag(nEq)
+    compute_impact_matrix(cov_list[[j]], ortho = ortho, identification = identification)
   })
-  R_list <- lapply(seq_len(k), function(j) chol(cov_list[[j]]))
 
   for (j0 in seq_len(k)) {
     # Draw state paths starting from S_0 = j0 (n_sim x (H + 1))
@@ -145,9 +157,13 @@ compute_girf_core <- function(A_list, c_list, cov_list, P, n_ahead, nEq, k, n_la
 #'
 #' @param object A fitted [MS_MV_Model] or [MS_Model] produced by [ms_var_fit()].
 #' @param n_ahead Non-negative integer forecast horizon (default `12L`).
-#' @param ortho Logical; if `TRUE` (default), apply lower-triangular Cholesky
-#'   orthogonalization (1-standard-deviation structural shocks). If `FALSE`,
-#'   compute responses to 1-unit reduced-form shocks.
+#' @param ortho Logical; if `TRUE` (default), apply shock orthogonalization /
+#'   scaling according to `identification` (1-standard-deviation shocks). If
+#'   `FALSE`, compute responses to 1-unit reduced-form shocks.
+#' @param identification Character: `"cholesky"` (default, lower-triangular
+#'   Cholesky orthogonalization) or `"generalized"` (Pesaran & Shin 1998
+#'   order-invariant generalized impulse responses). Only used when
+#'   `ortho = TRUE`.
 #' @param type Character: `"regime"` (default, conditional on staying in regime
 #'   `j`) or `"generalized"` (Monte Carlo state-switching GIRF).
 #' @param n_boot Non-negative integer number of Krinsky-Robb asymptotic
@@ -162,7 +178,7 @@ compute_girf_core <- function(A_list, c_list, cov_list, P, n_ahead, nEq, k, n_la
 #'     `[horizon, response, impulse, regime]`.
 #'   - `lower`, `upper`: 4D arrays of confidence bounds (or `NULL` if `n_boot == 0`).
 #'   - `horizons`: integer vector `0:n_ahead`.
-#'   - `type`, `ortho`, `ci`, `n_boot`, `eq_names`, `k`.
+#'   - `type`, `ortho`, `identification`, `ci`, `n_boot`, `eq_names`, `k`.
 #' @export
 #' @examples
 #' data(us_macro)
@@ -175,6 +191,7 @@ compute_girf_core <- function(A_list, c_list, cov_list, P, n_ahead, nEq, k, n_la
 #' print(irf)
 ms_irf <- function(object, n_ahead = 12L, ortho = TRUE,
                    type = c("regime", "generalized"),
+                   identification = c("cholesky", "generalized"),
                    n_boot = 0L, ci = 0.95, n_sim = 500L, seed = NULL) {
   is_mv <- S7::S7_inherits(object, MS_MV_Model)
   is_uni <- S7::S7_inherits(object, MS_Model)
@@ -189,6 +206,7 @@ ms_irf <- function(object, n_ahead = 12L, ortho = TRUE,
   }
 
   type <- match.arg(type)
+  identification <- match.arg(identification)
   n_ahead <- as.integer(n_ahead)
   n_boot <- as.integer(n_boot)
   if (n_ahead < 0L) cli::cli_abort("`n_ahead` must be >= 0.")
@@ -232,9 +250,15 @@ ms_irf <- function(object, n_ahead = 12L, ortho = TRUE,
   mats <- extract_var_mats(object@Coeff, S_list, nEq, k, n_lag, has_int)
   eval_irf <- function(A_l, c_l, cov_l, P_m) {
     if (type == "regime") {
-      compute_regime_irf_core(A_l, cov_l, n_ahead, nEq, k, n_lag, ortho = ortho)
+      compute_regime_irf_core(
+        A_l, cov_l, n_ahead, nEq, k, n_lag,
+        ortho = ortho, identification = identification
+      )
     } else {
-      compute_girf_core(A_l, c_l, cov_l, P_m, n_ahead, nEq, k, n_lag, ortho = ortho, n_sim = n_sim)
+      compute_girf_core(
+        A_l, c_l, cov_l, P_m, n_ahead, nEq, k, n_lag,
+        ortho = ortho, identification = identification, n_sim = n_sim
+      )
     }
   }
 
@@ -319,6 +343,7 @@ ms_irf <- function(object, n_ahead = 12L, ortho = TRUE,
       horizons = 0:n_ahead,
       type = type,
       ortho = isTRUE(ortho),
+      identification = identification,
       ci = ci,
       n_boot = n_boot,
       eq_names = eq_names,
@@ -330,10 +355,11 @@ ms_irf <- function(object, n_ahead = 12L, ortho = TRUE,
 
 #' @export
 print.ms_irf <- function(x, ...) {
+  id_lbl <- if (!is.null(x$identification)) x$identification else "cholesky"
   lines <- cli::cli_fmt({
     cli::cli_h1("Regime-Dependent Impulse Response Functions ({.cls ms_irf})")
     cli::cli_bullets(c(
-      "*" = "Type: {.val {x$type}} | Orthogonalized: {.val {x$ortho}} | Horizon: {.val {max(x$horizons)}}",
+      "*" = "Type: {.val {x$type}} | Identification: {.val {id_lbl}} | Orthogonalized: {.val {x$ortho}} | Horizon: {.val {max(x$horizons)}}",
       "*" = "Regimes: {.val {x$k}} | Equations: {.val {paste(x$eq_names, collapse = ', ')}}"
     ))
     if (!is.null(x$lower)) {
@@ -419,6 +445,208 @@ autoplot.ms_irf <- function(object, ...) {
     ggplot2::labs(
       title = sprintf("Regime-Dependent Impulse Responses (%s)", object$type),
       x = "Horizon", y = "Response", colour = "Regime", fill = "Regime"
+    ) +
+    ggplot2::theme_minimal()
+}
+
+#' Regime-Dependent Forecast Error Variance Decomposition (MS-VAR / MS-AR)
+#'
+#' Computes within-regime Forecast Error Variance Decompositions (FEVDs) for a
+#' fitted MS-VAR ([MS_MV_Model]) or MS-AR ([MS_Model]) produced by
+#' [ms_var_fit()]. Supports both lower-triangular Cholesky orthogonalization
+#' (`identification = "cholesky"`) and order-invariant Pesaran & Shin (1998)
+#' generalized variance decompositions (`identification = "generalized"`,
+#' normalized so rows sum to 1 across shocks at each horizon).
+#'
+#' @param object A fitted [MS_MV_Model] or [MS_Model] produced by [ms_var_fit()].
+#' @param n_ahead Positive integer maximum forecast horizon (default `12L`).
+#' @param identification Character: `"cholesky"` (default) or `"generalized"`
+#'   (Pesaran & Shin 1998 order-invariant generalized FEVD).
+#'
+#' @return An S3 list of class `"ms_fevd"` containing:
+#'   - `fevd`: 4D numeric array `n_ahead x nEq x nEq x k` indexed by
+#'     `[horizon, response, shock, regime]`, where entries sum to 1 across
+#'     `shock` for every `(horizon, response, regime)`.
+#'   - `horizons`: integer vector `1:n_ahead`.
+#'   - `identification`, `eq_names`, `k`.
+#' @export
+#' @examples
+#' data(us_macro)
+#' Y <- cbind(
+#'   gdp_growth = diff(log(us_macro$gdp)) * 100,
+#'   du = diff(us_macro$unrate)
+#' )
+#' fit <- ms_var_fit(Y[1:120, ], n_lag = 1, k = 2, diag_cov = FALSE)
+#' fv <- ms_fevd(fit, n_ahead = 8, identification = "generalized")
+#' print(fv)
+ms_fevd <- function(object, n_ahead = 12L,
+                    identification = c("cholesky", "generalized")) {
+  is_mv <- S7::S7_inherits(object, MS_MV_Model)
+  is_uni <- S7::S7_inherits(object, MS_Model)
+  if (!is_mv && !is_uni) {
+    cli::cli_abort("`object` must be an {.cls MS_MV_Model} or {.cls MS_Model} fitted by {.fn ms_var_fit}.")
+  }
+  if (!isTRUE(object@sizeModel$is_var) || is.null(object@sizeModel$n_lag)) {
+    cli::cli_abort("`object` must be an MS-AR or MS-VAR model fitted via {.fn ms_var_fit}.")
+  }
+  if (is_uni && identical(object@sizeModel$ar_type, "MSM")) {
+    cli::cli_abort("{.fn ms_fevd} is currently supported for MSI/MSA MS-AR and MS-VAR models.")
+  }
+
+  identification <- match.arg(identification)
+  H <- as.integer(n_ahead)
+  if (is.na(H) || H < 1L) {
+    cli::cli_abort("`n_ahead` must be a positive integer >= 1.")
+  }
+
+  k <- as.integer(object@k)
+  n_lag <- as.integer(object@sizeModel$n_lag)
+  has_int <- isTRUE(object@sizeModel$intercept)
+
+  if (is_mv) {
+    nEq <- as.integer(object@nEq)
+    eq_names <- if (!is.null(object@sizeModel$eq_names)) object@sizeModel$eq_names else sprintf("Eq%d", seq_len(nEq))
+    S_list <- object@sizeModel$S
+    cov_list <- object@Coeff$covMat
+  } else {
+    nEq <- 1L
+    eq_names <- "y"
+    S_list <- list(object@sizeModel$S)
+    cov_list <- lapply(seq_len(k), function(j) matrix(object@Coeff$sigma[1L, j]^2, 1L, 1L))
+  }
+
+  mats <- extract_var_mats(object@Coeff, S_list, nEq, k, n_lag, has_int)
+  fevd_arr <- array(0, dim = c(H, nEq, nEq, k))
+
+  for (j in seq_len(k)) {
+    Sigma_j <- cov_list[[j]]
+    B0_j <- compute_impact_matrix(Sigma_j, ortho = TRUE, identification = identification)
+    Phi <- vector("list", H)
+    Phi[[1L]] <- diag(nEq)
+    if (H >= 2L) {
+      for (s in 2:H) {
+        acc <- matrix(0, nrow = nEq, ncol = nEq)
+        max_l <- min(s - 1L, n_lag)
+        for (l in seq_len(max_l)) {
+          acc <- acc + mats$A[[j]][[l]] %*% Phi[[s - l]]
+        }
+        Phi[[s]] <- acc
+      }
+    }
+
+    mse_acc <- matrix(0, nrow = nEq, ncol = nEq)
+    num_acc <- matrix(0, nrow = nEq, ncol = nEq)
+    for (h in seq_len(H)) {
+      Phi_s <- Phi[[h]]
+      mse_acc <- mse_acc + Phi_s %*% Sigma_j %*% t(Phi_s)
+      Theta_s <- Phi_s %*% B0_j
+      num_acc <- num_acc + Theta_s^2
+      tot_var <- pmax(diag(mse_acc), 1e-16)
+      shares <- num_acc / tot_var
+      # Normalize rows to sum to 1 (exact identity for Cholesky; Pesaran-Shin / Diebold-Yilmaz for generalized)
+      row_sums <- pmax(rowSums(shares), 1e-16)
+      fevd_arr[h, , , j] <- shares / row_sums
+    }
+  }
+
+  dimnames(fevd_arr) <- list(
+    horizon = as.character(seq_len(H)),
+    response = eq_names,
+    shock = eq_names,
+    regime = sprintf("Regime %d", seq_len(k))
+  )
+
+  structure(
+    list(
+      fevd = fevd_arr,
+      horizons = seq_len(H),
+      identification = identification,
+      eq_names = eq_names,
+      k = k
+    ),
+    class = "ms_fevd"
+  )
+}
+
+#' @export
+print.ms_fevd <- function(x, horizon = max(x$horizons), ...) {
+  h_idx <- which(x$horizons == horizon)
+  if (length(h_idx) == 0L) h_idx <- length(x$horizons)
+  h_lbl <- x$horizons[h_idx[1L]]
+  lines <- cli::cli_fmt({
+    cli::cli_h1("Regime-Dependent Forecast Error Variance Decomposition ({.cls ms_fevd})")
+    cli::cli_bullets(c(
+      "*" = "Identification: {.val {x$identification}} | Max Horizon: {.val {max(x$horizons)}}",
+      "*" = "Regimes: {.val {x$k}} | Equations: {.val {paste(x$eq_names, collapse = ', ')}}"
+    ))
+    cli::cli_h2("Variance Shares at Horizon h = {h_lbl} (Rows = Response, Cols = Shock)")
+    for (j in seq_len(x$k)) {
+      cli::cli_text("{.strong Regime {j}}:")
+      mat <- round(x$fevd[h_idx[1L], , , j], 4)
+      if (!is.matrix(mat)) {
+        mat <- matrix(mat, nrow = length(x$eq_names), dimnames = list(x$eq_names, x$eq_names))
+      }
+      cli::cli_verbatim(utils::capture.output(print(mat)))
+    }
+  })
+  cli::cat_line(lines)
+  invisible(x)
+}
+
+#' @export
+plot.ms_fevd <- function(x, response = x$eq_names[1L], regime = 1L, ...) {
+  j <- as.integer(regime)
+  mat <- t(x$fevd[, response, , j])
+  if (!is.matrix(mat)) {
+    mat <- matrix(mat, nrow = length(x$eq_names), dimnames = list(x$eq_names, as.character(x$horizons)))
+  }
+  cols <- ms_state_colors(length(x$eq_names))
+  graphics::barplot(
+    mat,
+    col = cols,
+    xlab = "Horizon",
+    ylab = "Variance Share",
+    main = sprintf("FEVD of %s (Regime %d, %s)", response, j, x$identification),
+    legend.text = x$eq_names,
+    ...
+  )
+  invisible(x)
+}
+
+#' @exportS3Method ggplot2::autoplot
+autoplot.ms_fevd <- function(object, ...) {
+  if (!requireNamespace("ggplot2", quietly = TRUE)) {
+    cli::cli_abort("Package {.pkg ggplot2} is required for {.fn autoplot}.")
+  }
+  rows <- list()
+  idx <- 1L
+  for (j in seq_len(object$k)) {
+    for (resp in object$eq_names) {
+      for (shk in object$eq_names) {
+        rows[[idx]] <- data.frame(
+          horizon = object$horizons,
+          response = resp,
+          shock = shk,
+          regime = sprintf("Regime %d", j),
+          share = as.numeric(object$fevd[, resp, shk, j]),
+          stringsAsFactors = FALSE
+        )
+        idx <- idx + 1L
+      }
+    }
+  }
+  df <- do.call(rbind, rows)
+  df$regime <- factor(df$regime, levels = sprintf("Regime %d", seq_len(object$k)))
+  df$shock <- factor(df$shock, levels = object$eq_names)
+
+  horizon <- share <- shock <- NULL
+  ggplot2::ggplot(df, ggplot2::aes(x = horizon, y = share, fill = shock)) +
+    ggplot2::geom_col(position = "stack", width = 0.85) +
+    ggplot2::facet_grid(response ~ regime) +
+    ggplot2::scale_fill_manual(values = ms_state_colors(length(object$eq_names))) +
+    ggplot2::labs(
+      title = sprintf("Regime-Dependent FEVD (%s)", object$identification),
+      x = "Horizon", y = "Variance Share", fill = "Shock"
     ) +
     ggplot2::theme_minimal()
 }
