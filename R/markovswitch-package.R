@@ -16,6 +16,8 @@
   S7::methods_register()
 }
 
+utils::globalVariables("density")
+
 #' Sample Dependent Variable Time Series
 #'
 #' A simulated numeric vector of length 1000 representing a dependent time series
