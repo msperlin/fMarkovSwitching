@@ -73,7 +73,12 @@ tvtp_build_P_array <- function(gamma_vec, Z, k) {
       pos <- pos + n_z
       eta[, i] <- pmin(pmax(as.numeric(Z %*% g_ij), -20), 20)
     }
-    m <- apply(eta, 1L, max)
+    m <- eta[, 1L]
+    if (k > 1L) {
+      for (i in 2:k) {
+        m <- pmax(m, eta[, i])
+      }
+    }
     ex <- exp(eta - m)
     probs <- ex / rowSums(ex) # nr x k
     for (i in seq_len(k)) {
@@ -590,7 +595,7 @@ compute_log_densities <- function(dep, indep_S, indep_nS, Coeff, k, dist) {
 #' @keywords internal
 ms_loglik <- function(param, dep, indep_S, indep_nS, k, S,
                       dist = c("Normal", "t", "GED", "sNormal", "st", "sGED"),
-                      type = c("optim", "filtering"),
+                      type = c("optim", "filtering", "log_ft"),
                       init_prob = "ergodic",
                       tvtp_indep = NULL) {
   dist <- match.arg(dist)
@@ -623,6 +628,9 @@ ms_loglik <- function(param, dep, indep_S, indep_nS, k, S,
     if (type == "optim") {
       return(filt$ll)
     }
+    if (type == "log_ft") {
+      return(filt$log_ft)
+    }
     Coeff$P_t <- P_arr
     Coeff$P <- apply(P_arr, c(1L, 2L), mean)
     Coeff$tvtp <- tvtp_gamma_to_list(Coeff$tvtp_gamma, n_z, k, colnames(tvtp_indep))
@@ -631,6 +639,9 @@ ms_loglik <- function(param, dep, indep_S, indep_nS, k, S,
     filt <- hamilton_filter_cpp(dens$log_lik, Coeff$P, init_prob = init_prob)
     if (type == "optim") {
       return(filt$ll)
+    }
+    if (type == "log_ft") {
+      return(filt$log_ft)
     }
   }
 
