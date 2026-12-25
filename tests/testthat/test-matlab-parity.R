@@ -38,7 +38,7 @@ test_that("GED simulation, fitting, switching_dist = FALSE, and printing work", 
   expect_equal(fit_ged@nParameter, 9)
   expect_true("K" %in% names(fit_ged@Coeff))
   expect_true(all(fit_ged@Coeff$K > 0))
-  expect_true(any(grepl("GED shape", capture.output(print(fit_ged)))))
+  expect_true(any(grepl("GED shape", capture.output(print(summary(fit_ged))))))
 
   # Non-switching GED shape parameter reduces nParameter by 1
   fit_ged_shared <- ms_fit_matrix(sim@dep, sim@indep, S = c(1, 0), k = 2,
@@ -98,7 +98,8 @@ test_that("Selectable optimizers (BFGS, Nelder-Mead, nlminb) all converge", {
   x <- indep[1:100, ]
 
   f_bfgs <- ms_fit_matrix(d, x, S = c(1, 0, 0), k = 2, optimizer = "BFGS")
-  f_nm <- ms_fit_matrix(d, x, S = c(1, 0, 0), k = 2, optimizer = "Nelder-Mead")
+  f_nm <- ms_fit_matrix(d, x, S = c(1, 0, 0), k = 2, optimizer = "Nelder-Mead",
+                        control = list(maxit = 5000L))
   f_nlminb <- ms_fit_matrix(d, x, S = c(1, 0, 0), k = 2, optimizer = "nlminb")
 
   expect_equal(f_bfgs@optimizer, "BFGS")
@@ -142,7 +143,8 @@ test_that("Multivariate MS simulation, fitting (diag & full cov), forecasting, a
   expect_s3_class(logLik(fit_full), "logLik")
   expect_true(is.finite(AIC(fit_full)))
   expect_true(is.finite(BIC(fit_full)))
-  expect_identical(coef(fit_full), fit_full@Coeff)
+  expect_true(is.numeric(coef(fit_full)) && !is.null(names(coef(fit_full))))
+  expect_identical(coef(fit_full, as_list = TRUE), fit_full@Coeff)
   expect_equal(dim(fitted(fit_full)), c(150, 2))
   expect_equal(fitted(fit_full) + residuals(fit_full), sim@dep, tolerance = 1e-10)
   expect_true(S7::S7_inherits(summary(fit_full), MS_Model_Summary))

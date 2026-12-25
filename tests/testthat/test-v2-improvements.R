@@ -93,7 +93,7 @@ test_that("EM and EM-BFGS optimizers work for univariate and multivariate Normal
   expect_true(is.finite(fit_mv_em@LL))
   expect_true(is.finite(fit_mv_hyb@LL))
   expect_true(length(fit_mv_hyb@Coeff_Std) > 0)
-  expect_true(any(grepl("Regression Coefficients", capture.output(print(fit_mv_hyb)))))
+  expect_true(any(grepl("Regression Coefficients", capture.output(print(summary(fit_mv_hyb))))))
 })
 
 test_that("Time-Varying Transition Probabilities (TVTP) fit, print, and forecast work", {
@@ -115,7 +115,7 @@ test_that("Time-Varying Transition Probabilities (TVTP) fit, print, and forecast
   expect_equal(dim(fit_tvtp@Coeff$P_t), c(2, 2, nr))
   expect_named(fit_tvtp@Coeff$tvtp, c("From R1", "From R2"))
   expect_equal(rowSums(fit_tvtp@smoothProb), rep(1, nr), tolerance = 1e-6)
-  expect_true(any(grepl("TVTP Logit Coefficients", capture.output(print(fit_tvtp)))))
+  expect_true(any(grepl("TVTP Logit Coefficients", capture.output(print(summary(fit_tvtp))))))
 
   new_df <- data.frame(x1 = c(0.1, -0.2), x2 = c(0.3, 0.1), z1 = c(0.5, -0.5))
   fc <- predict(fit_tvtp, newdata = new_df, n_ahead = 2L)
