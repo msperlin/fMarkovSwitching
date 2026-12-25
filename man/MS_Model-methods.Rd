@@ -6,6 +6,20 @@
 \arguments{
 \item{x, object}{An \link{MS_Model} object.}
 
+\item{as_list}{Logical for \code{coef()}: if \code{FALSE} (default), returns a named
+numeric vector of estimated parameters matching \code{confint()} and \code{vcov()};
+if \code{TRUE}, returns the structured parameter list \code{object@Coeff} (equivalent
+to \code{\link[=ms_params]{ms_params()}}).}
+
+\item{space}{Character for \code{vcov()}: \code{"constrained"} (default) returns the
+named Delta-method variance-covariance matrix in the parameter space of
+\code{coef()}; \code{"unconstrained"} returns the raw optimizer covariance matrix
+\code{object@vcov}.}
+
+\item{parm}{Optional character or integer subset of parameters for \code{confint()}.}
+
+\item{level}{Confidence level for \code{confint()} (default \code{0.95}).}
+
 \item{newdata}{Optional matrix or data frame of new explanatory variables for
 \code{predict()}. May be omitted for MS-AR models fitted with \code{\link[=ms_var_fit]{ms_var_fit()}}.}
 
@@ -13,27 +27,79 @@
 
 \item{type}{For \code{fitted()}: \code{"filtered"} (default), \code{"predicted"} (1-step-ahead),
 or \code{"smoothed"}. For \code{residuals()}: \code{"response"} (default), \code{"predicted"},
-or \code{"standardized"}. For \code{autoplot()}: \code{"smooth"} or \code{"filtered"}.}
+or \code{"standardized"}. For \code{autoplot()}: \code{"smooth"} (default), \code{"filtered"},
+or \code{"regimes"} (series with shaded high-probability regime bands).}
+
+\item{regime}{Integer regime index to shade when \code{autoplot(..., type = "regimes")}
+(default \code{1L}).}
+
+\item{threshold}{Probability threshold in \verb{(0, 1)} used to shade regime spans
+when \code{autoplot(..., type = "regimes")} (default \code{0.5}).}
+
+\item{which}{Integer vector of plot panels for base \code{plot()} (subset of
+\code{1:4}: \code{1} = filtered probabilities, \code{2} = smoothed probabilities,
+\code{3} = conditional mean, \code{4} = conditional standard deviation).}
+
+\item{conf.int}{Logical for \code{generics::tidy()}: include Wald confidence
+intervals? Default \code{FALSE}.}
+
+\item{conf.level}{Confidence level for \code{generics::tidy(..., conf.int = TRUE)}
+(default \code{0.95}).}
+
+\item{include_P}{Logical for \code{generics::tidy()}: include transition
+probabilities \code{P[i|j]}? Default \code{FALSE}.}
+
+\item{include_tvtp}{Logical for \code{generics::tidy()}: include TVTP logit
+coefficients (when present)? Default \code{FALSE}.}
+
+\item{formula.}{Optional updated formula for \code{update()}.}
+
+\item{evaluate}{Logical for \code{update()}: evaluate the updated call (\code{TRUE},
+default) or return the unevaluated call (\code{FALSE}).}
+
+\item{nsim}{Integer number of simulated series for \code{simulate()} (default \code{1}).}
+
+\item{seed}{Optional integer random seed for \code{simulate()}.}
 
 \item{...}{Additional arguments passed to underlying methods (e.g.
-\code{\link[=ms_forecast]{ms_forecast()}}).}
+\code{\link[=ms_forecast]{ms_forecast()}} or \code{anova()}).}
 }
 \value{
 \itemize{
 \item \code{print()} and \code{plot()} return \code{x} invisibly.
-\item \code{summary()} returns an \link{MS_Model_Summary} object.
-\item \code{coef()} returns a named numeric vector of estimated parameters.
-\item \code{vcov()} returns the variance-covariance matrix of estimated parameters.
+\item \code{summary()} returns an \link{MS_Model_Summary} object (whose \code{print()} displays
+the full parameter inference table).
+\item \code{dim()} returns a named numeric vector \code{c(nr, nParameter, k)}.
+\item \code{coef()} returns a named numeric vector (or structured list if \code{as_list = TRUE}).
+\item \code{vcov()} returns a named variance-covariance matrix (or \code{NULL} if unavailable).
 \item \code{confint()} returns a numeric matrix with lower and upper confidence limits.
+\item \code{sigma()} returns a named numeric vector of regime scale parameters.
+\item \code{formula()} and \code{terms()} return the model formula / \code{terms} object (or \code{NULL}).
+\item \code{update()} re-fits the model with modified arguments (or returns the call).
+\item \code{anova()} returns an \code{"anova"} data frame comparing nested models.
+\item \code{simulate()} returns a data frame of \code{nsim} simulated response series.
 \item \code{logLik()} returns an object of class \code{"logLik"}.
 \item \code{AIC()}, \code{BIC()}, and \code{nobs()} return numeric/integer scalars.
 \item \code{fitted()} and \code{residuals()} return numeric vectors.
-\item \code{predict()} returns the forecast list from \code{\link[=ms_forecast]{ms_forecast()}}.
+\item \code{predict()} returns an \code{"ms_forecast"} object from \code{\link[=ms_forecast]{ms_forecast()}}.
 \item \code{autoplot()} returns a \code{ggplot2} object.
 \item \code{tidy()}, \code{glance()}, and \code{augment()} return data frames.
 }
 }
 \description{
 Standard S7 methods for printing, summarizing, extracting model quantities,
-predicting, plotting, and tidying fitted \link{MS_Model} objects.
+predicting, updating, simulating, comparing, plotting, and tidying fitted
+\link{MS_Model} objects.
+}
+\examples{
+data(sp500_monthly)
+fit <- ms_fit(ret ~ 1, data = sp500_monthly[1:120, ], k = 2, sort_regimes = "sigma")
+print(fit)
+summary(fit)
+coef(fit)
+confint(fit)
+}
+\seealso{
+\code{\link[=ms_fit]{ms_fit()}}, \link{MS_Model}, \code{\link[=ms_params]{ms_params()}}, \code{\link[=ms_probs]{ms_probs()}},
+\code{\link[=ms_transition]{ms_transition()}}, \code{\link[=ms_durations]{ms_durations()}}, \code{\link[=ms_forecast]{ms_forecast()}}
 }

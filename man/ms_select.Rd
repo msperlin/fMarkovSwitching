@@ -27,7 +27,8 @@ ms_select(
 \item{k}{Integer vector of candidate regime counts (default \code{1:3}).}
 
 \item{dist}{Character vector of candidate error distributions (default
-\code{c("Normal", "t")}).}
+\code{c("Normal", "t")}). Supports \code{"Normal"}, \code{"t"}, \code{"GED"}, \code{"sNormal"},
+\code{"st"}, and \code{"sGED"}.}
 
 \item{criterion}{Ranking criterion used to select \verb{$best}: \code{"BIC"}
 (default), \code{"ICL"}, \code{"AIC"}, or \code{"HQIC"}.}
@@ -47,9 +48,9 @@ An S3 list of class \code{"ms_select"} with:
 \description{
 Fits a grid of candidate models across numbers of regimes \code{k} (including the
 single-regime \code{k = 1} baseline) and error distributions (\code{"Normal"}, \code{"t"},
-\code{"GED"}), and ranks them by information criteria: AIC, BIC, HQIC
-(Hannan-Quinn), and ICL (Integrated Completed Likelihood, which penalizes
-BIC by the smoothed classification entropy).
+\code{"GED"}, \code{"sNormal"}, \code{"st"}, \code{"sGED"}), and ranks them by information
+criteria: AIC, BIC, HQIC (Hannan-Quinn), and ICL (Integrated Completed
+Likelihood, which penalizes BIC by the smoothed classification entropy).
 }
 \examples{
 data(dep)

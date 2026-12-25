@@ -18,6 +18,7 @@ ms_fit_matrix(
   std_method = c("hessian", "opg", "sandwich"),
   optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
   n_starts = 1L,
+  start = NULL,
   sort_regimes = FALSE,
   time_index = NULL,
   parallel = FALSE,
@@ -35,18 +36,20 @@ for switching variables and \code{0} for non-switching variables.}
 
 \item{k}{Integer number of regimes (\verb{>= 2}).}
 
-\item{dist}{Error distribution: \code{"Normal"}, \code{"t"}, or \code{"GED"}.}
+\item{dist}{Error distribution: \code{"Normal"}, \code{"t"}, \code{"GED"}, \code{"sNormal"},
+\code{"st"}, or \code{"sGED"}.}
 
 \item{switching_sigma}{Logical; should the error standard deviation \code{sigma}
 switch across regimes? Default \code{TRUE}. Set to \code{FALSE} for homoskedastic
 regimes (e.g., Hamilton 1989).}
 
-\item{switching_dist}{Logical; for \code{"t"} and \code{"GED"}, should the tail/shape
-parameter (\code{v} or \code{K}) switch across regimes? Default \code{TRUE}.}
+\item{switching_dist}{Logical; for \code{"t"}, \code{"GED"}, \code{"sNormal"}, \code{"st"}, and
+\code{"sGED"}, should the tail/shape and skewness parameters (\code{v}, \code{K}, \code{skew})
+switch across regimes? Default \code{TRUE}.}
 
 \item{const_coeff}{Optional named list of fixed parameter constraints
-(\code{indep_nS}, \code{indep_S}, \code{sigma}, \code{v}, \code{K}, \code{P}) where \code{NA} entries are
-estimated and numeric entries are held fixed.}
+(\code{indep_nS}, \code{indep_S}, \code{sigma}, \code{v}, \code{K}, \code{skew}, \code{P}) where \code{NA} entries
+are estimated and numeric entries are held fixed.}
 
 \item{tvtp_indep}{Optional numeric matrix (\verb{nr x n_z}) of covariates driving
 Time-Varying Transition Probabilities (TVTP) via a multinomial logit link.}
@@ -65,6 +68,10 @@ or \code{"EM-BFGS"} (EM warm-start followed by BFGS polish).}
 
 \item{n_starts}{Integer number of optimization starting points (default \code{1L}).}
 
+\item{start}{Optional warm-start specification: either a previously fitted
+\link{MS_Model} object or an unconstrained numeric parameter vector of length
+\code{n_free}.}
+
 \item{sort_regimes}{Optional regime ordering after estimation: \code{FALSE}
 (default, keep optimizer order), or one of \code{"sigma"}, \code{"indep_S"},
 \code{"duration"} (see \code{\link[=ms_order_regimes]{ms_order_regimes()}}).}
@@ -74,7 +81,8 @@ timestamps (\code{Date}, \code{POSIXt}, or numeric). Automatically extracted whe
 \code{dep} is a \code{ts}, \code{zoo}, or \code{xts} object.}
 
 \item{parallel}{Logical; run multi-start optimization in parallel on Unix
-systems when \code{n_starts > 1}? Default \code{FALSE}.}
+systems when \code{n_starts > 1} (capped at 2 cores per CRAN policy)? Default
+\code{FALSE}.}
 
 \item{progress}{Logical; display a \code{cli} progress bar during multi-start
 optimization? Default \code{FALSE}.}

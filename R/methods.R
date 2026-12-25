@@ -2265,35 +2265,6 @@ S7::method(update, MS_MV_Model) <- function(object, ..., evaluate = TRUE) {
   ms_update_impl(object = object, ..., evaluate = evaluate, envir = parent.frame())
 }
 
-ms_draw_univariate_innov <- function(n, dist, sigma_val, dparam_val = NULL, skew_val = 1) {
-  base_dist <- sub("^s", "", dist)
-  is_skew <- startsWith(dist, "s")
-  if (!is_skew) {
-    if (base_dist == "Normal") {
-      return(stats::rnorm(n, mean = 0, sd = sigma_val))
-    } else if (base_dist == "t") {
-      return(stats::rt(n, df = dparam_val) * sigma_val)
-    } else {
-      u <- stats::rgamma(n, shape = dparam_val, rate = 0.5)
-      sgn <- ifelse(stats::runif(n) < 0.5, -1, 1)
-      return(sgn * (u^dparam_val) * sigma_val)
-    }
-  }
-  # Fernandez-Steel skewed draw with skewness xi = skew_val > 0
-  xi <- skew_val
-  p_pos <- xi^2 / (1 + xi^2)
-  u_side <- stats::runif(n)
-  z_abs <- if (base_dist == "Normal") {
-    abs(stats::rnorm(n))
-  } else if (base_dist == "t") {
-    abs(stats::rt(n, df = dparam_val))
-  } else {
-    (stats::rgamma(n, shape = dparam_val, rate = 0.5))^dparam_val
-  }
-  z <- ifelse(u_side < p_pos, xi * z_abs, -z_abs / xi)
-  z * sigma_val
-}
-
 S7::method(simulate, MS_Model) <- function(object, nsim = 1, seed = NULL, ...) {
   if (!exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
     stats::runif(1)

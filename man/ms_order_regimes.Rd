@@ -31,7 +31,8 @@ A modified \link{MS_Model} or \link{MS_MV_Model} with permuted regime labels.
 }
 \description{
 Permutes regime labels consistently across all probabilities, coefficients,
-standard errors, and expected durations to resolve label switching.
+standard errors, parameter vectors, covariance matrices, TVTP logits, and
+expected durations to resolve label switching.
 }
 \examples{
 data(dep)

@@ -18,6 +18,7 @@ ms_fit(
   std_method = c("hessian", "opg", "sandwich"),
   optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
   n_starts = 1L,
+  start = NULL,
   sort_regimes = FALSE,
   time_index = NULL,
   parallel = FALSE,
@@ -40,15 +41,16 @@ covariates for Time-Varying Transition Probabilities (TVTP).}
 
 \item{k}{Integer number of regimes (\verb{>= 2}).}
 
-\item{dist}{Error distribution: \code{"Normal"}, \code{"t"}, or \code{"GED"}.}
+\item{dist}{Error distribution: \code{"Normal"}, \code{"t"}, \code{"GED"}, \code{"sNormal"},
+\code{"st"}, or \code{"sGED"}.}
 
 \item{switching_sigma}{Logical; should \code{sigma} switch across regimes? Default \code{TRUE}.}
 
-\item{switching_dist}{Logical; should \code{v} / \code{K} switch across regimes? Default \code{TRUE}.}
+\item{switching_dist}{Logical; should \code{v} / \code{K} / \code{skew} switch across regimes? Default \code{TRUE}.}
 
 \item{const_coeff}{Optional named list of fixed parameter constraints
-(\code{indep_nS}, \code{indep_S}, \code{sigma}, \code{v}, \code{K}, \code{P}) where \code{NA} entries are
-estimated and numeric entries are held fixed.}
+(\code{indep_nS}, \code{indep_S}, \code{sigma}, \code{v}, \code{K}, \code{skew}, \code{P}) where \code{NA} entries
+are estimated and numeric entries are held fixed.}
 
 \item{init_prob}{Initial state probability specification (\code{"ergodic"}, \code{"uniform"},
 \code{"first"}, or numeric vector of length \code{k}).}
@@ -60,13 +62,18 @@ estimated and numeric entries are held fixed.}
 
 \item{n_starts}{Integer number of optimization starting points (default \code{1L}).}
 
+\item{start}{Optional warm-start specification: either a previously fitted
+\link{MS_Model} object or an unconstrained numeric parameter vector of length
+\code{n_free}.}
+
 \item{sort_regimes}{Optional regime ordering (\code{FALSE}, \code{TRUE}, \code{"sigma"},
 \code{"indep_S"}, or \code{"duration"}).}
 
 \item{time_index}{Optional vector of observation timestamps. If \code{NULL}, a
 unique \code{Date} or \code{POSIXt} column in \code{data} is detected automatically.}
 
-\item{parallel}{Logical; parallelize multi-start optimization on Unix?}
+\item{parallel}{Logical; parallelize multi-start optimization on Unix
+(capped at 2 cores per CRAN policy)? Default \code{FALSE}.}
 
 \item{progress}{Logical; show \code{cli} progress bar for multi-start optimization?}
 
@@ -85,4 +92,8 @@ data(indep)
 df <- data.frame(y = dep[1:200], x1 = indep[1:200, 2], x2 = indep[1:200, 3])
 fit <- ms_fit(y ~ x1 + x2, data = df, switching = ~ 1, k = 2)
 summary(fit)
+}
+\seealso{
+\code{\link[=ms_fit_mv]{ms_fit_mv()}}, \code{\link[=ms_var_fit]{ms_var_fit()}}, \code{\link[=ms_forecast]{ms_forecast()}}, \code{\link[=ms_filter]{ms_filter()}},
+\code{\link[=ms_select]{ms_select()}}, \code{\link[=ms_order_regimes]{ms_order_regimes()}}, \link{MS_Model}
 }

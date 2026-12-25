@@ -9,31 +9,36 @@ ms_simulate(nr, coeff, k = 2L, dist = "Normal", init_prob = "ergodic")
 \arguments{
 \item{nr}{Positive integer number of observations to simulate.}
 
-\item{coeff}{Named list of true model parameters. For univariate models:
+\item{coeff}{Either a fitted \link{MS_Model} / \link{MS_MV_Model} object, or a named
+list of true model parameters. For univariate models:
 \itemize{
 \item \code{P}: \verb{k x k} column-stochastic transition probability matrix
 \item \code{S}: indicator vector (\code{1} = switching, \code{0} = non-switching)
-\item \code{nS_param}: \verb{n_nS x 1} matrix of non-switching coefficients
-\item \code{S_param}: \verb{n_S x k} matrix of switching coefficients
-\item \code{sigma}: \verb{1 x k} matrix of regime scale/standard deviation parameters
-\item \code{v}: \verb{1 x k} matrix of degrees of freedom (required when \code{dist = "t"} or \code{"st"})
-\item \code{K}: \verb{1 x k} matrix of GED shape parameters (required when \code{dist = "GED"} or \code{"sGED"})
-\item \code{skew}: \verb{1 x k} matrix of skewness parameters (required for skewed distributions)
+\item \code{nS_param} (or \code{indep_nS}): \verb{n_nS x 1} matrix or length-\code{n_nS} vector
+of non-switching coefficients (optional when all variables switch)
+\item \code{S_param} (or \code{indep_S}): \verb{n_S x k} matrix (or length-\code{k} vector when
+\code{n_S == 1}) of switching coefficients
+\item \code{sigma}: \verb{1 x k} matrix or length-\code{k} vector of regime scale parameters
+\item \code{v}: \verb{1 x k} matrix or vector of degrees of freedom (\code{dist = "t"} / \code{"st"})
+\item \code{K}: \verb{1 x k} matrix or vector of GED shape parameters (\code{dist = "GED"} / \code{"sGED"})
+\item \code{skew}: \verb{1 x k} matrix or vector of skewness parameters (skewed distributions)
 }
 
 For multivariate models (\code{nEq >= 2} equations):
 \itemize{
 \item \code{P}: \verb{k x k} column-stochastic transition probability matrix
 \item \code{S}: list of \code{nEq} indicator vectors
-\item \code{nS_param}: list of \code{nEq} non-switching coefficient matrices
-\item \code{S_param}: list of \code{nEq} switching coefficient matrices (\verb{n_S_eq x k})
+\item \code{nS_param} (or \code{indep_nS}): list of \code{nEq} non-switching coefficient matrices
+\item \code{S_param} (or \code{indep_S}): list of \code{nEq} switching coefficient matrices (\verb{n_S_eq x k})
 \item \code{covMat}: list of \code{k} positive-definite \verb{nEq x nEq} covariance matrices
 }}
 
-\item{k}{Integer number of regimes (\verb{>= 2}).}
+\item{k}{Integer number of regimes (\verb{>= 2}). Automatically inferred when
+\code{coeff} is a fitted model object.}
 
 \item{dist}{Error distribution for univariate simulation: \code{"Normal"}, \code{"t"},
-\code{"GED"}, \code{"sNormal"}, \code{"st"}, or \code{"sGED"}.}
+\code{"GED"}, \code{"sNormal"}, \code{"st"}, or \code{"sGED"}. Automatically inferred when
+\code{coeff} is a fitted \link{MS_Model}.}
 
 \item{init_prob}{Initial state distribution: \code{"ergodic"} (default, stationary
 distribution of \code{P}), \code{"uniform"}, \code{"first"} (always start in regime 1), or
@@ -45,9 +50,11 @@ An S7 object of class \code{MS_Simul} (univariate) or \code{MS_MV_Simul}
 }
 \description{
 Simulates a univariate or multivariate Markov switching regression time
-series with \code{k} regimes. Multivariate simulation is automatically selected
-when \code{coeff$S} is a list of per-equation switching vectors or \code{coeff$covMat}
-is supplied.
+series with \code{k} regimes. Accepts either a parameter list (plain numeric
+vectors are automatically coerced to matrices) or a fitted \link{MS_Model} /
+\link{MS_MV_Model} object. Multivariate simulation is automatically selected
+when \code{coeff$S} is a list of per-equation switching vectors, \code{coeff$covMat}
+is supplied, or \code{coeff} is an \link{MS_MV_Model}.
 }
 \examples{
 set.seed(123)
@@ -55,9 +62,9 @@ P <- matrix(c(0.85, 0.15, 0.10, 0.90), nrow = 2, ncol = 2)
 coeff <- list(
   P = P,
   S = c(1, 0, 0),
-  nS_param = matrix(c(0.5, -0.2), nrow = 2, ncol = 1),
-  S_param = matrix(c(0.2, -0.3), nrow = 1, ncol = 2),
-  sigma = matrix(c(0.05, 0.01), nrow = 1, ncol = 2)
+  nS_param = c(0.5, -0.2),
+  S_param = c(0.2, -0.3),
+  sigma = c(0.05, 0.01)
 )
 sim <- ms_simulate(nr = 200, coeff = coeff, k = 2, dist = "Normal")
 print(sim)

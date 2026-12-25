@@ -12,6 +12,8 @@ ms_var_fit(
   type = c("MSI", "MSM"),
   switching = "all",
   switching_sigma = TRUE,
+  switching_dist = TRUE,
+  const_coeff = NULL,
   diag_cov = FALSE,
   dist = c("Normal", "t", "GED", "sNormal", "st", "sGED"),
   tvtp_indep = NULL,
@@ -50,6 +52,15 @@ only AR lags switch), or a custom \code{0}/\code{1} numeric vector of length
 \item{switching_sigma}{Logical; for univariate MS-AR, should error variance
 switch across regimes? Default \code{TRUE}.}
 
+\item{switching_dist}{Logical; for univariate MS-AR with \code{"t"}, \code{"GED"},
+\code{"st"}, or \code{"sGED"} errors, should the tail/shape (and skewness) parameters
+switch across regimes? Default \code{TRUE}.}
+
+\item{const_coeff}{Optional named list of fixed parameter constraints
+(\code{indep_nS}, \code{indep_S}, \code{sigma}, \code{v}, \code{K}, \code{skew}, \code{P}) for univariate
+MS-AR models, where \code{NA} entries are estimated and numeric entries are held
+fixed.}
+
 \item{diag_cov}{Logical; for MS-VAR (\code{nEq >= 2}), estimate diagonal (\code{TRUE})
 or full (\code{FALSE}) regime covariance matrices.}
 
@@ -75,7 +86,8 @@ of covariates driving Time-Varying Transition Probabilities (TVTP).}
 \item{time_index}{Optional vector of observation timestamps (length \code{nrow(dep)}
 or \code{nrow(dep) - n_lag}). Automatically extracted for \code{ts}/\code{zoo}/\code{xts} inputs.}
 
-\item{parallel}{Logical; parallelize multi-start optimization on Unix?}
+\item{parallel}{Logical; parallelize multi-start optimization on Unix
+(capped at 2 cores per CRAN policy)? Default \code{FALSE}.}
 
 \item{progress}{Logical; show \code{cli} progress bar during multi-start?}
 
@@ -99,4 +111,7 @@ data(gnp_hamilton)
 gnp_growth <- diff(gnp_hamilton) / gnp_hamilton[-length(gnp_hamilton)]
 fit_ar <- ms_var_fit(gnp_growth, n_lag = 1, k = 2, intercept = TRUE)
 summary(fit_ar)
+}
+\seealso{
+\code{\link[=ms_fit]{ms_fit()}}, \code{\link[=ms_fit_mv]{ms_fit_mv()}}, \code{\link[=ms_forecast]{ms_forecast()}}, \code{\link[=ms_irf]{ms_irf()}}, \code{\link[=ms_filter]{ms_filter()}}
 }

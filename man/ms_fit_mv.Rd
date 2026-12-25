@@ -60,7 +60,8 @@ Time-Varying Transition Probabilities (TVTP).}
 \item{time_index}{Optional vector of observation timestamps (length \code{nrow(dep)}).
 Automatically extracted for \code{ts}, \code{zoo}, or \code{xts} inputs.}
 
-\item{parallel}{Logical; run multi-start optimization in parallel on Unix?}
+\item{parallel}{Logical; run multi-start optimization in parallel on Unix
+(capped at 2 cores per CRAN policy)? Default \code{FALSE}.}
 
 \item{progress}{Logical; show \code{cli} progress bar during multi-start?}
 
@@ -87,4 +88,7 @@ coeff <- list(
 sim <- ms_simulate(nr = 150, coeff = coeff, k = 2)
 fit <- ms_fit_mv(sim@dep, sim@indep, S = coeff$S, k = 2, diag_cov = TRUE)
 print(fit)
+}
+\seealso{
+\code{\link[=ms_fit]{ms_fit()}}, \code{\link[=ms_var_fit]{ms_var_fit()}}, \code{\link[=ms_forecast]{ms_forecast()}}, \code{\link[=ms_filter]{ms_filter()}}, \code{\link[=ms_irf]{ms_irf()}}, \link{MS_MV_Model}
 }

@@ -76,59 +76,6 @@ crps_normal_mixture <- function(y, weights, means, sigmas) {
   term1 - 0.5 * term2
 }
 
-#' Forecast Conditional Mean, Volatility, Quantiles & Tail Risk
-#'
-#' Computes 1-step or multi-step ahead forecasts of the conditional mean,
-#' conditional standard deviation (and covariance matrices for multivariate
-#' models, including between-regime variance via the Law of Total Variance),
-#' regime probabilities, and (for univariate models) optional predictive
-#' quantiles, Value-at-Risk (`VaR`), and Expected Shortfall (`ES`) from a fitted
-#' `MS_Model` or `MS_MV_Model` object. For MS-AR / MS-VAR models fitted with
-#' [ms_var_fit()], omitting `newdata` performs dynamic multi-step forecasting
-#' (analytic recursive or Monte Carlo simulation).
-#'
-#' @param object An S7 object of class `MS_Model` or `MS_MV_Model`.
-#' @param newdata Optional matrix or data frame of new explanatory variables
-#'   (1 row for 1-step ahead, or `n_ahead` rows for multi-step ahead), or for
-#'   `MS_MV_Model`, a list of `nEq` matrices (or a single matrix shared across
-#'   equations). May be omitted (`NULL`) for MS-AR / MS-VAR models fitted via
-#'   [ms_var_fit()] to run dynamic multi-step forecasting.
-#' @param n_ahead Positive integer number of forecast horizons (default `1L`).
-#'   If `nrow(newdata) > 1` and `n_ahead == 1L`, `n_ahead` is automatically set
-#'   to `nrow(newdata)`.
-#' @param tvtp_newdata Optional matrix or data frame of new TVTP covariates for
-#'   models fitted with time-varying transition probabilities. If omitted for a
-#'   TVTP model, the last in-sample TVTP covariate row is held constant.
-#' @param method Forecasting method when running dynamic MS-AR forecasts:
-#'   `"analytic"` (recursive conditional expectation, default) or `"simulate"`
-#'   (Monte Carlo simulation returning `lower` and `upper` predictive intervals).
-#' @param n_sim Integer number of Monte Carlo paths when `method = "simulate"`
-#'   (default `500L`).
-#' @param level Confidence level for simulation intervals (default `0.95`).
-#' @param quantiles Optional numeric vector of probabilities in `(0, 1)` (e.g.,
-#'   `c(0.05, 0.5, 0.95)`) at which to compute predictive mixture quantiles.
-#' @param var_level Optional tail probability in `(0, 0.5)` (e.g., `0.05` for
-#'   5% tail risk) at which to compute Value-at-Risk (`VaR`) and Expected
-#'   Shortfall (`ES`).
-#' @param init_prob Optional numeric probability vector of length `k` giving the
-#'   current-period state probabilities from which to forecast forward. Defaults
-#'   to the final filtered probability row of `object@filtProb`.
-#'
-#' @return A named list with:
-#'   - `condMean`: `n_ahead x 1` numeric matrix of forecasted conditional means
-#'   - `condStd`: `n_ahead x 1` numeric matrix of forecasted conditional standard deviations
-#'   - `stateProb`: `n_ahead x k` numeric matrix of forecasted regime probabilities
-#'   - `quantiles`: optional `n_ahead x length(quantiles)` matrix of predictive quantiles
-#'   - `VaR`, `ES`: optional `n_ahead x 1` matrices of Value-at-Risk and Expected Shortfall
-#'   - `lower`, `upper`: `n_ahead x 1` predictive interval bounds (when `method = "simulate"`)
-#' @export
-#' @examples
-#' data(dep)
-#' data(indep)
-#' df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
-#' fit <- ms_fit(y ~ x1 + x2, data = df[1:200, ], switching = ~ 1, k = 2)
-#' ms_forecast(fit, newdata = df[201:205, ], n_ahead = 5,
-#'             quantiles = c(0.05, 0.5, 0.95), var_level = 0.05)
 # Internal helper: build univariate AR(p) companion matrix F and intercept vector c_vec
 build_ar_companion <- function(phi_vec) {
   p <- length(phi_vec)
@@ -189,6 +136,59 @@ msm_last_expanded_prob <- function(object, init_prob_override = NULL) {
   list(prob_exp = as.numeric(hf$filt_prob[nrow(hf$filt_prob), ]), st_tbl = st_tbl)
 }
 
+#' Forecast Conditional Mean, Volatility, Quantiles & Tail Risk
+#'
+#' Computes 1-step or multi-step ahead forecasts of the conditional mean,
+#' conditional standard deviation (and covariance matrices for multivariate
+#' models, including between-regime variance via the Law of Total Variance),
+#' regime probabilities, and (for univariate models) optional predictive
+#' quantiles, Value-at-Risk (`VaR`), and Expected Shortfall (`ES`) from a fitted
+#' `MS_Model` or `MS_MV_Model` object. For MS-AR / MS-VAR models fitted with
+#' [ms_var_fit()], omitting `newdata` performs dynamic multi-step forecasting
+#' (analytic recursive or Monte Carlo simulation).
+#'
+#' @param object An S7 object of class `MS_Model` or `MS_MV_Model`.
+#' @param newdata Optional matrix or data frame of new explanatory variables
+#'   (1 row for 1-step ahead, or `n_ahead` rows for multi-step ahead), or for
+#'   `MS_MV_Model`, a list of `nEq` matrices (or a single matrix shared across
+#'   equations). May be omitted (`NULL`) for MS-AR / MS-VAR models fitted via
+#'   [ms_var_fit()] to run dynamic multi-step forecasting.
+#' @param n_ahead Positive integer number of forecast horizons (default `1L`).
+#'   If `nrow(newdata) > 1` and `n_ahead == 1L`, `n_ahead` is automatically set
+#'   to `nrow(newdata)`.
+#' @param tvtp_newdata Optional matrix or data frame of new TVTP covariates for
+#'   models fitted with time-varying transition probabilities. If omitted for a
+#'   TVTP model, the last in-sample TVTP covariate row is held constant.
+#' @param method Forecasting method when running dynamic MS-AR forecasts:
+#'   `"analytic"` (recursive conditional expectation, default) or `"simulate"`
+#'   (Monte Carlo simulation returning `lower` and `upper` predictive intervals).
+#' @param n_sim Integer number of Monte Carlo paths when `method = "simulate"`
+#'   (default `500L`).
+#' @param level Confidence level for simulation intervals (default `0.95`).
+#' @param quantiles Optional numeric vector of probabilities in `(0, 1)` (e.g.,
+#'   `c(0.05, 0.5, 0.95)`) at which to compute predictive mixture quantiles.
+#' @param var_level Optional tail probability in `(0, 0.5)` (e.g., `0.05` for
+#'   5% tail risk) at which to compute Value-at-Risk (`VaR`) and Expected
+#'   Shortfall (`ES`).
+#' @param init_prob Optional numeric probability vector of length `k` giving the
+#'   current-period state probabilities from which to forecast forward. Defaults
+#'   to the final filtered probability row of `object@filtProb`.
+#'
+#' @return A named list with:
+#'   - `condMean`: `n_ahead x 1` numeric matrix of forecasted conditional means
+#'   - `condStd`: `n_ahead x 1` numeric matrix of forecasted conditional standard deviations
+#'   - `stateProb`: `n_ahead x k` numeric matrix of forecasted regime probabilities
+#'   - `quantiles`: optional `n_ahead x length(quantiles)` matrix of predictive quantiles
+#'   - `VaR`, `ES`: optional `n_ahead x 1` matrices of Value-at-Risk and Expected Shortfall
+#'   - `lower`, `upper`: `n_ahead x 1` predictive interval bounds (when `method = "simulate"`)
+#' @export
+#' @examples
+#' data(dep)
+#' data(indep)
+#' df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
+#' fit <- ms_fit(y ~ x1 + x2, data = df[1:200, ], switching = ~ 1, k = 2)
+#' ms_forecast(fit, newdata = df[201:205, ], n_ahead = 5,
+#'             quantiles = c(0.05, 0.5, 0.95), var_level = 0.05)
 ms_forecast <- function(object, newdata = NULL, n_ahead = 1L,
                         tvtp_newdata = NULL,
                         method = c("analytic", "simulate"),

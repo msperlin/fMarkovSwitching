@@ -8,6 +8,7 @@ ms_forecast_mv(
   object,
   newdata = NULL,
   n_ahead = 1L,
+  tvtp_newdata = NULL,
   method = c("analytic", "simulate"),
   n_sim = 500L,
   level = 0.95
@@ -23,9 +24,15 @@ multi-step forecasting.}
 
 \item{n_ahead}{Positive integer forecast horizon (default \code{1L}).}
 
+\item{tvtp_newdata}{Optional numeric matrix of new TVTP covariates for
+multivariate models fitted with time-varying transition probabilities. If
+omitted for a TVTP model, the last in-sample TVTP covariate row is held
+constant.}
+
 \item{method}{Forecasting method when running dynamic MS-VAR forecasts:
-\code{"analytic"} (recursive conditional expectation, default) or \code{"simulate"}
-(Monte Carlo simulation with predictive intervals).}
+\code{"analytic"} (exact Krolzig / Francq-Zakoian companion moment recursion,
+default) or \code{"simulate"} (vectorized Monte Carlo simulation with predictive
+intervals).}
 
 \item{n_sim}{Integer number of Monte Carlo paths when \code{method = "simulate"}
 (default \code{500L}).}

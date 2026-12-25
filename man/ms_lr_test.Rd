@@ -7,33 +7,48 @@
 ms_lr_test(
   object,
   n_boot = 99L,
+  k0 = 1L,
   seed = NULL,
   optimizer = "EM-BFGS",
+  n_starts = 1L,
+  parallel = FALSE,
   progress = FALSE
 )
 }
 \arguments{
-\item{object}{A fitted \link{MS_Model} object (currently requires \code{dist = "Normal"}
-and stored \code{dep} / \code{indep}).}
+\item{object}{A fitted \link{MS_Model} object with stored \code{dep} and \code{indep}.}
 
 \item{n_boot}{Integer number of bootstrap replications (default \code{99L}).}
+
+\item{k0}{Integer number of regimes under the null hypothesis (\verb{1 <= k0 < k},
+default \code{1L}).}
 
 \item{seed}{Optional integer random seed for reproducibility.}
 
 \item{optimizer}{Optimizer used for bootstrap refits (default \code{"EM-BFGS"}).}
 
+\item{n_starts}{Integer number of optimization starting points per bootstrap
+refit (default \code{1L}).}
+
+\item{parallel}{Logical; run bootstrap replications in parallel on Unix?
+Default \code{FALSE}.}
+
 \item{progress}{Logical; show a \code{cli} progress bar? Default \code{FALSE}.}
 }
 \value{
 An S3 list of class \code{"ms_lr_test"} containing \code{statistic},
-\code{ll_null}, \code{ll_alt}, \code{p_value} (bootstrap), \code{boot_stats}, \code{n_boot}, and \code{k}.
+\code{ll_null}, \code{ll_alt}, \code{p_value} (bootstrap), \code{boot_stats}, \code{n_boot}, \code{k0},
+and \code{k}.
 }
 \description{
-Tests the null hypothesis of a single-regime linear regression (\code{k = 1})
-against a fitted \code{k}-regime \link{MS_Model}. Because transition probabilities are
-unidentified under the null (the Davies 1987 nuisance-parameter problem), the
-standard chi-squared asymptotic distribution is invalid; this function
-computes an empirical p-value via parametric bootstrap.
+Tests the null hypothesis of \code{k0} regimes (default \code{k0 = 1}, single-regime
+regression) against a fitted \code{k}-regime \link{MS_Model} (\code{k0 < k}). Because
+transition probabilities are unidentified under the null (the Davies 1987
+nuisance-parameter problem), the standard chi-squared asymptotic distribution
+is invalid; this function computes an empirical p-value via parametric
+bootstrap. Supports \code{NA} values in \code{dep}, recursive AR simulation for MS-AR
+models, non-Gaussian distributions (\code{"t"}, \code{"GED"}, \code{"sNormal"}, \code{"st"},
+\code{"sGED"}), multi-start refits, and parallel execution on Unix.
 }
 \examples{
 data(dep)

@@ -6,6 +6,17 @@
 \arguments{
 \item{x, object}{An \link{MS_MV_Model} or \link{MS_MV_Simul} object.}
 
+\item{as_list}{Logical for \code{coef()}: if \code{FALSE} (default), returns a named
+numeric vector of estimated parameters; if \code{TRUE}, returns \code{object@Coeff}.}
+
+\item{space}{Character for \code{vcov()}: \code{"constrained"} (default) returns the
+named Delta-method variance-covariance matrix matching \code{coef()};
+\code{"unconstrained"} returns \code{object@vcov}.}
+
+\item{parm}{Optional subset of parameters for \code{confint()}.}
+
+\item{level}{Confidence level for \code{confint()} (default \code{0.95}).}
+
 \item{newdata}{Optional list of matrices (or single matrix) of new explanatory
 variables. May be omitted for MS-VAR models fitted with \code{\link[=ms_var_fit]{ms_var_fit()}}.}
 
@@ -13,25 +24,61 @@ variables. May be omitted for MS-VAR models fitted with \code{\link[=ms_var_fit]
 
 \item{type}{For \code{fitted()}: \code{"filtered"}, \code{"predicted"}, or \code{"smoothed"}.
 For \code{residuals()}: \code{"response"}, \code{"predicted"}, or \code{"standardized"}.
-For \code{autoplot()}: \code{"smooth"} or \code{"filtered"}.}
+For \code{autoplot()}: \code{"smooth"}, \code{"filtered"}, or \code{"regimes"}.}
+
+\item{regime}{Integer regime index to shade when \code{autoplot(..., type = "regimes")}
+(default \code{1L}).}
+
+\item{threshold}{Probability threshold for regime shading (default \code{0.5}).}
+
+\item{which}{Integer vector of plot panels for base \code{plot()} (subset of
+\code{1:2}: \code{1} = filtered probabilities, \code{2} = smoothed probabilities).}
+
+\item{conf.int}{Logical for \code{generics::tidy()}: include Wald confidence
+intervals? Default \code{FALSE}.}
+
+\item{conf.level}{Confidence level for \code{generics::tidy(..., conf.int = TRUE)}
+(default \code{0.95}).}
+
+\item{include_P}{Logical for \code{generics::tidy()}: include transition
+probabilities \code{P[i|j]}? Default \code{FALSE}.}
+
+\item{include_tvtp}{Logical for \code{generics::tidy()}: include TVTP logit
+coefficients? Default \code{FALSE}.}
+
+\item{evaluate}{Logical for \code{update()} (default \code{TRUE}).}
+
+\item{nsim}{Integer number of simulated series for \code{simulate()} (default \code{1}).}
+
+\item{seed}{Optional integer random seed for \code{simulate()}.}
 
 \item{...}{Additional arguments passed to underlying methods.}
 }
 \value{
 \itemize{
 \item \code{print()} and \code{plot()} return \code{x} invisibly.
-\item \code{summary()} returns an \link{MS_Model_Summary} object.
-\item \code{coef()} returns a named numeric vector of estimated parameters.
-\item \code{vcov()} returns the variance-covariance matrix of estimated parameters.
+\item \code{summary()} returns an \link{MS_Model_Summary} object (whose \code{print()} displays
+the full multivariate inference table).
+\item \code{dim()} returns a named numeric vector \code{c(nr, nEq, nParameter, k)}.
+\item \code{coef()} returns a named numeric vector (or structured list if \code{as_list = TRUE}).
+\item \code{vcov()} returns a named variance-covariance matrix (or \code{NULL}).
 \item \code{confint()} returns a numeric matrix with lower and upper confidence limits.
+\item \code{sigma()} returns a \verb{k x nEq} matrix of regime error standard deviations.
+\item \code{update()} re-fits the model with modified arguments (or returns the call).
+\item \code{anova()} returns an \code{"anova"} data frame comparing nested models.
+\item \code{simulate()} returns a named list of \code{nsim} simulated \verb{nr x nEq} matrices.
 \item \code{logLik()} returns an object of class \code{"logLik"}.
 \item \code{AIC()}, \code{BIC()}, and \code{nobs()} return numeric/integer scalars.
 \item \code{fitted()} and \code{residuals()} return numeric matrices (\verb{nr x nEq}).
-\item \code{predict()} returns the forecast list from \code{\link[=ms_forecast]{ms_forecast()}}.
+\item \code{predict()} returns an \code{"ms_forecast"} object from \code{\link[=ms_forecast]{ms_forecast()}}.
 \item \code{autoplot()} returns a \code{ggplot2} object.
 \item \code{tidy()}, \code{glance()}, and \code{augment()} return data frames.
 }
 }
 \description{
 Standard S7 methods for multivariate Markov switching models and simulations.
+}
+\seealso{
+\code{\link[=ms_fit_mv]{ms_fit_mv()}}, \code{\link[=ms_var_fit]{ms_var_fit()}}, \link{MS_MV_Model}, \link{MS_MV_Simul},
+\code{\link[=ms_params]{ms_params()}}, \code{\link[=ms_probs]{ms_probs()}}, \code{\link[=ms_transition]{ms_transition()}}, \code{\link[=ms_durations]{ms_durations()}}
 }

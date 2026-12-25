@@ -10,27 +10,27 @@ MS_MV_Model(
   Coeff = list(),
   condMean = integer(0),
   condStd = integer(0),
+  Coeff_Std = list(),
   LL = integer(0),
   k = integer(0),
-  nEq = integer(0),
   paramVec = integer(0),
   stateDur = integer(0),
   nParameter = integer(0),
   sizeModel = list(),
-  dep = integer(0),
-  indep = list(),
+  distrib = "Normal",
   vcov = NULL,
   convergence = 0,
-  diag_cov = TRUE,
   std_method = "hessian",
   optimizer = "BFGS",
   predProb = NULL,
-  Coeff_Std = list(),
   init_prob = "ergodic",
-  time_index = NULL,
-  distrib = "Normal",
   tvtp_indep = NULL,
-  call = NULL
+  time_index = NULL,
+  call = NULL,
+  nEq = integer(0),
+  dep = integer(0),
+  indep = list(),
+  diag_cov = TRUE
 )
 }
 \arguments{
@@ -39,18 +39,19 @@ MS_MV_Model(
 \item{smoothProb}{Numeric matrix (\verb{nr x k}) of Kim-smoothed state probabilities.}
 
 \item{Coeff}{List of estimated parameters (\code{indep_nS} list, \code{indep_S} list,
-\code{covMat} list of \code{k} covariance matrices, and \code{P}).}
+\code{covMat} list of \code{k} covariance matrices, optionally \code{v} for MV Student-t,
+and \code{P} or \code{tvtp} / \code{P_t}).}
 
 \item{condMean}{Numeric matrix (\verb{nr x nEq}) of fitted conditional means.}
 
 \item{condStd}{Numeric matrix (\verb{nr x nEq}) of fitted conditional standard
 deviations (including between-regime variance).}
 
+\item{Coeff_Std}{List of Delta-method parameter standard errors matching \code{Coeff}.}
+
 \item{LL}{Numeric scalar maximized log-likelihood.}
 
 \item{k}{Integer number of regimes (\verb{>= 2}).}
-
-\item{nEq}{Integer number of dependent equations (\verb{>= 2}).}
 
 \item{paramVec}{Numeric vector of estimated unconstrained parameters.}
 
@@ -60,15 +61,11 @@ deviations (including between-regime variance).}
 
 \item{sizeModel}{List of model dimensions and metadata.}
 
-\item{dep}{Numeric matrix (\verb{nr x nEq}) of dependent observations.}
-
-\item{indep}{List of \code{nEq} regressor matrices.}
+\item{distrib}{Character scalar error distribution (\code{"Normal"} or \code{"t"}).}
 
 \item{vcov}{Optional variance-covariance matrix of free unconstrained parameters.}
 
 \item{convergence}{Integer optimizer convergence code.}
-
-\item{diag_cov}{Logical indicating diagonal (\code{TRUE}) or full (\code{FALSE}) regime covariances.}
 
 \item{std_method}{Character SE method (\code{"hessian"}, \code{"opg"}, or \code{"sandwich"}).}
 
@@ -77,23 +74,32 @@ deviations (including between-regime variance).}
 \item{predProb}{Optional numeric matrix (\verb{nr x k}) of 1-step-ahead predicted
 state probabilities.}
 
-\item{Coeff_Std}{List of Delta-method parameter standard errors matching \code{Coeff}.}
-
 \item{init_prob}{Initial state probability specification.}
+
+\item{tvtp_indep}{Optional numeric matrix of TVTP covariates.}
 
 \item{time_index}{Optional vector of observation timestamps (\code{Date}, \code{POSIXt},
 or numeric time index).}
 
-\item{distrib}{Character scalar error distribution (\code{"Normal"} or \code{"t"}).}
-
-\item{tvtp_indep}{Optional numeric matrix of TVTP covariates.}
-
 \item{call}{Optional matched function call preserved for \code{update()}.}
+
+\item{nEq}{Integer number of dependent equations (\verb{>= 2}).}
+
+\item{dep}{Numeric matrix (\verb{nr x nEq}) of dependent observations.}
+
+\item{indep}{List of \code{nEq} regressor matrices.}
+
+\item{diag_cov}{Logical indicating diagonal (\code{TRUE}) or full (\code{FALSE}) regime
+covariances.}
 }
 \value{
 An S7 object of class \code{MS_MV_Model}.
 }
 \description{
 Represents the output of \code{\link[=ms_fit_mv]{ms_fit_mv()}} or \code{\link[=ms_var_fit]{ms_var_fit()}} (when \code{ncol(dep) > 1}).
+Inherits from \code{MS_BaseModel}.
 }
-\keyword{internal}
+\seealso{
+\code{\link[=ms_fit_mv]{ms_fit_mv()}}, \code{\link[=ms_var_fit]{ms_var_fit()}}, \link{MS_MV-methods}, \link{MS_Model},
+\code{\link[=ms_probs]{ms_probs()}}, \code{\link[=ms_transition]{ms_transition()}}, \code{\link[=ms_durations]{ms_durations()}}, \code{\link[=ms_params]{ms_params()}}
+}

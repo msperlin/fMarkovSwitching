@@ -4,18 +4,21 @@
 \alias{MS_Simul-methods}
 \title{Methods for \code{MS_Simul} Objects}
 \arguments{
-\item{x}{An \link{MS_Simul} object.}
+\item{x, object}{An \link{MS_Simul} object.}
 
 \item{...}{Additional arguments (currently unused).}
 }
 \value{
 \itemize{
 \item \code{print()} and \code{plot()} return \code{x} invisibly.
-\item \code{dim()} returns an integer vector \code{c(nr, ncol(indep))}.
+\item \code{dim()} returns a named numeric vector \code{c(nr, nIndep, k)}.
 \item \code{autoplot()} returns a \code{ggplot2} object.
 }
 }
 \description{
 Standard S7 methods for printing, inspecting dimensions, and plotting
 simulated \link{MS_Simul} objects.
+}
+\seealso{
+\code{\link[=ms_simulate]{ms_simulate()}}, \link{MS_Simul}, \link{MS_Model-methods}
 }

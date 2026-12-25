@@ -2,7 +2,7 @@
 % Please edit documentation in R/classes.R
 \name{MS_Simul}
 \alias{MS_Simul}
-\title{S7 Class for Simulated Markov Switching Processes}
+\title{S7 Class for Simulated Univariate Markov Switching Processes}
 \usage{
 MS_Simul(
   nr = integer(0),
@@ -30,12 +30,15 @@ MS_Simul(
 
 \item{k}{Integer number of regimes (\verb{>= 2}).}
 
-\item{distrib}{Character scalar error distribution (\code{"Normal"}, \code{"t"}, or \code{"GED"}).}
+\item{distrib}{Character scalar error distribution (\code{"Normal"}, \code{"t"}, \code{"GED"},
+\code{"sNormal"}, \code{"st"}, or \code{"sGED"}).}
 }
 \value{
 An S7 object of class \code{MS_Simul}.
 }
 \description{
-Represents the output of \code{\link[=ms_simulate]{ms_simulate()}}.
+Represents the output of \code{\link[=ms_simulate]{ms_simulate()}} for univariate models.
 }
-\keyword{internal}
+\seealso{
+\code{\link[=ms_simulate]{ms_simulate()}}, \link{MS_Simul-methods}, \link{MS_MV_Simul}, \link{MS_Model}
+}

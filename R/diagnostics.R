@@ -776,27 +776,6 @@ print.ms_pit <- function(x, ...) {
   invisible(x)
 }
 
-#' Specification Tests for Markov Switching Models
-#'
-#' Runs residual and score-based misspecification diagnostics for a fitted
-#' [MS_Model]: Ljung-Box tests on standardized 1-step-ahead prediction residuals
-#' and their squares, plus Hamilton (1996) LM score tests for residual
-#' autocorrelation, omitted ARCH effects, and Markov transition misspecification.
-#'
-#' @param object A fitted [MS_Model] object.
-#' @param lags Integer number of lags for serial correlation and ARCH tests
-#'   (default `4L`).
-#'
-#' @return An S3 list of class `"ms_spec_tests"` containing `table` (a data
-#'   frame of test names, statistics, df, and p-values), `lags`, and `n_obs`.
-#' @export
-#' @examples
-#' data(dep)
-#' data(indep)
-#' df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
-#' fit <- ms_fit(y ~ x1 + x2, data = df[1:200, ], switching = ~ 1, k = 2)
-#' spec <- ms_spec_tests(fit, lags = 4)
-#' print(spec)
 # Compute T x n_free observation-level score matrix G for Hamilton (1996) OPG-LM tests
 compute_obs_score_matrix <- function(object, eps = 1e-5) {
   if (identical(object@sizeModel$ar_type, "MSM")) {
@@ -857,6 +836,27 @@ compute_obs_score_matrix <- function(object, eps = 1e-5) {
   G
 }
 
+#' Specification Tests for Markov Switching Models
+#'
+#' Runs residual and score-based misspecification diagnostics for a fitted
+#' [MS_Model]: Ljung-Box tests on standardized 1-step-ahead prediction residuals
+#' and their squares, plus Hamilton (1996) LM score tests for residual
+#' autocorrelation, omitted ARCH effects, and Markov transition misspecification.
+#'
+#' @param object A fitted [MS_Model] object.
+#' @param lags Integer number of lags for serial correlation and ARCH tests
+#'   (default `4L`).
+#'
+#' @return An S3 list of class `"ms_spec_tests"` containing `table` (a data
+#'   frame of test names, statistics, df, and p-values), `lags`, and `n_obs`.
+#' @export
+#' @examples
+#' data(dep)
+#' data(indep)
+#' df <- data.frame(y = as.numeric(dep), x1 = indep[, 2], x2 = indep[, 3])
+#' fit <- ms_fit(y ~ x1 + x2, data = df[1:200, ], switching = ~ 1, k = 2)
+#' spec <- ms_spec_tests(fit, lags = 4)
+#' print(spec)
 ms_spec_tests <- function(object, lags = 4L) {
   if (!S7::S7_inherits(object, MS_Model)) {
     cli::cli_abort("`object` must be an {.cls MS_Model}.")

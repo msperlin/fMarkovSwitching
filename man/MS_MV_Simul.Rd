@@ -38,4 +38,6 @@ An S7 object of class \code{MS_MV_Simul}.
 \description{
 Represents the output of \code{\link[=ms_simulate]{ms_simulate()}} for multivariate models.
 }
-\keyword{internal}
+\seealso{
+\code{\link[=ms_simulate]{ms_simulate()}}, \link{MS_MV-methods}, \link{MS_Simul}, \link{MS_MV_Model}
+}

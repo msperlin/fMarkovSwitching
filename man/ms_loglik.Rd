@@ -12,7 +12,7 @@ ms_loglik(
   k,
   S,
   dist = c("Normal", "t", "GED", "sNormal", "st", "sGED"),
-  type = c("optim", "filtering"),
+  type = c("optim", "filtering", "log_ft"),
   init_prob = "ergodic",
   tvtp_indep = NULL
 )

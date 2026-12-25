@@ -2,7 +2,7 @@
 % Please edit documentation in R/classes.R
 \name{MS_Model_Summary}
 \alias{MS_Model_Summary}
-\title{S7 Class for \code{MS_Model} Summaries}
+\title{S7 Class for \code{MS_Model} and \code{MS_MV_Model} Summaries}
 \usage{
 MS_Model_Summary(
   logLik = integer(0),
@@ -15,7 +15,17 @@ MS_Model_Summary(
   convergence = integer(0),
   Coeff = list(),
   Coeff_Std = list(),
-  stateDur = integer(0)
+  stateDur = integer(0),
+  RCM = NA_real_,
+  optimizer = "BFGS",
+  std_method = "hessian",
+  sizeModel = list(),
+  col_names = NULL,
+  indep_names = NULL,
+  nEq = 1,
+  diag_cov = TRUE,
+  is_mv = FALSE,
+  call = NULL
 )
 }
 \arguments{
@@ -40,6 +50,26 @@ MS_Model_Summary(
 \item{Coeff_Std}{List of coefficient standard errors.}
 
 \item{stateDur}{Numeric vector of expected regime durations.}
+
+\item{RCM}{Numeric scalar Regime Classification Measure.}
+
+\item{optimizer}{Character optimization algorithm used.}
+
+\item{std_method}{Character standard error estimator used.}
+
+\item{sizeModel}{List of model dimension metadata.}
+
+\item{col_names}{Optional character vector of univariate predictor names.}
+
+\item{indep_names}{Optional list of per-equation predictor names (multivariate).}
+
+\item{nEq}{Integer number of equations (\code{1} for univariate).}
+
+\item{diag_cov}{Logical indicating diagonal vs. full covariance (multivariate).}
+
+\item{is_mv}{Logical indicating whether the summarized model is multivariate.}
+
+\item{call}{Optional matched function call.}
 }
 \value{
 An S7 object of class \code{MS_Model_Summary}.

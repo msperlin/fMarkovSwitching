@@ -2,7 +2,7 @@
 % Please edit documentation in R/classes.R
 \name{MS_Model}
 \alias{MS_Model}
-\title{S7 Class for Fitted Markov Switching Regression Models}
+\title{S7 Class for Fitted Univariate Markov Switching Regression Models}
 \usage{
 MS_Model(
   filtProb = integer(0),
@@ -17,21 +17,21 @@ MS_Model(
   stateDur = integer(0),
   nParameter = integer(0),
   sizeModel = list(),
-  distrib = character(0),
-  dep = NULL,
-  indep = NULL,
+  distrib = "Normal",
   vcov = NULL,
   convergence = 0,
   std_method = "hessian",
   optimizer = "BFGS",
-  formula = NULL,
-  switching_formula = NULL,
   predProb = NULL,
   init_prob = "ergodic",
-  tvtp_formula = NULL,
   tvtp_indep = NULL,
   time_index = NULL,
-  call = NULL
+  call = NULL,
+  dep = NULL,
+  indep = NULL,
+  formula = NULL,
+  switching_formula = NULL,
+  tvtp_formula = NULL
 )
 }
 \arguments{
@@ -40,7 +40,8 @@ MS_Model(
 \item{smoothProb}{Numeric matrix (\verb{nr x k}) of Kim-smoothed state probabilities.}
 
 \item{Coeff}{List of estimated model parameters (\code{sigma}, \code{indep_nS}, \code{indep_S},
-\code{P}, optionally \code{v} for Student-t, \code{K} for GED, and \code{tvtp} / \code{P_t} for TVTP).}
+\code{P}, optionally \code{v} for Student-t, \code{K} for GED, \code{skew} for skewed
+distributions, and \code{tvtp} / \code{P_t} for TVTP).}
 
 \item{condMean}{Numeric matrix (\verb{nr x 1}) of fitted conditional means.}
 
@@ -62,24 +63,19 @@ deviations (including between-regime variance via the Law of Total Variance).}
 \item{sizeModel}{List describing model dimensions (\code{n_nS}, \code{n_S}, \code{nr},
 \code{nIndep}, \code{S_S}, \code{S_nS}, \code{S}).}
 
-\item{distrib}{Character scalar error distribution (\code{"Normal"}, \code{"t"}, or \code{"GED"}).}
+\item{distrib}{Character scalar error distribution (\code{"Normal"}, \code{"t"}, \code{"GED"},
+\code{"sNormal"}, \code{"st"}, or \code{"sGED"}).}
 
-\item{dep}{Optional numeric matrix (\verb{nr x 1}) of dependent observations.}
-
-\item{indep}{Optional numeric matrix (\verb{nr x nIndep}) of independent variables.}
-
-\item{vcov}{Optional numeric variance-covariance matrix of free parameters.}
+\item{vcov}{Optional numeric variance-covariance matrix of free unconstrained
+parameters.}
 
 \item{convergence}{Integer optimizer convergence code (\code{0L} indicates convergence).}
 
-\item{std_method}{Character standard error estimator (\code{"hessian"}, \code{"opg"}, or \code{"sandwich"}).}
+\item{std_method}{Character standard error estimator (\code{"hessian"}, \code{"opg"}, or
+\code{"sandwich"}).}
 
 \item{optimizer}{Character optimization algorithm used (\code{"BFGS"}, \code{"Nelder-Mead"},
 \code{"nlminb"}, \code{"EM"}, or \code{"EM-BFGS"}).}
-
-\item{formula}{Optional model formula (when fitted via \code{\link[=ms_fit]{ms_fit()}}).}
-
-\item{switching_formula}{Optional switching formula (when fitted via \code{\link[=ms_fit]{ms_fit()}}).}
 
 \item{predProb}{Optional numeric matrix (\verb{nr x k}) of 1-step-ahead predicted
 state probabilities.}
@@ -87,19 +83,31 @@ state probabilities.}
 \item{init_prob}{Initial state probability specification (\code{"ergodic"}, \code{"uniform"},
 \code{"first"}, or numeric vector).}
 
-\item{tvtp_formula}{Optional TVTP formula (when fitted via \code{\link[=ms_fit]{ms_fit()}}).}
-
 \item{tvtp_indep}{Optional numeric matrix of TVTP covariates.}
 
 \item{time_index}{Optional vector of observation timestamps (\code{Date}, \code{POSIXt},
 or numeric time index) preserved for plotting and \code{augment()}.}
 
 \item{call}{Optional matched function call preserved for \code{update()}.}
+
+\item{dep}{Optional numeric matrix (\verb{nr x 1}) of dependent observations.}
+
+\item{indep}{Optional numeric matrix (\verb{nr x nIndep}) of independent variables.}
+
+\item{formula}{Optional model formula (when fitted via \code{\link[=ms_fit]{ms_fit()}}).}
+
+\item{switching_formula}{Optional switching formula (when fitted via \code{\link[=ms_fit]{ms_fit()}}).}
+
+\item{tvtp_formula}{Optional TVTP formula (when fitted via \code{\link[=ms_fit]{ms_fit()}}).}
 }
 \value{
 An S7 object of class \code{MS_Model}.
 }
 \description{
-Represents the output of \code{\link[=ms_fit]{ms_fit()}}.
+Represents a fitted univariate Markov switching regression or MS-AR model
+returned by \code{\link[=ms_fit]{ms_fit()}} or \code{\link[=ms_var_fit]{ms_var_fit()}}. Inherits from \code{MS_BaseModel}.
 }
-\keyword{internal}
+\seealso{
+\code{\link[=ms_fit]{ms_fit()}}, \code{\link[=ms_var_fit]{ms_var_fit()}}, \link{MS_Model-methods}, \link{MS_MV_Model},
+\code{\link[=ms_probs]{ms_probs()}}, \code{\link[=ms_transition]{ms_transition()}}, \code{\link[=ms_durations]{ms_durations()}}, \code{\link[=ms_params]{ms_params()}}
+}

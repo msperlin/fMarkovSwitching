@@ -9,6 +9,7 @@ ms_irf(
   n_ahead = 12L,
   ortho = TRUE,
   type = c("regime", "generalized"),
+  identification = c("cholesky", "generalized"),
   n_boot = 0L,
   ci = 0.95,
   n_sim = 500L,
@@ -20,12 +21,17 @@ ms_irf(
 
 \item{n_ahead}{Non-negative integer forecast horizon (default \code{12L}).}
 
-\item{ortho}{Logical; if \code{TRUE} (default), apply lower-triangular Cholesky
-orthogonalization (1-standard-deviation structural shocks). If \code{FALSE},
-compute responses to 1-unit reduced-form shocks.}
+\item{ortho}{Logical; if \code{TRUE} (default), apply shock orthogonalization /
+scaling according to \code{identification} (1-standard-deviation shocks). If
+\code{FALSE}, compute responses to 1-unit reduced-form shocks.}
 
 \item{type}{Character: \code{"regime"} (default, conditional on staying in regime
 \code{j}) or \code{"generalized"} (Monte Carlo state-switching GIRF).}
+
+\item{identification}{Character: \code{"cholesky"} (default, lower-triangular
+Cholesky orthogonalization) or \code{"generalized"} (Pesaran & Shin 1998
+order-invariant generalized impulse responses). Only used when
+\code{ortho = TRUE}.}
 
 \item{n_boot}{Non-negative integer number of Krinsky-Robb asymptotic
 parameter draws used to construct confidence bands (default \code{0L}, no bands).}
@@ -44,7 +50,7 @@ An S3 list of class \code{"ms_irf"} containing:
 \verb{[horizon, response, impulse, regime]}.
 \item \code{lower}, \code{upper}: 4D arrays of confidence bounds (or \code{NULL} if \code{n_boot == 0}).
 \item \code{horizons}: integer vector \code{0:n_ahead}.
-\item \code{type}, \code{ortho}, \code{ci}, \code{n_boot}, \code{eq_names}, \code{k}.
+\item \code{type}, \code{ortho}, \code{identification}, \code{ci}, \code{n_boot}, \code{eq_names}, \code{k}.
 }
 }
 \description{
