@@ -2,10 +2,10 @@
 
 validate_finite_numeric <- function(x, name) {
   if (!is.numeric(x)) {
-    cli::cli_abort("`{name}` must be numeric.")
+    cli::cli_abort("{.arg {name}} must be numeric.")
   }
   if (anyNA(x) || any(!is.finite(x))) {
-    cli::cli_abort("`{name}` must not contain `NA`, `NaN`, or infinite values.")
+    cli::cli_abort("{.arg {name}} must not contain {.val NA}, {.val NaN}, or infinite values.")
   }
 }
 
@@ -13,14 +13,14 @@ validate_finite_numeric <- function(x, name) {
 # while still rejecting NaN/Inf and requiring enough finite observations.
 validate_dep_numeric <- function(x, name = "dep") {
   if (!is.numeric(x)) {
-    cli::cli_abort("`{name}` must be numeric.")
+    cli::cli_abort("{.arg {name}} must be numeric.")
   }
   non_na <- x[!is.na(x)]
   if (any(is.nan(x)) || any(is.infinite(non_na))) {
-    cli::cli_abort("`{name}` must not contain `NaN` or infinite values.")
+    cli::cli_abort("{.arg {name}} must not contain {.val NaN} or infinite values.")
   }
   if (length(non_na) < 3L) {
-    cli::cli_abort("`{name}` must contain at least 3 non-missing finite observations.")
+    cli::cli_abort("{.arg {name}} must contain at least 3 non-missing finite observations.")
   }
 }
 
@@ -218,15 +218,17 @@ run_multistart <- function(n_starts, worker_fn, parallel = FALSE, progress = FAL
 #' @param S Numeric/integer indicator vector of length `ncol(indep)` with `1`
 #'   for switching variables and `0` for non-switching variables.
 #' @param k Integer number of regimes (`>= 2`).
-#' @param dist Error distribution: `"Normal"`, `"t"`, or `"GED"`.
+#' @param dist Error distribution: `"Normal"`, `"t"`, `"GED"`, `"sNormal"`,
+#'   `"st"`, or `"sGED"`.
 #' @param switching_sigma Logical; should the error standard deviation `sigma`
 #'   switch across regimes? Default `TRUE`. Set to `FALSE` for homoskedastic
 #'   regimes (e.g., Hamilton 1989).
-#' @param switching_dist Logical; for `"t"` and `"GED"`, should the tail/shape
-#'   parameter (`v` or `K`) switch across regimes? Default `TRUE`.
+#' @param switching_dist Logical; for `"t"`, `"GED"`, `"sNormal"`, `"st"`, and
+#'   `"sGED"`, should the tail/shape and skewness parameters (`v`, `K`, `skew`)
+#'   switch across regimes? Default `TRUE`.
 #' @param const_coeff Optional named list of fixed parameter constraints
-#'   (`indep_nS`, `indep_S`, `sigma`, `v`, `K`, `P`) where `NA` entries are
-#'   estimated and numeric entries are held fixed.
+#'   (`indep_nS`, `indep_S`, `sigma`, `v`, `K`, `skew`, `P`) where `NA` entries
+#'   are estimated and numeric entries are held fixed.
 #' @param tvtp_indep Optional numeric matrix (`nr x n_z`) of covariates driving
 #'   Time-Varying Transition Probabilities (TVTP) via a multinomial logit link.
 #' @param init_prob Initial state probability specification: `"ergodic"`
@@ -239,6 +241,9 @@ run_multistart <- function(n_starts, worker_fn, parallel = FALSE, progress = FAL
 #'   `"nlminb"`, `"EM"` (closed-form Baum-Welch for unconstrained Normal models),
 #'   or `"EM-BFGS"` (EM warm-start followed by BFGS polish).
 #' @param n_starts Integer number of optimization starting points (default `1L`).
+#' @param start Optional warm-start specification: either a previously fitted
+#'   [MS_Model] object or an unconstrained numeric parameter vector of length
+#'   `n_free`.
 #' @param sort_regimes Optional regime ordering after estimation: `FALSE`
 #'   (default, keep optimizer order), or one of `"sigma"`, `"indep_S"`,
 #'   `"duration"` (see [ms_order_regimes()]).
@@ -246,7 +251,8 @@ run_multistart <- function(n_starts, worker_fn, parallel = FALSE, progress = FAL
 #'   timestamps (`Date`, `POSIXt`, or numeric). Automatically extracted when
 #'   `dep` is a `ts`, `zoo`, or `xts` object.
 #' @param parallel Logical; run multi-start optimization in parallel on Unix
-#'   systems when `n_starts > 1`? Default `FALSE`.
+#'   systems when `n_starts > 1` (capped at 2 cores per CRAN policy)? Default
+#'   `FALSE`.
 #' @param progress Logical; display a `cli` progress bar during multi-start
 #'   optimization? Default `FALSE`.
 #' @param control Optional list of control parameters passed to the optimizer.
@@ -262,6 +268,7 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
                           std_method = c("hessian", "opg", "sandwich"),
                           optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
                           n_starts = 1L,
+                          start = NULL,
                           sort_regimes = FALSE,
                           time_index = NULL,
                           parallel = FALSE,
@@ -275,34 +282,34 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
 
   valid_dists <- c("Normal", "t", "GED", "sNormal", "st", "sGED")
   if (!is.character(dist) || length(dist) != 1L || !(dist %in% valid_dists)) {
-    cli::cli_abort("`dist` must be one of {.val {valid_dists}}.")
+    cli::cli_abort("{.arg dist} must be one of {.val {valid_dists}}.")
   }
   validate_dep_numeric(dep, "dep")
   validate_finite_numeric(indep, "indep")
   if (ncol(dep) > 1L) {
-    cli::cli_abort("`dep` must be a vector or single-column matrix, not a {ncol(dep)}-column matrix.")
+    cli::cli_abort("{.arg dep} must be a vector or single-column matrix, not a {ncol(dep)}-column matrix.")
   }
   if (nrow(dep) != nrow(indep)) {
-    cli::cli_abort("The number of rows in `dep` ({nrow(dep)}) must equal the number of rows in `indep` ({nrow(indep)}).")
+    cli::cli_abort("The number of rows in {.arg dep} ({nrow(dep)}) must equal the number of rows in {.arg indep} ({nrow(indep)}).")
   }
   if (!is.numeric(k) || length(k) != 1L || k < 2 || sum(S) == 0) {
-    cli::cli_abort("`k` must be an integer >= 2 and `S` must contain at least one `1`.")
+    cli::cli_abort("{.arg k} must be an integer >= 2 and {.arg S} must contain at least one {.val 1}.")
   }
   if (ncol(indep) != length(S)) {
-    cli::cli_abort("The number of columns in `indep` ({ncol(indep)}) must match the length of `S` ({length(S)}).")
+    cli::cli_abort("The number of columns in {.arg indep} ({ncol(indep)}) must match the length of {.arg S} ({length(S)}).")
   }
   if (!all(S %in% c(0, 1))) {
-    cli::cli_abort("`S` must contain only `0` and `1` values.")
+    cli::cli_abort("{.arg S} must contain only {.code 0} and {.code 1} values.")
   }
   if (!is.numeric(n_starts) || length(n_starts) != 1L || n_starts < 1) {
-    cli::cli_abort("`n_starts` must be a positive integer.")
+    cli::cli_abort("{.arg n_starts} must be a positive integer.")
   }
 
   nr <- nrow(dep)
   if (is.null(time_index)) {
     time_index <- extract_time_index(x = dep_orig, nr = nr)
   } else if (length(time_index) != nr) {
-    cli::cli_abort("`length(time_index)` ({length(time_index)}) must equal `nrow(dep)` ({nr}).")
+    cli::cli_abort("{.code length(time_index)} ({length(time_index)}) must equal {.code nrow(dep)} ({nr}).")
   }
   n_z <- 0L
   z_names <- NULL
@@ -310,7 +317,7 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
     tvtp_indep <- as.matrix(tvtp_indep)
     validate_finite_numeric(tvtp_indep, "tvtp_indep")
     if (nrow(tvtp_indep) != nr) {
-      cli::cli_abort("`nrow(tvtp_indep)` ({nrow(tvtp_indep)}) must equal `nrow(dep)` ({nr}).")
+      cli::cli_abort("{.code nrow(tvtp_indep)} ({nrow(tvtp_indep)}) must equal {.code nrow(dep)} ({nr}).")
     }
     n_z <- ncol(tvtp_indep)
     z_names <- colnames(tvtp_indep)
@@ -389,6 +396,29 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
   param0 <- c(sigma0, OLS_indep_nS, param0_indep_S, dp0, sk0, param0_trans)
 
   theta0 <- pack_free_unconstrained(param0, spec)
+  if (!is.null(start)) {
+    if (S7::S7_inherits(start, MS_Model)) {
+      if (length(start@paramVec) == length(param0)) {
+        th_ws <- tryCatch(pack_free_unconstrained(start@paramVec, spec), error = function(e) NULL)
+        if (!is.null(th_ws) && length(th_ws) == spec$n_free && all(is.finite(th_ws))) {
+          theta0 <- th_ws
+        }
+      } else {
+        cli::cli_warn("{.arg start} model parameter length does not match current specification; using default initialization.")
+      }
+    } else if (is.numeric(start)) {
+      validate_finite_numeric(start, "start")
+      if (length(start) == spec$n_free) {
+        theta0 <- as.numeric(start)
+      } else if (length(start) == length(param0)) {
+        theta0 <- pack_free_unconstrained(as.numeric(start), spec)
+      } else {
+        cli::cli_abort("{.arg start} must have length {spec$n_free} (unconstrained) or {length(param0)} (raw).")
+      }
+    } else {
+      cli::cli_abort("{.arg start} must be an {.cls MS_Model} or a numeric vector.")
+    }
+  }
 
   neg_ll_unc <- function(theta_free) {
     raw_p <- unpack_free_unconstrained(theta_free, spec)
@@ -397,22 +427,24 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
                init_prob = init_prob, tvtp_indep = tvtp_indep)
   }
 
-  use_analytic_grad <- dist %in% c("Normal", "t", "GED")
-  neg_grad_unc <- if (use_analytic_grad) {
-    function(theta_free) {
-      -univariate_grad_unc(
-        theta_free = theta_free, dep = dep, indep_S = indep_S,
-        indep_nS = indep_nS, spec = spec, init_prob = init_prob,
-        tvtp_indep = tvtp_indep
-      )
-    }
-  } else {
-    NULL
+  pos_grad_unc <- NULL
+  neg_grad_unc <- NULL
+  cand_grad_uni <- function(theta_free) {
+    univariate_grad_unc(
+      theta_free = theta_free, dep = dep, indep_S = indep_S,
+      indep_nS = indep_nS, spec = spec, init_prob = init_prob,
+      tvtp_indep = tvtp_indep
+    )
+  }
+  probe_g <- tryCatch(cand_grad_uni(theta0), error = function(e) NULL)
+  if (!is.null(probe_g) && length(probe_g) == spec$n_free && all(is.finite(probe_g))) {
+    pos_grad_unc <- cand_grad_uni
+    neg_grad_unc <- function(theta_free) -pos_grad_unc(theta_free)
   }
 
   can_use_em <- (dist == "Normal" && is.null(const_coeff) && n_z == 0L)
   if (optimizer == "EM" && !can_use_em) {
-    cli::cli_warn("`optimizer = 'EM'` is only supported for unconstrained Normal models without TVTP; falling back to `BFGS`.")
+    cli::cli_warn("{.arg optimizer} = {.val EM} is only supported for unconstrained Normal models without TVTP; falling back to {.val BFGS}.")
     optimizer_eff <- "BFGS"
   } else {
     optimizer_eff <- optimizer
@@ -481,6 +513,11 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
   if (is.null(best_opt)) {
     cli::cli_abort("Optimization failed to produce a finite log-likelihood.")
   }
+  if (!identical(as.integer(best_opt$convergence), 0L)) {
+    cli::cli_warn(
+      "Optimization did not report full convergence ({.arg convergence} = {best_opt$convergence}). Consider increasing {.arg n_starts}, trying {.val EM-BFGS}, or adjusting {.arg control}."
+    )
+  }
 
   theta_hat <- best_opt$par
   param_hat <- unpack_free_unconstrained(theta_hat, spec)
@@ -506,43 +543,29 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
               k = k, S = S, dist = dist, type = "optim",
               init_prob = init_prob, tvtp_indep = tvtp_indep)
   }
+  # Lightweight log_ft path skipping mixture moments and P_arr averaging
   unc_log_ft_fn <- function(th) {
     raw_p <- unpack_free_unconstrained(th, spec)
-    ms_loglik(raw_p, dep = dep, indep_S = indep_S, indep_nS = indep_nS,
-              k = k, S = S, dist = dist, type = "filtering",
-              init_prob = init_prob, tvtp_indep = tvtp_indep)$log_ft
-  }
-
-  unc_grad_fn <- if (use_analytic_grad) {
-    function(th) {
-      univariate_grad_unc(
-        theta_free = th, dep = dep, indep_S = indep_S,
-        indep_nS = indep_nS, spec = spec, init_prob = init_prob,
-        tvtp_indep = tvtp_indep
-      )
+    Coeff_t <- unpack_raw_params(raw_p, k = k, n_S = n_S, n_nS = n_nS, dist = dist, n_z = n_z)
+    dens_t <- compute_log_densities(dep, indep_S, indep_nS, Coeff_t, k, dist)
+    if (n_z > 0L) {
+      P_arr_t <- tvtp_build_P_array(Coeff_t$tvtp_gamma, tvtp_indep, k)
+      hamilton_filter_tvtp_cpp(dens_t$log_lik, P_arr_t, init_prob = init_prob)$log_ft
+    } else {
+      hamilton_filter_cpp(dens_t$log_lik, Coeff_t$P, init_prob = init_prob)$log_ft
     }
-  } else {
-    NULL
   }
 
   vcov_unc <- compute_unconstrained_vcov(
     theta_hat, unc_ll_fn, unc_log_ft_fn,
-    std_method = std_method, unc_grad_fn = unc_grad_fn
+    std_method = std_method, unc_grad_fn = pos_grad_unc
   )
   display_fn <- function(th) unpack_display_params(th, spec)
   se_disp <- delta_method_se(vcov_unc, theta_hat, display_fn)
   Coeff_Std <- unpack_display_se(se_disp, spec)
 
-  # Also map vcov to free raw parameter space (for backward compatibility with vcov())
-  vcov_raw <- if (!is.null(vcov_unc)) {
-    J_raw <- numerical_jacobian(theta_hat, function(th) {
-      unpack_free_unconstrained(th, spec)
-    })
-    # Keep only free columns or return unconstrained vcov (n_free x n_free)
-    vcov_unc
-  } else {
-    NULL
-  }
+  # Keep @vcov in unconstrained space (n_free x n_free)
+  vcov_raw <- vcov_unc
 
   stateDur <- 1 / (1 - diag(specOut$Coeff$P))
   smoothProb <- if (n_z > 0L) {
@@ -614,27 +637,34 @@ ms_fit_matrix <- function(dep, indep, S, k = 2L, dist = "Normal",
 #' @param tvtp Optional one-sided formula (e.g., `~ z1 + z2`) specifying
 #'   covariates for Time-Varying Transition Probabilities (TVTP).
 #' @param k Integer number of regimes (`>= 2`).
-#' @param dist Error distribution: `"Normal"`, `"t"`, or `"GED"`.
+#' @param dist Error distribution: `"Normal"`, `"t"`, `"GED"`, `"sNormal"`,
+#'   `"st"`, or `"sGED"`.
 #' @param switching_sigma Logical; should `sigma` switch across regimes? Default `TRUE`.
-#' @param switching_dist Logical; should `v` / `K` switch across regimes? Default `TRUE`.
+#' @param switching_dist Logical; should `v` / `K` / `skew` switch across regimes? Default `TRUE`.
 #' @param const_coeff Optional named list of fixed parameter constraints
-#'   (`indep_nS`, `indep_S`, `sigma`, `v`, `K`, `P`) where `NA` entries are
-#'   estimated and numeric entries are held fixed.
+#'   (`indep_nS`, `indep_S`, `sigma`, `v`, `K`, `skew`, `P`) where `NA` entries
+#'   are estimated and numeric entries are held fixed.
 #' @param init_prob Initial state probability specification (`"ergodic"`, `"uniform"`,
 #'   `"first"`, or numeric vector of length `k`).
 #' @param std_method Standard error estimator: `"hessian"`, `"opg"`, or `"sandwich"`.
 #' @param optimizer Optimization algorithm: `"BFGS"`, `"Nelder-Mead"`, `"nlminb"`,
 #'   `"EM"`, or `"EM-BFGS"`.
 #' @param n_starts Integer number of optimization starting points (default `1L`).
+#' @param start Optional warm-start specification: either a previously fitted
+#'   [MS_Model] object or an unconstrained numeric parameter vector of length
+#'   `n_free`.
 #' @param sort_regimes Optional regime ordering (`FALSE`, `TRUE`, `"sigma"`,
 #'   `"indep_S"`, or `"duration"`).
 #' @param time_index Optional vector of observation timestamps. If `NULL`, a
 #'   unique `Date` or `POSIXt` column in `data` is detected automatically.
-#' @param parallel Logical; parallelize multi-start optimization on Unix?
+#' @param parallel Logical; parallelize multi-start optimization on Unix
+#'   (capped at 2 cores per CRAN policy)? Default `FALSE`.
 #' @param progress Logical; show `cli` progress bar for multi-start optimization?
 #' @param control Optional list of control parameters passed to the optimizer.
 #'
 #' @return An S7 object of class [MS_Model].
+#' @seealso [ms_fit_mv()], [ms_var_fit()], [ms_forecast()], [ms_filter()],
+#'   [ms_select()], [ms_order_regimes()], [MS_Model]
 #' @export
 #' @examples
 #' data(dep)
@@ -651,6 +681,7 @@ ms_fit <- function(formula, data, switching = NULL, tvtp = NULL, k = 2L,
                    std_method = c("hessian", "opg", "sandwich"),
                    optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
                    n_starts = 1L,
+                   start = NULL,
                    sort_regimes = FALSE,
                    time_index = NULL,
                    parallel = FALSE,
@@ -660,13 +691,13 @@ ms_fit <- function(formula, data, switching = NULL, tvtp = NULL, k = 2L,
   std_method <- match.arg(std_method)
   optimizer <- match.arg(optimizer)
   if (!inherits(formula, "formula")) {
-    cli::cli_abort("`formula` must be an R {.cls formula} object.")
+    cli::cli_abort("{.arg formula} must be an R {.cls formula} object.")
   }
   if (!is.data.frame(data)) {
-    cli::cli_abort("`data` must be a {.cls data.frame}.")
+    cli::cli_abort("{.arg data} must be a {.cls data.frame}.")
   }
   if (!is.null(tvtp) && !inherits(tvtp, "formula")) {
-    cli::cli_abort("`tvtp` must be a one-sided R {.cls formula} object.")
+    cli::cli_abort("{.arg tvtp} must be a one-sided R {.cls formula} object.")
   }
 
   # Keep rows with finite predictors/TVTP covariates; allow NA in response for Hamilton filter
@@ -677,6 +708,12 @@ ms_fit <- function(formula, data, switching = NULL, tvtp = NULL, k = 2L,
     stats::complete.cases(data[, pred_vars, drop = FALSE])
   } else {
     rep(TRUE, nrow(data))
+  }
+  n_dropped <- sum(!keep_rows)
+  if (n_dropped > 0L) {
+    cli::cli_warn(
+      "Dropped {n_dropped} row{?s} with missing predictor or TVTP covariate values."
+    )
   }
   data_clean <- data[keep_rows, , drop = FALSE]
 
@@ -703,7 +740,7 @@ ms_fit <- function(formula, data, switching = NULL, tvtp = NULL, k = 2L,
     X_sw <- stats::model.matrix(switching, data = mf)
     S <- as.integer(colnames(X) %in% colnames(X_sw))
     if (sum(S) == 0L) {
-      cli::cli_abort("None of the terms in `switching` matched columns of `model.matrix(formula)`.")
+      cli::cli_abort("None of the terms in {.arg switching} matched columns of {.code model.matrix(formula)}.")
     }
     sw_formula <- switching
   } else {
@@ -725,6 +762,7 @@ ms_fit <- function(formula, data, switching = NULL, tvtp = NULL, k = 2L,
     std_method = std_method,
     optimizer = optimizer,
     n_starts = n_starts,
+    start = start,
     sort_regimes = sort_regimes,
     time_index = time_index,
     parallel = parallel,

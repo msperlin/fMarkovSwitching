@@ -24,6 +24,13 @@
 #'   `intercept + n_lag * ncol(dep)`.
 #' @param switching_sigma Logical; for univariate MS-AR, should error variance
 #'   switch across regimes? Default `TRUE`.
+#' @param switching_dist Logical; for univariate MS-AR with `"t"`, `"GED"`,
+#'   `"st"`, or `"sGED"` errors, should the tail/shape (and skewness) parameters
+#'   switch across regimes? Default `TRUE`.
+#' @param const_coeff Optional named list of fixed parameter constraints
+#'   (`indep_nS`, `indep_S`, `sigma`, `v`, `K`, `skew`, `P`) for univariate
+#'   MS-AR models, where `NA` entries are estimated and numeric entries are held
+#'   fixed.
 #' @param diag_cov Logical; for MS-VAR (`nEq >= 2`), estimate diagonal (`TRUE`)
 #'   or full (`FALSE`) regime covariance matrices.
 #' @param dist Error distribution for univariate MS-AR (`"Normal"`, `"t"`, `"GED"`,
@@ -40,12 +47,14 @@
 #'   `"indep_S"`, or `"duration"`).
 #' @param time_index Optional vector of observation timestamps (length `nrow(dep)`
 #'   or `nrow(dep) - n_lag`). Automatically extracted for `ts`/`zoo`/`xts` inputs.
-#' @param parallel Logical; parallelize multi-start optimization on Unix?
+#' @param parallel Logical; parallelize multi-start optimization on Unix
+#'   (capped at 2 cores per CRAN policy)? Default `FALSE`.
 #' @param progress Logical; show `cli` progress bar during multi-start?
 #' @param control Optional list of optimizer control parameters.
 #'
 #' @return An [MS_Model] (when `dep` is univariate) or an [MS_MV_Model] (when
 #'   `dep` is multivariate).
+#' @seealso [ms_fit()], [ms_fit_mv()], [ms_forecast()], [ms_irf()], [ms_filter()]
 #' @export
 #' @examples
 #' data(gnp_hamilton)
@@ -56,6 +65,8 @@ ms_var_fit <- function(dep, n_lag = 1L, k = 2L, intercept = TRUE,
                        type = c("MSI", "MSM"),
                        switching = "all",
                        switching_sigma = TRUE,
+                       switching_dist = TRUE,
+                       const_coeff = NULL,
                        diag_cov = FALSE,
                        dist = c("Normal", "t", "GED", "sNormal", "st", "sGED"),
                        tvtp_indep = NULL,
@@ -77,13 +88,13 @@ ms_var_fit <- function(dep, n_lag = 1L, k = 2L, intercept = TRUE,
 
   validate_finite_numeric(dep, "dep")
   if (!is.numeric(n_lag) || length(n_lag) != 1L || n_lag < 1) {
-    cli::cli_abort("`n_lag` must be a positive integer >= 1.")
+    cli::cli_abort("{.arg n_lag} must be a positive integer >= 1.")
   }
   n_lag <- as.integer(n_lag)
   nr <- nrow(dep)
   nEq <- ncol(dep)
   if (nr <= n_lag + 2L) {
-    cli::cli_abort("`dep` has too few observations ({nr}) for `n_lag = {n_lag}`.")
+    cli::cli_abort("{.arg dep} has too few observations ({nr}) for {.arg n_lag} = {n_lag}.")
   }
 
   dep_trimmed <- dep[(n_lag + 1L):nr, , drop = FALSE]
@@ -97,7 +108,7 @@ ms_var_fit <- function(dep, n_lag = 1L, k = 2L, intercept = TRUE,
   } else if (length(time_index) == nr_eff) {
     time_index_eff <- time_index
   } else {
-    cli::cli_abort("`length(time_index)` ({length(time_index)}) must equal {nr} or {nr_eff}.")
+    cli::cli_abort("{.code length(time_index)} ({length(time_index)}) must equal {nr} or {nr_eff}.")
   }
 
   lag_blocks <- vector("list", n_lag)
@@ -123,7 +134,7 @@ ms_var_fit <- function(dep, n_lag = 1L, k = 2L, intercept = TRUE,
       S_vec <- rep(1L, n_cols)
     } else if (switching == "intercept") {
       if (!isTRUE(intercept)) {
-        cli::cli_abort("`switching = 'intercept'` requires `intercept = TRUE`.")
+        cli::cli_abort("{.arg switching} = {.val intercept} requires {.arg intercept} = {.val TRUE}.")
       }
       S_vec <- c(1L, rep(0L, n_cols - 1L))
     } else {
@@ -136,11 +147,11 @@ ms_var_fit <- function(dep, n_lag = 1L, k = 2L, intercept = TRUE,
     }
   } else if (is.numeric(switching)) {
     if (length(switching) != n_cols) {
-      cli::cli_abort("Numeric `switching` vector must have length {n_cols}.")
+      cli::cli_abort("Numeric {.arg switching} vector must have length {n_cols}.")
     }
     S_vec <- as.integer(switching)
   } else {
-    cli::cli_abort("`switching` must be {.val all}, {.val intercept}, {.val ar}, or a `0`/`1` vector.")
+    cli::cli_abort("{.arg switching} must be {.val all}, {.val intercept}, {.val ar}, or a {.code 0}/{.code 1} vector.")
   }
 
   tvtp_eff <- NULL
@@ -151,16 +162,16 @@ ms_var_fit <- function(dep, n_lag = 1L, k = 2L, intercept = TRUE,
     } else if (nrow(tvtp_indep) == nr_eff) {
       tvtp_eff <- tvtp_indep
     } else {
-      cli::cli_abort("`nrow(tvtp_indep)` ({nrow(tvtp_indep)}) must equal {nr} or {nr_eff}.")
+      cli::cli_abort("{.code nrow(tvtp_indep)} ({nrow(tvtp_indep)}) must equal {nr} or {nr_eff}.")
     }
   }
 
   if (type == "MSM") {
     if (nEq > 1L) {
-      cli::cli_abort("`type = 'MSM'` is currently supported for univariate MS-AR models (`ncol(dep) == 1`).")
+      cli::cli_abort("{.arg type} = {.val MSM} is currently supported for univariate MS-AR models ({.code ncol(dep) == 1}).")
     }
     if (!is.null(tvtp_indep)) {
-      cli::cli_abort("`type = 'MSM'` does not currently support `tvtp_indep`.")
+      cli::cli_abort("{.arg type} = {.val MSM} does not currently support {.arg tvtp_indep}.")
     }
     fit <- ms_msm_ar_fit(
       dep = dep_trimmed[, 1L],
@@ -169,6 +180,8 @@ ms_var_fit <- function(dep, n_lag = 1L, k = 2L, intercept = TRUE,
       k = k,
       dist = dist,
       switching_sigma = switching_sigma,
+      switching_dist = switching_dist,
+      const_coeff = const_coeff,
       init_prob = init_prob,
       std_method = std_method,
       optimizer = optimizer,
@@ -191,6 +204,8 @@ ms_var_fit <- function(dep, n_lag = 1L, k = 2L, intercept = TRUE,
       k = k,
       dist = dist,
       switching_sigma = switching_sigma,
+      switching_dist = switching_dist,
+      const_coeff = const_coeff,
       tvtp_indep = tvtp_eff,
       init_prob = init_prob,
       std_method = std_method,
@@ -211,7 +226,10 @@ ms_var_fit <- function(dep, n_lag = 1L, k = 2L, intercept = TRUE,
   }
 
   if (!(dist %in% c("Normal", "t"))) {
-    cli::cli_abort("Multivariate MS-VAR supports `dist = 'Normal'` or `dist = 't'`.")
+    cli::cli_abort("Multivariate MS-VAR supports {.arg dist} = {.val Normal} or {.val t}.")
+  }
+  if (!is.null(const_coeff) || !isTRUE(switching_dist)) {
+    cli::cli_warn("{.arg const_coeff} and {.arg switching_dist} are only supported for univariate MS-AR models and are ignored for MS-VAR.")
   }
 
   fit <- ms_fit_mv(
@@ -306,6 +324,7 @@ msm_marginalize <- function(prob_exp, st_tbl, k) {
 }
 
 ms_msm_ar_fit <- function(dep, X_lags, n_lag, k, dist, switching_sigma,
+                          switching_dist = TRUE, const_coeff = NULL,
                           init_prob, std_method, optimizer, n_starts,
                           sort_regimes, time_index, parallel, progress, control) {
   k <- as.integer(k)
@@ -314,20 +333,23 @@ ms_msm_ar_fit <- function(dep, X_lags, n_lag, k, dist, switching_sigma,
   M <- as.integer(k^(p + 1L))
   if (M > 512L) {
     cli::cli_abort(
-      "MSM({k})-AR({p}) requires {M} expanded states (limit is 512). Use `type = 'MSI'` or smaller `k`/`n_lag`."
+      "MSM({k})-AR({p}) requires {M} expanded states (limit is 512). Use {.arg type} = {.val MSI} or smaller {.arg k}/{.arg n_lag}."
     )
   }
 
   st_tbl <- msm_build_state_table(k, p)
-  s0_idx <- st_tbl$grid[, 1L]
+  s0_idx <- as.integer(st_tbl$grid[, 1L])
+  s1_idx <- as.integer(st_tbl$grid[, 2L])
   s_lag_idx <- st_tbl$grid[, 2:(p + 1L), drop = FALSE]
+  from_map <- st_tbl$from_map
+  use_sparse <- exists("hamilton_filter_sparse_cpp", mode = "function")
 
   # Parameter specification: indep_nS = phi (p), indep_S = mu (1 x k), sigma (k or 1), dist params, P
   spec <- build_param_spec(
     k = k, n_S = 1L, n_nS = p, dist = dist,
     switching_sigma = switching_sigma,
-    switching_dist = TRUE,
-    const_coeff = NULL,
+    switching_dist = switching_dist,
+    const_coeff = const_coeff,
     n_z = 0L
   )
 
@@ -350,7 +372,7 @@ ms_msm_ar_fit <- function(dep, X_lags, n_lag, k, dist, switching_sigma,
   param0 <- c(sigma0, phi0, mu0, dp0, sk0, P0_free)
   theta0 <- pack_free_unconstrained(param0, spec)
 
-  msm_eval <- function(theta_free, type = c("optim", "filtering")) {
+  msm_eval <- function(theta_free, type = c("optim", "filtering", "log_ft")) {
     type <- match.arg(type)
     raw_p <- unpack_free_unconstrained(theta_free, spec)
     Coeff <- unpack_raw_params(raw_p, k = k, n_S = 1L, n_nS = p, dist = dist, n_z = 0L)
@@ -384,22 +406,41 @@ ms_msm_ar_fit <- function(dep, X_lags, n_lag, k, dist, switching_sigma,
       dist = dist,
       skew = sk_exp
     )
-    P_exp <- msm_expand_P(Coeff$P, st_tbl, k)
     ip_exp <- msm_expand_init_prob(Coeff$P, st_tbl, init_prob, p)
 
-    hf <- .Call(`_markovswitch_hamilton_filter_c`, ll_mat, P_exp, ip_exp)
+    if (use_sparse) {
+      hf <- hamilton_filter_sparse_cpp(
+        log_dens = ll_mat,
+        P = Coeff$P,
+        from_map = from_map,
+        s_cur = s0_idx,
+        s_prev = s1_idx,
+        init_prob = ip_exp
+      )
+    } else {
+      P_exp <- msm_expand_P(Coeff$P, st_tbl, k)
+      hf <- .Call(`_markovswitch_hamilton_filter_c`, ll_mat, P_exp, ip_exp)
+    }
     if (type == "optim") {
       return(hf$ll)
     }
+    if (type == "log_ft") {
+      return(hf$log_ft)
+    }
 
-    smooth_exp <- kim_smoother_cpp(hf$filt_prob, hf$pred_prob, P_exp)
-    filt_k <- msm_marginalize(hf$filt_prob, st_tbl, k)
-    pred_k <- msm_marginalize(hf$pred_prob, st_tbl, k)
+    if (use_sparse) {
+      P_exp <- msm_expand_P(Coeff$P, st_tbl, k)
+    }
+    fp_exp <- if (!is.null(hf$filt_prob)) hf$filt_prob else hf$filtProb
+    pp_exp <- if (!is.null(hf$pred_prob)) hf$pred_prob else hf$predProb
+    smooth_exp <- kim_smoother_cpp(fp_exp, pp_exp, P_exp)
+    filt_k <- msm_marginalize(fp_exp, st_tbl, k)
+    pred_k <- msm_marginalize(pp_exp, st_tbl, k)
     smooth_k <- msm_marginalize(smooth_exp, st_tbl, k)
 
     var_k <- regime_innovation_var(Coeff, dist)
     var_exp <- var_k[s0_idx]
-    filt_mom <- mixture_moments(hf$filt_prob, cond_mean_exp, var_exp)
+    filt_mom <- mixture_moments(fp_exp, cond_mean_exp, var_exp)
 
     list(
       LL = hf$ll,
@@ -442,6 +483,11 @@ ms_msm_ar_fit <- function(dep, X_lags, n_lag, k, dist, switching_sigma,
   if (is.null(best_opt)) {
     cli::cli_abort("MSM-AR optimization failed to produce a finite log-likelihood.")
   }
+  if (!identical(as.integer(best_opt$convergence), 0L)) {
+    cli::cli_warn(
+      "MSM-AR optimization did not report full convergence ({.arg convergence} = {best_opt$convergence}). Consider increasing {.arg n_starts} or adjusting {.arg control}."
+    )
+  }
 
   theta_hat <- best_opt$par
   param_hat <- unpack_free_unconstrained(theta_hat, spec)
@@ -450,7 +496,7 @@ ms_msm_ar_fit <- function(dep, X_lags, n_lag, k, dist, switching_sigma,
   vcov_unc <- compute_unconstrained_vcov(
     theta_hat,
     function(th) msm_eval(th, type = "optim"),
-    function(th) msm_eval(th, type = "filtering")$log_ft,
+    function(th) msm_eval(th, type = "log_ft"),
     std_method = std_method
   )
   se_disp <- delta_method_se(vcov_unc, theta_hat, function(th) unpack_display_params(th, spec))
@@ -482,7 +528,7 @@ ms_msm_ar_fit <- function(dep, X_lags, n_lag, k, dist, switching_sigma,
       S_nS = seq_len(p) + 1L,
       S = as.numeric(S_full),
       switching_sigma = switching_sigma,
-      switching_dist = TRUE,
+      switching_dist = switching_dist,
       has_tvtp = FALSE,
       n_z = 0L,
       n_lag = p,
