@@ -26,15 +26,17 @@ test_that("print, dim, and plot methods work for MS_Model objects", {
   out_norm <- capture.output(print(m_norm))
   expect_true(any(grepl("Markov Switching Regression Model", out_norm)))
   expect_true(any(grepl("Distribution:.*Normal", out_norm)))
-  expect_true(any(grepl("Transition Probabilities Matrix", out_norm)))
-  expect_true(any(grepl("Expected Regime Durations", out_norm)))
+  out_norm_sum <- capture.output(print(summary(m_norm)))
+  expect_true(any(grepl("Transition Probabilities Matrix", out_norm_sum)))
+  expect_true(any(grepl("Expected Regime Durations", out_norm_sum)))
 
   out_t <- capture.output(print(m_t))
   expect_true(any(grepl("Distribution:.*t", out_t)))
-  expect_true(any(grepl("Degrees of freedom", out_t)))
+  out_t_sum <- capture.output(print(summary(m_t)))
+  expect_true(any(grepl("Degrees of freedom", out_t_sum)))
 
-  out_only_s <- capture.output(print(m_only_s))
-  expect_true(any(grepl("No non-switching parameters", out_only_s)))
+  out_only_s_sum <- capture.output(print(summary(m_only_s)))
+  expect_true(any(grepl("No non-switching parameters", out_only_s_sum)))
 
   d_norm <- dim(m_norm)
   expect_equal(d_norm, c(nr = 100, nParameter = m_norm@nParameter, k = 2))

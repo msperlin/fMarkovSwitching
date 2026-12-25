@@ -1,0 +1,55 @@
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+name: sanitizers.yaml
+
+permissions: read-all
+
+jobs:
+  valgrind-and-preflight:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_PAT }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Valgrind
+        run: sudo apt-get update && sudo apt-get install -y valgrind
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::rcmdcheck, any::urlchecker, any::spelling
+          needs: check
+
+      - name: Compile C code with strict compiler warnings
+        run: |
+          mkdir -p ~/.R
+          echo "CFLAGS = -g -O2 -Wall -Wextra -Wpedantic" >> ~/.R/Makevars
+          R CMD INSTALL --no-multiarch --with-keep.source .
+
+      - name: Run Valgrind memory check on C parity tests
+        run: |
+          R -d "valgrind --tool=memcheck --leak-check=full --error-exitcode=1" \
+            -e "testthat::test_file('tests/testthat/test-c-parity.R', stop_on_failure = TRUE)"
+
+      - name: Check URLs
+        run: |
+          res <- urlchecker::url_check()
+          print(res)
+          if (nrow(res) > 0L) stop("URL check found broken or redirected URLs.")
+        shell: Rscript {0}
+
+      - name: Check spelling
+        run: |
+          res <- spelling::spell_check_package()
+          print(res)
+        shell: Rscript {0}
