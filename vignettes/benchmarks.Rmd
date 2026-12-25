@@ -33,9 +33,9 @@ and rolling out-of-sample backtests (`ms_backtest()`).
    and `nlminb`, eliminating $O(p)$ finite-difference filter evaluations per iteration.
 
 *Note: All benchmark timings below were pre-computed on an AMD Ryzen 3 5400U
-(x86\_64 Linux, R 4.6.2, GCC 16.2, `markovswitch` 0.5.0, `depmixS4` 1.5.4,
-`MSwM` 1.5, `MSGARCH` 2.51, single-threaded) and stored directly in the
-vignette so that CRAN builds remain fast and deterministic. The complete
+(x86\_64 Linux, R 4.6.2, GCC 16.2, `markovswitch` 0.5.0, `depmixS4` 1.5-4,
+`MSwM` 1.5, `MSGARCH` 2.51, `mhsmm` 0.5.0, single-threaded) and stored directly
+in the vignette so that CRAN builds remain fast and deterministic. The complete
 reproducible runner script—which also prints full hardware and `sessionInfo()`
 metadata—lives at `tools/benchmarks.R` in the package source repository
 (`Rscript tools/benchmarks.R`).*
@@ -98,9 +98,9 @@ do.call(rbind, rows)
 c_vs_r_df <- data.frame(
   T = c(500L, 500L, 2000L, 2000L, 10000L, 10000L, 50000L, 50000L),
   k = c(2L, 3L, 2L, 3L, 2L, 3L, 2L, 3L),
-  C_ms = c(0.06, 0.09, 0.24, 0.36, 1.25, 1.65, 5.75, 8.20),
-  PureR_ms = c(4.80, 4.30, 17.50, 16.90, 75.67, 76.33, 379.00, 381.00),
-  Speedup = c("80x", "48x", "74x", "47x", "61x", "46x", "66x", "46x"),
+  C_ms = c(0.04, 0.05, 0.15, 0.20, 0.70, 0.95, 3.95, 5.20),
+  PureR_ms = c(4.50, 3.70, 14.50, 14.80, 73.00, 74.67, 368.00, 368.00),
+  Speedup = c("113x", "82x", "97x", "74x", "104x", "79x", "93x", "71x"),
   stringsAsFactors = FALSE
 )
 
@@ -111,8 +111,8 @@ knitr::kable(
 )
 ```
 
-The C filter sustains a **46x–80x** speedup across all sample sizes, filtering
-$T = 50{,}000$ observations with $k = 2$ in **5.75 ms**.
+The C filter sustains a **71x–113x** speedup across all sample sizes, filtering
+$T = 50{,}000$ observations with $k = 2$ in **3.95 ms**.
 
 ## 2. Optimizers Inside `markovswitch`
 
@@ -148,9 +148,9 @@ for (T_len in c(500L, 2000L, 10000L)) {
 opt_df <- data.frame(
   T = c(500L, 500L, 2000L, 2000L, 10000L, 10000L),
   k = c(2L, 3L, 2L, 3L, 2L, 3L),
-  EM_ms = c(15, 32, 23, 56, 79, 182),
-  EM_BFGS_ms = c(34, 68, 53, 109, 201, 401),
-  BFGS_ms = c(41, 63, 81, 156, 200, 737),
+  EM_ms = c(22, 35, 29, 64, 137, 282),
+  EM_BFGS_ms = c(24, 73, 47, 113, 174, 461),
+  BFGS_ms = c(23, 41, 44, 107, 183, 397),
   stringsAsFactors = FALSE
 )
 
@@ -177,25 +177,26 @@ GCC 16.2, median elapsed time over 3 runs, single-threaded; single run for
 bench_df <- data.frame(
   k = rep(c(2L, 3L, 4L), each = 3L),
   T = rep(c(500L, 2000L, 10000L), times = 3L),
-  markovswitch_EM = c(19, 38, 159, 41, 64, 289, 92, 269, 953),
-  markovswitch_BFGS = c(25, 51, 188, 84, 152, 509, 106, 290, 1774),
-  depmixS4 = c(268, 333, 1536, 909, 1670, 6832, 717, 1737, 8782),
-  MSwM = c(1418, 4943, 28923, 1959, 6833, 36122, 2811, 10587, 52788),
-  MSGARCH = c(704, 1986, 3694, 1935, 4353, 15279, NA, NA, 40231),
+  markovswitch_EM = c(14, 49, 73, 26, 42, 184, 54, 140, 500),
+  markovswitch_BFGS = c(19, 38, 223, 62, 109, 361, 74, 191, 1254),
+  depmixS4 = c(468, 689, 4570, 526, 1301, 5934, 705, 1699, 8238),
+  MSwM = c(1418, 4939, NA, 1856, 6782, 37616, 2811, 10483, 54429),
+  MSGARCH = c(410, 1068, 6441, 1880, 4263, 15386, NA, NA, 40967),
   Speedup_depmix = c(
-    "14x / 11x", "9x / 7x", "10x / 8x",
-    "22x / 11x", "26x / 11x", "24x / 13x",
-    "8x / 7x", "6x / 6x", "9x / 5x"
+    "33x / 25x", "14x / 18x", "63x / 20x",
+    "20x / 8x", "31x / 12x", "32x / 16x",
+    "13x / 10x", "12x / 9x", "16x / 7x"
   ),
   Speedup_MSwM = c(
-    "75x / 57x", "130x / 97x", "182x / 154x",
-    "48x / 23x", "107x / 45x", "125x / 71x",
-    "31x / 27x", "39x / 37x", "55x / 30x"
+    "101x / 75x", "101x / 130x", "---",
+    "71x / 30x", "161x / 62x", "204x / 104x",
+    "52x / 38x", "75x / 55x", "109x / 43x"
   ),
   stringsAsFactors = FALSE
 )
 
 bench_disp <- bench_df
+bench_disp$MSwM <- ifelse(is.na(bench_disp$MSwM), "---", as.character(bench_disp$MSwM))
 bench_disp$MSGARCH <- ifelse(is.na(bench_disp$MSGARCH), "---", as.character(bench_disp$MSGARCH))
 
 knitr::kable(
@@ -296,13 +297,69 @@ For transparent and reproducible benchmarking:
    For $k = 4$ at $T = 500$ and $T = 2{,}000$, `MSGARCH::FitML()` threw an optimizer
    convergence error (shown as `---` in the table).
 
+## 4. Multivariate MS Cross-Package Speed Comparison
+
+To benchmark multivariate regime-switching estimation, we fit a $p$-equation,
+$k$-regime Multivariate Normal Markov switching model:
+
+$$\mathbf{y}_t = \boldsymbol{\mu}_{S_t} + \boldsymbol{\varepsilon}_t, \qquad \boldsymbol{\varepsilon}_t \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\Sigma}_{S_t}), \qquad S_t \in \{1, \dots, k\}$$
+
+across $p \in \{2, 3\}$ equations, $k \in \{2, 3\}$ regimes, and
+$T \in \{500, 2{,}000, 10{,}000\}$ observations. We compare:
+
+- **Diagonal covariance** (`diag_cov = TRUE`): `markovswitch` (`EM` and analytical-gradient `BFGS`) vs. `depmixS4` (`depmix()` with independent Gaussian responses).
+- **Full covariance** (`diag_cov = FALSE`): `markovswitch` (`EM` and analytical-gradient `BFGS`) vs. `mhsmm` (`hmmfit(..., mstep = mstep.mvnorm)`).
+
+```{r mv-cross-pkg-table, echo = FALSE}
+mv_df <- data.frame(
+  nEq = rep(c(2L, 3L), each = 6L),
+  k = rep(rep(c(2L, 3L), each = 3L), times = 2L),
+  T = rep(c(500L, 2000L, 10000L), times = 4L),
+  ms_EM_diag = c(18, 28, 87, 40, 61, 238, 26, 41, 134, 64, 100, 359),
+  ms_BFGS_diag = c(54, 112, 378, 486, 165, 619, 85, 183, 593, 128, 265, 924),
+  depmixS4_diag = c(31, 93, 429, 100, 305, 1731, 34, 91, 446, 119, 245, 1486),
+  Speedup_depmix = c(
+    "1.7x", "3.3x", "4.9x", "2.5x", "5.0x", "7.3x",
+    "1.3x", "2.2x", "3.3x", "1.9x", "2.5x", "4.1x"
+  ),
+  ms_EM_full = c(22, 33, 98, 47, 74, 240, 35, 55, 188, 74, 130, 438),
+  ms_BFGS_full = c(70, 136, 473, 135, 193, 976, 85, 163, 599, 176, 346, 1627),
+  mhsmm_full = c(7, 144, 86, 20, 51, 271, 7, 18, 76, 58, 67, 239),
+  stringsAsFactors = FALSE
+)
+
+knitr::kable(
+  mv_df,
+  col.names = c(
+    "p",
+    "k",
+    "T",
+    "markovswitch EM (diag, ms)",
+    "markovswitch BFGS (diag, ms)",
+    "depmixS4 1.5-4 (diag, ms)",
+    "EM vs. depmixS4",
+    "markovswitch EM (full, ms)",
+    "markovswitch BFGS (full, ms)",
+    "mhsmm 0.5.0* (full, ms)"
+  ),
+  align = "rrrrrrrrrr"
+)
+```
+
+*Multivariate fairness note:* `markovswitch` performs automatic initialization
+and computes Delta-method Hessian standard errors inside the timed call, whereas
+neither `depmixS4::fit()` nor `mhsmm::hmmfit()` computes standard errors by
+default. `mhsmm` (\*) is an intercept-only HMM (no covariates, MS-VAR lags,
+TVTP, or Multivariate Student-*t*) timed with pre-computed `kmeans` starting
+values.
+
 ### Hardware, `sessionInfo()` & Reproducible Benchmark Script
 
 All timings in this vignette were recorded on:
 
 - **CPU**: AMD Ryzen 3 5400U (single-threaded execution)
 - **OS / Toolchain**: x86\_64 Linux, R 4.6.2, GCC 16.2
-- **Packages**: `markovswitch` 0.5.0, `depmixS4` 1.5.4, `MSwM` 1.5, `MSGARCH` 2.51
+- **Packages**: `markovswitch` 0.5.0, `depmixS4` 1.5-4, `MSwM` 1.5, `MSGARCH` 2.51, `mhsmm` 0.5.0
 
 To reproduce all three benchmark tables—along with your local hardware and
 `sessionInfo()` metadata—run the standalone script shipped in the source

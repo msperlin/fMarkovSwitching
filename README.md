@@ -115,14 +115,14 @@ All likelihood filtering, smoothing, Viterbi decoding, and density evaluations r
 
 | Sample Size ($T$) | Regimes ($k$) | Pure C (`markovswitch`) | Pure R Loop | Speedup |
 |---:|---:|---:|---:|---:|
-| 500 | 2 | **0.06 ms** | 4.80 ms | **80x** |
-| 500 | 3 | **0.09 ms** | 4.30 ms | **48x** |
-| 2,000 | 2 | **0.24 ms** | 17.50 ms | **74x** |
-| 2,000 | 3 | **0.36 ms** | 16.90 ms | **47x** |
-| 10,000 | 2 | **1.25 ms** | 75.67 ms | **61x** |
-| 10,000 | 3 | **1.65 ms** | 76.33 ms | **46x** |
-| 50,000 | 2 | **5.75 ms** | 379.00 ms | **66x** |
-| 50,000 | 3 | **8.20 ms** | 381.00 ms | **46x** |
+| 500 | 2 | **0.04 ms** | 4.50 ms | **113x** |
+| 500 | 3 | **0.05 ms** | 3.70 ms | **82x** |
+| 2,000 | 2 | **0.15 ms** | 14.50 ms | **97x** |
+| 2,000 | 3 | **0.20 ms** | 14.80 ms | **74x** |
+| 10,000 | 2 | **0.70 ms** | 73.00 ms | **104x** |
+| 10,000 | 3 | **0.95 ms** | 74.67 ms | **79x** |
+| 50,000 | 2 | **3.95 ms** | 368.00 ms | **93x** |
+| 50,000 | 3 | **5.20 ms** | 368.00 ms | **71x** |
 
 ### 2. End-to-End MLE Estimation (`ms_fit`, Normal)
 
@@ -130,36 +130,57 @@ Includes parameter optimization, Kim smoothing, and Delta-method standard errors
 
 | Sample Size ($T$) | Regimes ($k$) | `optimizer = "EM"` | `optimizer = "EM-BFGS"` | `optimizer = "BFGS"` (analytic grad) |
 |---:|---:|---:|---:|---:|
-| 500 | 2 | **15 ms** | 34 ms | 41 ms |
-| 500 | 3 | **32 ms** | 68 ms | 63 ms |
-| 2,000 | 2 | **23 ms** | 53 ms | 81 ms |
-| 2,000 | 3 | **56 ms** | 109 ms | 156 ms |
-| 10,000 | 2 | **79 ms** | 201 ms | 200 ms |
-| 10,000 | 3 | **182 ms** | 401 ms | 737 ms |
+| 500 | 2 | **22 ms** | 24 ms | 23 ms |
+| 500 | 3 | **35 ms** | 73 ms | 41 ms |
+| 2,000 | 2 | **29 ms** | 47 ms | 44 ms |
+| 2,000 | 3 | **64 ms** | 113 ms | 107 ms |
+| 10,000 | 2 | **137 ms** | 174 ms | 183 ms |
+| 10,000 | 3 | **282 ms** | 461 ms | 397 ms |
 
 Specialized models on bundled empirical datasets:
-- **Hamilton (1989) exact `MSM(2)-AR(4)`** (`gnp_hamilton`, $T = 131$, $2^5 = 32$ expanded states): **~0.74 s**
-- **Bivariate `MS-VAR(1)` with full regime covariance** (`us_macro`, $T = 176$, $k = 2$): **~0.87 s**
+- **Hamilton (1989) exact `MSM(2)-AR(4)`** (`gnp_hamilton`, $T = 131$, $2^5 = 32$ expanded states, sparse C filter): **~331 ms**
+- **Bivariate `MS-VAR(1)` with full regime covariance** (`us_macro`, $T = 176$, $k = 2$, analytical MV gradients): **~63 ms**
 
-### 3. Head-to-Head Comparison Against Other CRAN Packages
+### 3. Head-to-Head Comparison Against Other CRAN Packages (Univariate)
 
 Fitting the same $k$-regime Normal switching mean-and-variance model ($y_t = \mu_{S_t} + \sigma_{S_t}\varepsilon_t$, $k \in \{2, 3, 4\}$) on identical simulated series (median elapsed time over 3 runs; single run for `MSwM`/`MSGARCH` at $T = 10{,}000, k \ge 3$):
 
-| Regimes ($k$) | Sample Size ($T$) | `markovswitch` (`EM`) | `markovswitch` (`BFGS`) | `depmixS4` (1.5.4) | `MSwM` (1.5) | `MSGARCH` (2.51)\* | Speedup vs. `depmixS4` | Speedup vs. `MSwM` |
+| Regimes ($k$) | Sample Size ($T$) | `markovswitch` (`EM`) | `markovswitch` (`BFGS`) | `depmixS4` (1.5-4) | `MSwM` (1.5) | `MSGARCH` (2.51)\* | Speedup vs. `depmixS4` | Speedup vs. `MSwM` |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2 | 500 | **19 ms** | **25 ms** | 268 ms | 1,418 ms | 704 ms | **14x** / **11x** | **75x** / **57x** |
-| 2 | 2,000 | **38 ms** | **51 ms** | 333 ms | 4,943 ms | 1,986 ms | **9x** / **7x** | **130x** / **97x** |
-| 2 | 10,000 | **159 ms** | **188 ms** | 1,536 ms | 28,923 ms | 3,694 ms | **10x** / **8x** | **182x** / **154x** |
-| 3 | 500 | **41 ms** | **84 ms** | 909 ms | 1,959 ms | 1,935 ms | **22x** / **11x** | **48x** / **23x** |
-| 3 | 2,000 | **64 ms** | **152 ms** | 1,670 ms | 6,833 ms | 4,353 ms | **26x** / **11x** | **107x** / **45x** |
-| 3 | 10,000 | **289 ms** | **509 ms** | 6,832 ms | 36,122 ms | 15,279 ms | **24x** / **13x** | **125x** / **71x** |
-| 4 | 500 | **92 ms** | **106 ms** | 717 ms | 2,811 ms | —† | **8x** / **7x** | **31x** / **27x** |
-| 4 | 2,000 | **269 ms** | **290 ms** | 1,737 ms | 10,587 ms | —† | **6x** / **6x** | **39x** / **37x** |
-| 4 | 10,000 | **953 ms** | **1,774 ms** | 8,782 ms | 52,788 ms | 40,231 ms | **9x** / **5x** | **55x** / **30x** |
+| 2 | 500 | **14 ms** | **19 ms** | 468 ms | 1,418 ms | 410 ms | **33x** / **25x** | **101x** / **75x** |
+| 2 | 2,000 | **49 ms** | **38 ms** | 689 ms | 4,939 ms | 1,068 ms | **14x** / **18x** | **101x** / **130x** |
+| 2 | 10,000 | **73 ms** | **223 ms** | 4,570 ms | —‡ | 6,441 ms | **63x** / **20x** | — |
+| 3 | 500 | **26 ms** | **62 ms** | 526 ms | 1,856 ms | 1,880 ms | **20x** / **8x** | **71x** / **30x** |
+| 3 | 2,000 | **42 ms** | **109 ms** | 1,301 ms | 6,782 ms | 4,263 ms | **31x** / **12x** | **161x** / **62x** |
+| 3 | 10,000 | **184 ms** | **361 ms** | 5,934 ms | 37,616 ms | 15,386 ms | **32x** / **16x** | **204x** / **104x** |
+| 4 | 500 | **54 ms** | **74 ms** | 705 ms | 2,811 ms | —† | **13x** / **10x** | **52x** / **38x** |
+| 4 | 2,000 | **140 ms** | **191 ms** | 1,699 ms | 10,483 ms | —† | **12x** / **9x** | **75x** / **55x** |
+| 4 | 10,000 | **500 ms** | **1,254 ms** | 8,238 ms | 54,429 ms | 40,967 ms | **16x** / **7x** | **109x** / **43x** |
 
 > **Fairness & Model-Equivalence Note**: `markovswitch`, `depmixS4`, and `MSwM` all estimate the **exact same** $k$-regime Normal switching mean-and-variance model ($y_t = \mu_{S_t} + \sigma_{S_t}\varepsilon_t$) using each package's default convergence settings on a single CPU thread (`parallelization = FALSE` for `MSwM`), and converge to the same maximized log-likelihood (modulo a ~0.5 difference at $t = 1$ because `markovswitch` uses ergodic initial probabilities by default whereas `depmixS4` estimates $\pi_0$ freely). Both `markovswitch` and `MSwM` compute Hessian standard errors inside the timed call, whereas `depmixS4::fit()` does not compute standard errors by default.
 >
-> *\*`MSGARCH` is **not** an apples-to-apples equivalent model: it is a volatility-focused package that estimates a zero-mean $k$-regime Normal `sGARCH(1,1)` model (`CreateSpec` + `FitML`) with GARCH persistence dynamics and a different parameter count rather than a switching mean regression. It is included solely as a rough reference point for a compiled C++ (`Rcpp`) Markov-switching package on the same series. †`MSGARCH::FitML()` threw an optimizer convergence error for $k = 4$ at $T = 500$ and $T = 2{,}000$.*
+> *\*`MSGARCH` is **not** an apples-to-apples equivalent model: it estimates a zero-mean $k$-regime Normal `sGARCH(1,1)` model (`CreateSpec` + `FitML`) rather than a switching mean regression, and is included solely as a rough reference point for a compiled C++ (`Rcpp`) package. †`MSGARCH::FitML()` threw an optimizer convergence error for $k = 4$ at $T = 500$ and $T = 2{,}000$. ‡`MSwM::msmFit()` threw a singular Hessian error (`solve.default(res$Hessian)`) at $k = 2, T = 10{,}000$.*
+
+### 4. Head-to-Head Comparison: Multivariate Markov Switching (`ms_fit_mv`)
+
+Fitting a $p$-equation, $k$-regime Multivariate Normal Markov switching model ($\mathbf{y}_t = \boldsymbol{\mu}_{S_t} + \boldsymbol{\varepsilon}_t$, $\boldsymbol{\varepsilon}_t \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\Sigma}_{S_t})$) across $p \in \{2, 3\}$, $k \in \{2, 3\}$, and $T \in \{500, 2{,}000, 10{,}000\}$ (median elapsed time over 3 runs; single run for `depmixS4` at $T = 10{,}000, k = 3$):
+
+| Eqs ($p$) | Regimes ($k$) | Sample Size ($T$) | `markovswitch` EM (`diag`) | `markovswitch` BFGS (`diag`) | `depmixS4` 1.5-4 (`diag`) | Speedup vs. `depmixS4` | `markovswitch` EM (`full`) | `markovswitch` BFGS (`full`) | `mhsmm` 0.5.0 (`full`)\* |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 2 | 500 | **18 ms** | 54 ms | 31 ms | **1.7x** | **22 ms** | 70 ms | 7 ms |
+| 2 | 2 | 2,000 | **28 ms** | 112 ms | 93 ms | **3.3x** | **33 ms** | 136 ms | 144 ms |
+| 2 | 2 | 10,000 | **87 ms** | 378 ms | 429 ms | **4.9x** | **98 ms** | 473 ms | 86 ms |
+| 2 | 3 | 500 | **40 ms** | 486 ms | 100 ms | **2.5x** | **47 ms** | 135 ms | 20 ms |
+| 2 | 3 | 2,000 | **61 ms** | 165 ms | 305 ms | **5.0x** | **74 ms** | 193 ms | 51 ms |
+| 2 | 3 | 10,000 | **238 ms** | 619 ms | 1,731 ms | **7.3x** | **240 ms** | 976 ms | 271 ms |
+| 3 | 2 | 500 | **26 ms** | 85 ms | 34 ms | **1.3x** | **35 ms** | 85 ms | 7 ms |
+| 3 | 2 | 2,000 | **41 ms** | 183 ms | 91 ms | **2.2x** | **55 ms** | 163 ms | 18 ms |
+| 3 | 2 | 10,000 | **134 ms** | 593 ms | 446 ms | **3.3x** | **188 ms** | 599 ms | 76 ms |
+| 3 | 3 | 500 | **64 ms** | 128 ms | 119 ms | **1.9x** | **74 ms** | 176 ms | 58 ms |
+| 3 | 3 | 2,000 | **100 ms** | 265 ms | 245 ms | **2.5x** | **130 ms** | 346 ms | 67 ms |
+| 3 | 3 | 10,000 | **359 ms** | 924 ms | 1,486 ms | **4.1x** | **438 ms** | 1,627 ms | 239 ms |
+
+> **Multivariate Fairness Note**: `depmixS4` estimates independent per-equation Gaussian emissions (equivalent to `diag_cov = TRUE`), whereas `mhsmm::hmmfit(..., mstep = mstep.mvnorm)` estimates a full-covariance Multivariate Normal HMM (equivalent to `diag_cov = FALSE`). Both `markovswitch` EM and BFGS compute Delta-method Hessian standard errors and automatic initialization *inside* the timed call, whereas neither `depmixS4::fit()` nor `mhsmm::hmmfit()` computes standard errors and `mhsmm`\* requires pre-computed starting values (`kmeans` excluded from its timing) and does not support regression covariates, MS-VAR lags, TVTP, or Multivariate Student-*t*. See `tools/benchmarks.R` for the complete reproducible script.
 
 <details>
 <summary>Reproducible benchmark code</summary>
