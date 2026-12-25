@@ -1,7 +1,67 @@
+# Build linear transformation matrix for transition logit parameters under regime permutation `perm`
+# (new regime a = old regime perm[a], with reference regime k -> old regime perm[k]).
+# Parameter layout: origin j = 1..k, target i = 1..(k-1), covariate z = 1..n_z (n_z = 1 for constant P).
+build_trans_perm_matrix <- function(perm, n_z = 1L) {
+  k <- length(perm)
+  n_z <- as.integer(n_z)
+  dim_t <- k * (k - 1L) * n_z
+  T_mat <- matrix(0, nrow = dim_t, ncol = dim_t)
+  r_old <- perm[k]
+  for (b in seq_len(k)) {
+    j_old <- perm[b]
+    for (a in seq_len(k - 1L)) {
+      i_old <- perm[a]
+      row_idx <- ((b - 1L) * (k - 1L) + (a - 1L)) * n_z + seq_len(n_z)
+      if (i_old < k) {
+        col_i <- ((j_old - 1L) * (k - 1L) + (i_old - 1L)) * n_z + seq_len(n_z)
+        T_mat[cbind(row_idx, col_i)] <- T_mat[cbind(row_idx, col_i)] + 1
+      }
+      if (r_old < k) {
+        col_r <- ((j_old - 1L) * (k - 1L) + (r_old - 1L)) * n_z + seq_len(n_z)
+        T_mat[cbind(row_idx, col_r)] <- T_mat[cbind(row_idx, col_r)] - 1
+      }
+    }
+  }
+  T_mat
+}
+
+# Build block permutation matrix for `k` blocks of size `block_size`
+build_block_perm_matrix <- function(perm, block_size) {
+  k <- length(perm)
+  bs <- as.integer(block_size)
+  dim_b <- k * bs
+  B <- matrix(0, nrow = dim_b, ncol = dim_b)
+  for (a in seq_len(k)) {
+    j_old <- perm[a]
+    r_idx <- (a - 1L) * bs + seq_len(bs)
+    c_idx <- (j_old - 1L) * bs + seq_len(bs)
+    B[cbind(r_idx, c_idx)] <- 1
+  }
+  B
+}
+
+# Combine a list of square blocks into a block-diagonal matrix
+block_diag_list <- function(blocks) {
+  blocks <- Filter(function(M) nrow(M) > 0L, blocks)
+  if (length(blocks) == 0L) return(matrix(0, 0L, 0L))
+  dims <- vapply(blocks, nrow, integer(1))
+  tot <- sum(dims)
+  out <- matrix(0, nrow = tot, ncol = tot)
+  pos <- 1L
+  for (i in seq_along(blocks)) {
+    d <- dims[i]
+    idx <- pos:(pos + d - 1L)
+    out[idx, idx] <- blocks[[i]]
+    pos <- pos + d
+  }
+  out
+}
+
 #' Reorder Regimes of a Fitted Markov Switching Model
 #'
 #' Permutes regime labels consistently across all probabilities, coefficients,
-#' standard errors, and expected durations to resolve label switching.
+#' standard errors, parameter vectors, covariance matrices, TVTP logits, and
+#' expected durations to resolve label switching.
 #'
 #' @param object An [MS_Model] or [MS_MV_Model] object.
 #' @param by Criterion used to order regimes when `order` is `NULL`:
@@ -72,6 +132,10 @@ ms_order_regimes <- function(object, by = c("sigma", "indep_S", "duration"),
   }
   object@stateDur <- object@stateDur[perm]
 
+  has_tvtp <- isTRUE(object@sizeModel$has_tvtp)
+  n_z <- if (has_tvtp) as.integer(object@sizeModel$n_z) else 0L
+  T_trans <- build_trans_perm_matrix(perm, n_z = if (has_tvtp) n_z else 1L)
+
   if (is_uni) {
     Coeff <- object@Coeff
     Coeff$sigma <- Coeff$sigma[, perm, drop = FALSE]
@@ -83,7 +147,64 @@ ms_order_regimes <- function(object, by = c("sigma", "indep_S", "duration"),
     if (!is.null(Coeff$P_t)) {
       Coeff$P_t <- Coeff$P_t[perm, perm, , drop = FALSE]
     }
+    gamma_new <- NULL
+    z_names <- NULL
+    if (has_tvtp && !is.null(Coeff$tvtp)) {
+      z_names <- rownames(Coeff$tvtp[[1L]])
+      gamma_old <- unlist(lapply(Coeff$tvtp, as.numeric), use.names = FALSE)
+      gamma_new <- as.numeric(T_trans %*% gamma_old)
+      Coeff$tvtp <- tvtp_gamma_to_list(gamma_new, n_z, k, z_names)
+    }
     object@Coeff <- Coeff
+
+    # Rebuild raw paramVec from permuted Coeff
+    bdist <- base_sym_dist(object@distrib)
+    dp_part <- if (bdist == "t") {
+      as.numeric(Coeff$v)
+    } else if (bdist == "GED") {
+      as.numeric(Coeff$K)
+    } else {
+      numeric(0)
+    }
+    sk_part <- if (is_skew_dist(object@distrib)) as.numeric(Coeff$skew) else numeric(0)
+    trans_part <- if (has_tvtp && !is.null(gamma_new)) {
+      gamma_new
+    } else {
+      as.numeric(Coeff$P[seq_len(k - 1L), , drop = FALSE])
+    }
+    object@paramVec <- c(
+      as.numeric(Coeff$sigma),
+      as.numeric(Coeff$indep_nS),
+      as.numeric(Coeff$indep_S),
+      dp_part,
+      sk_part,
+      trans_part
+    )
+
+    # Transform unconstrained vcov via exact block-diagonal linear Jacobian
+    sw_sig <- !isFALSE(object@sizeModel$switching_sigma)
+    sw_dist <- !isFALSE(object@sizeModel$switching_dist)
+    n_S <- as.integer(object@sizeModel$n_S)
+    n_nS <- as.integer(object@sizeModel$n_nS)
+    blocks <- list()
+    blocks[[length(blocks) + 1L]] <- if (sw_sig) build_block_perm_matrix(perm, 1L) else diag(1)
+    if (n_nS > 0L) blocks[[length(blocks) + 1L]] <- diag(n_nS)
+    if (n_S > 0L) blocks[[length(blocks) + 1L]] <- build_block_perm_matrix(perm, n_S)
+    if (bdist %in% c("t", "GED")) {
+      blocks[[length(blocks) + 1L]] <- if (sw_dist) build_block_perm_matrix(perm, 1L) else diag(1)
+    }
+    if (is_skew_dist(object@distrib)) {
+      blocks[[length(blocks) + 1L]] <- if (sw_dist) build_block_perm_matrix(perm, 1L) else diag(1)
+    }
+    blocks[[length(blocks) + 1L]] <- T_trans
+    T_full <- block_diag_list(blocks)
+
+    vcov_new <- object@vcov
+    if (!is.null(vcov_new) && is.matrix(vcov_new) && nrow(vcov_new) == nrow(T_full)) {
+      vcov_new <- T_full %*% vcov_new %*% t(T_full)
+      vcov_new <- 0.5 * (vcov_new + t(vcov_new))
+      object@vcov <- vcov_new
+    }
 
     Coeff_Std <- object@Coeff_Std
     if (!is.null(Coeff_Std$sigma)) Coeff_Std$sigma <- Coeff_Std$sigma[, perm, drop = FALSE]
@@ -92,10 +213,19 @@ ms_order_regimes <- function(object, by = c("sigma", "indep_S", "duration"),
     if (!is.null(Coeff_Std$K)) Coeff_Std$K <- Coeff_Std$K[, perm, drop = FALSE]
     if (!is.null(Coeff_Std$skew)) Coeff_Std$skew <- Coeff_Std$skew[, perm, drop = FALSE]
     if (!is.null(Coeff_Std$P)) Coeff_Std$P <- Coeff_Std$P[perm, perm, drop = FALSE]
+    if (has_tvtp && !is.null(Coeff_Std$tvtp)) {
+      if (!is.null(vcov_new) && is.matrix(vcov_new) && nrow(vcov_new) == nrow(T_full)) {
+        n_tvtp <- nrow(T_trans)
+        tvtp_idx <- (nrow(vcov_new) - n_tvtp + 1L):nrow(vcov_new)
+        se_tvtp <- sqrt(pmax(diag(vcov_new[tvtp_idx, tvtp_idx, drop = FALSE]), 0))
+        Coeff_Std$tvtp <- tvtp_gamma_to_list(se_tvtp, n_z, k, z_names)
+      }
+    }
     object@Coeff_Std <- Coeff_Std
   } else {
     Coeff <- object@Coeff
-    for (eq in seq_len(object@nEq)) {
+    nEq <- as.integer(object@nEq)
+    for (eq in seq_len(nEq)) {
       if (ncol(Coeff$indep_S[[eq]]) == k) {
         Coeff$indep_S[[eq]] <- Coeff$indep_S[[eq]][, perm, drop = FALSE]
       }
@@ -106,11 +236,44 @@ ms_order_regimes <- function(object, by = c("sigma", "indep_S", "duration"),
     if (!is.null(Coeff$P_t)) {
       Coeff$P_t <- Coeff$P_t[perm, perm, , drop = FALSE]
     }
+    z_names <- NULL
+    if (has_tvtp && !is.null(Coeff$tvtp)) {
+      z_names <- rownames(Coeff$tvtp[[1L]])
+      gamma_old <- unlist(lapply(Coeff$tvtp, as.numeric), use.names = FALSE)
+      gamma_new <- as.numeric(T_trans %*% gamma_old)
+      Coeff$tvtp <- tvtp_gamma_to_list(gamma_new, n_z, k, z_names)
+    }
     object@Coeff <- Coeff
+
+    # Build exact unconstrained block transformation matrix for MS_MV_Model
+    n_S_vec <- as.integer(object@sizeModel$n_S)
+    n_nS_vec <- as.integer(object@sizeModel$n_nS)
+    blocks <- list()
+    for (eq in seq_len(nEq)) {
+      if (n_nS_vec[eq] > 0L) blocks[[length(blocks) + 1L]] <- diag(n_nS_vec[eq])
+      if (n_S_vec[eq] > 0L) blocks[[length(blocks) + 1L]] <- build_block_perm_matrix(perm, n_S_vec[eq])
+    }
+    n_cov_block <- if (isTRUE(object@diag_cov)) nEq else as.integer(nEq + nEq * (nEq - 1L) / 2L)
+    blocks[[length(blocks) + 1L]] <- build_block_perm_matrix(perm, n_cov_block)
+    if (identical(object@distrib, "t")) {
+      blocks[[length(blocks) + 1L]] <- build_block_perm_matrix(perm, 1L)
+    }
+    blocks[[length(blocks) + 1L]] <- T_trans
+    T_full <- block_diag_list(blocks)
+
+    if (!is.null(object@paramVec) && length(object@paramVec) == nrow(T_full)) {
+      object@paramVec <- as.numeric(T_full %*% object@paramVec)
+    }
+    vcov_new <- object@vcov
+    if (!is.null(vcov_new) && is.matrix(vcov_new) && nrow(vcov_new) == nrow(T_full)) {
+      vcov_new <- T_full %*% vcov_new %*% t(T_full)
+      vcov_new <- 0.5 * (vcov_new + t(vcov_new))
+      object@vcov <- vcov_new
+    }
 
     Coeff_Std <- object@Coeff_Std
     if (length(Coeff_Std) > 0L) {
-      for (eq in seq_len(object@nEq)) {
+      for (eq in seq_len(nEq)) {
         if (!is.null(Coeff_Std$indep_S[[eq]]) && ncol(Coeff_Std$indep_S[[eq]]) == k) {
           Coeff_Std$indep_S[[eq]] <- Coeff_Std$indep_S[[eq]][, perm, drop = FALSE]
         }
@@ -118,6 +281,14 @@ ms_order_regimes <- function(object, by = c("sigma", "indep_S", "duration"),
       if (!is.null(Coeff_Std$covMat)) Coeff_Std$covMat <- Coeff_Std$covMat[perm]
       if (!is.null(Coeff_Std$v)) Coeff_Std$v <- Coeff_Std$v[, perm, drop = FALSE]
       if (!is.null(Coeff_Std$P)) Coeff_Std$P <- Coeff_Std$P[perm, perm, drop = FALSE]
+      if (has_tvtp && !is.null(Coeff_Std$tvtp)) {
+        if (!is.null(vcov_new) && is.matrix(vcov_new) && nrow(vcov_new) == nrow(T_full)) {
+          n_tvtp <- nrow(T_trans)
+          tvtp_idx <- (nrow(vcov_new) - n_tvtp + 1L):nrow(vcov_new)
+          se_tvtp <- sqrt(pmax(diag(vcov_new[tvtp_idx, tvtp_idx, drop = FALSE]), 0))
+          Coeff_Std$tvtp <- tvtp_gamma_to_list(se_tvtp, n_z, k, z_names)
+        }
+      }
       object@Coeff_Std <- Coeff_Std
     }
   }
@@ -157,21 +328,30 @@ ms_rcm <- function(object, type = c("smooth", "filtered")) {
 
 #' Parametric Bootstrap Likelihood Ratio Test for Regime Switching
 #'
-#' Tests the null hypothesis of a single-regime linear regression (`k = 1`)
-#' against a fitted `k`-regime [MS_Model]. Because transition probabilities are
-#' unidentified under the null (the Davies 1987 nuisance-parameter problem), the
-#' standard chi-squared asymptotic distribution is invalid; this function
-#' computes an empirical p-value via parametric bootstrap.
+#' Tests the null hypothesis of `k0` regimes (default `k0 = 1`, single-regime
+#' regression) against a fitted `k`-regime [MS_Model] (`k0 < k`). Because
+#' transition probabilities are unidentified under the null (the Davies 1987
+#' nuisance-parameter problem), the standard chi-squared asymptotic distribution
+#' is invalid; this function computes an empirical p-value via parametric
+#' bootstrap. Supports `NA` values in `dep`, recursive AR simulation for MS-AR
+#' models, non-Gaussian distributions (`"t"`, `"GED"`, `"sNormal"`, `"st"`,
+#' `"sGED"`), multi-start refits, and parallel execution on Unix.
 #'
-#' @param object A fitted [MS_Model] object (currently requires `dist = "Normal"`
-#'   and stored `dep` / `indep`).
+#' @param object A fitted [MS_Model] object with stored `dep` and `indep`.
 #' @param n_boot Integer number of bootstrap replications (default `99L`).
+#' @param k0 Integer number of regimes under the null hypothesis (`1 <= k0 < k`,
+#'   default `1L`).
 #' @param seed Optional integer random seed for reproducibility.
 #' @param optimizer Optimizer used for bootstrap refits (default `"EM-BFGS"`).
+#' @param n_starts Integer number of optimization starting points per bootstrap
+#'   refit (default `1L`).
+#' @param parallel Logical; run bootstrap replications in parallel on Unix?
+#'   Default `FALSE`.
 #' @param progress Logical; show a `cli` progress bar? Default `FALSE`.
 #'
 #' @return An S3 list of class `"ms_lr_test"` containing `statistic`,
-#'   `ll_null`, `ll_alt`, `p_value` (bootstrap), `boot_stats`, `n_boot`, and `k`.
+#'   `ll_null`, `ll_alt`, `p_value` (bootstrap), `boot_stats`, `n_boot`, `k0`,
+#'   and `k`.
 #' @export
 #' @examples
 #' data(dep)
@@ -180,35 +360,159 @@ ms_rcm <- function(object, type = c("smooth", "filtered")) {
 #' fit <- ms_fit(y ~ x1 + x2, data = df[1:100, ], switching = ~ 1, k = 2)
 #' lr <- ms_lr_test(fit, n_boot = 9L, seed = 42)
 #' print(lr)
-ms_lr_test <- function(object, n_boot = 99L, seed = NULL,
-                       optimizer = "EM-BFGS", progress = FALSE) {
+ms_lr_test <- function(object, n_boot = 99L, k0 = 1L, seed = NULL,
+                       optimizer = "EM-BFGS", n_starts = 1L,
+                       parallel = FALSE, progress = FALSE) {
   if (!S7::S7_inherits(object, MS_Model)) {
     cli::cli_abort("`object` must be an {.cls MS_Model}.")
   }
   if (is.null(object@dep) || is.null(object@indep)) {
     cli::cli_abort("`object` must store `dep` and `indep` to run {.fn ms_lr_test}.")
   }
-  if (object@distrib != "Normal") {
-    cli::cli_abort("{.fn ms_lr_test} currently supports Normal (`dist = 'Normal'`) models.")
-  }
   if (!is.numeric(n_boot) || length(n_boot) != 1L || n_boot < 1) {
     cli::cli_abort("`n_boot` must be a positive integer.")
   }
   n_boot <- as.integer(n_boot)
+  k <- as.integer(object@k)
+  k0 <- as.integer(k0)
+  if (is.na(k0) || k0 < 1L || k0 >= k) {
+    cli::cli_abort("`k0` must be an integer with `1 <= k0 < k` (here `k = {k}`).")
+  }
+  n_starts <- as.integer(n_starts)
+  if (is.na(n_starts) || n_starts < 1L) {
+    cli::cli_abort("`n_starts` must be a positive integer.")
+  }
 
   y <- as.numeric(object@dep)
   X <- as.matrix(object@indep)
   nr <- length(y)
+  na_mask <- !is.finite(y)
   S <- object@sizeModel$S
-  k <- as.integer(object@k)
+  dist <- object@distrib
+  bdist <- base_sym_dist(dist)
   sw_sig <- isTRUE(object@sizeModel$switching_sigma)
+  sw_dist <- !isFALSE(object@sizeModel$switching_dist)
+  tvtp_indep <- object@tvtp_indep
+  is_ar <- isTRUE(object@sizeModel$is_var) && !is.null(object@sizeModel$n_lag) &&
+    !identical(object@sizeModel$ar_type, "MSM")
+  n_lag <- if (is_ar) as.integer(object@sizeModel$n_lag) else 0L
+  has_int <- isTRUE(object@sizeModel$intercept)
 
-  # Null model: 1-regime OLS
-  ols_null <- stats::lm.fit(X, y)
-  mu_null <- as.numeric(ols_null$fitted.values)
-  sig_null <- sqrt(mean(ols_null$residuals^2))
-  ll_null <- sum(stats::dnorm(y, mean = mu_null, sd = sig_null, log = TRUE))
+  opt_eff <- if (optimizer == "EM-BFGS" && (dist != "Normal" || !is.null(tvtp_indep))) {
+    "BFGS"
+  } else {
+    optimizer
+  }
+
+  # Fit null model (k0 = 1 or k0 >= 2)
+  if (k0 == 1L) {
+    null_fit <- fit_single_regime_mle(y, X, dist = dist)
+    ll_null <- null_fit$LL
+    mu_null <- as.numeric(X %*% null_fit$coef)
+    sig_null <- null_fit$sigma
+    dp_null <- if (bdist == "t") null_fit$v else if (bdist == "GED") null_fit$K else NULL
+    sk_null <- if (is_skew_dist(dist)) null_fit$skew else 1
+  } else {
+    null_fit <- ms_fit_matrix(
+      dep = y, indep = X, S = S, k = k0, dist = dist,
+      switching_sigma = sw_sig, switching_dist = sw_dist,
+      tvtp_indep = tvtp_indep, init_prob = object@init_prob,
+      optimizer = opt_eff, n_starts = n_starts, std_method = "hessian"
+    )
+    ll_null <- null_fit@LL
+  }
   lr_obs <- max(0, 2 * (object@LL - ll_null))
+
+  # Extract initial pre-sample lags for recursive AR bootstrap
+  y_init_lags <- NULL
+  if (is_ar) {
+    lag_cols <- if (has_int) seq.int(2L, 1L + n_lag) else seq_len(n_lag)
+    # Row 1 of X has (y_p, y_{p-1}, ..., y_1); reverse to oldest -> newest
+    y_init_lags <- rev(as.numeric(X[1L, lag_cols]))
+  }
+
+  # Helper to simulate one bootstrap sample (y_star, X_star) under the null
+  sim_null_sample <- function() {
+    if (k0 == 1L) {
+      eps <- ms_draw_univariate_innov(nr, dist, sig_null, dp_null, sk_null)
+      if (!is_ar) {
+        y_star <- mu_null + eps
+        X_star <- X
+      } else {
+        alpha_0 <- if (has_int) null_fit$coef[1L] else 0
+        phi_0 <- if (has_int) null_fit$coef[-1L] else null_fit$coef
+        y_full <- numeric(n_lag + nr)
+        y_full[seq_len(n_lag)] <- y_init_lags
+        for (t in seq_len(nr)) {
+          lags_t <- y_full[(n_lag + t - 1L):(t)]
+          y_full[n_lag + t] <- alpha_0 + sum(phi_0 * lags_t) + eps[t]
+        }
+        y_star <- y_full[(n_lag + 1L):(n_lag + nr)]
+        X_lags_star <- sapply(seq_len(n_lag), function(l) y_full[(n_lag + 1L - l):(n_lag + nr - l)])
+        if (!is.matrix(X_lags_star)) X_lags_star <- matrix(X_lags_star, ncol = n_lag)
+        X_star <- if (has_int) cbind(1, X_lags_star) else X_lags_star
+        colnames(X_star) <- colnames(X)
+      }
+    } else {
+      c0 <- null_fit@Coeff
+      u_st <- stats::runif(nr)
+      st_mat <- simulate_states_cpp(nr, c0$P, u_st, init_prob = object@init_prob)
+      st_idx <- max.col(st_mat, ties.method = "first")
+      eps <- numeric(nr)
+      for (j in seq_len(k0)) {
+        idx_j <- which(st_idx == j)
+        if (length(idx_j) > 0L) {
+          dp_j <- if (bdist == "t") c0$v[1L, j] else if (bdist == "GED") c0$K[1L, j] else NULL
+          sk_j <- if (is_skew_dist(dist) && !is.null(c0$skew)) c0$skew[1L, j] else 1
+          eps[idx_j] <- ms_draw_univariate_innov(length(idx_j), dist, c0$sigma[1L, j], dp_j, sk_j)
+        }
+      }
+      S_S <- which(S == 1)
+      S_nS <- which(S == 0)
+      if (!is_ar) {
+        nS_part <- if (length(S_nS) > 0L) as.numeric(X[, S_nS, drop = FALSE] %*% c0$indep_nS) else rep(0, nr)
+        S_part <- numeric(nr)
+        for (j in seq_len(k0)) {
+          idx_j <- which(st_idx == j)
+          if (length(idx_j) > 0L) {
+            S_part[idx_j] <- as.numeric(X[idx_j, S_S, drop = FALSE] %*% c0$indep_S[, j])
+          }
+        }
+        y_star <- nS_part + S_part + eps
+        X_star <- X
+      } else {
+        alpha_k0 <- numeric(k0)
+        phi_k0 <- matrix(0, nrow = n_lag, ncol = k0)
+        for (j in seq_len(k0)) {
+          b_j <- numeric(length(S))
+          if (length(S_nS) > 0L) b_j[S_nS] <- as.numeric(c0$indep_nS)
+          if (length(S_S) > 0L) b_j[S_S] <- as.numeric(c0$indep_S[, j])
+          if (has_int) {
+            alpha_k0[j] <- b_j[1L]
+            phi_k0[, j] <- b_j[-1L]
+          } else {
+            phi_k0[, j] <- b_j
+          }
+        }
+        y_full <- numeric(n_lag + nr)
+        y_full[seq_len(n_lag)] <- y_init_lags
+        for (t in seq_len(nr)) {
+          j_t <- st_idx[t]
+          lags_t <- y_full[(n_lag + t - 1L):t]
+          y_full[n_lag + t] <- alpha_k0[j_t] + sum(phi_k0[, j_t] * lags_t) + eps[t]
+        }
+        y_star <- y_full[(n_lag + 1L):(n_lag + nr)]
+        X_lags_star <- sapply(seq_len(n_lag), function(l) y_full[(n_lag + 1L - l):(n_lag + nr - l)])
+        if (!is.matrix(X_lags_star)) X_lags_star <- matrix(X_lags_star, ncol = n_lag)
+        X_star <- if (has_int) cbind(1, X_lags_star) else X_lags_star
+        colnames(X_star) <- colnames(X)
+      }
+    }
+    if (any(na_mask)) {
+      y_star[na_mask] <- NA_real_
+    }
+    list(y = y_star, X = X_star)
+  }
 
   if (!is.null(seed)) {
     if (requireNamespace("withr", quietly = TRUE)) {
@@ -218,35 +522,47 @@ ms_lr_test <- function(object, n_boot = 99L, seed = NULL,
     }
   }
 
-  pb_id <- NULL
-  if (isTRUE(progress)) {
-    pb_id <- cli::cli_progress_bar("Running bootstrap LR test", total = n_boot)
-    on.exit(cli::cli_progress_done(id = pb_id), add = TRUE)
-  }
+  # Pre-generate bootstrap samples sequentially for deterministic seed reproducibility
+  samples <- lapply(seq_len(n_boot), function(b) sim_null_sample())
 
-  boot_stats <- rep(NA_real_, n_boot)
-  for (b in seq_len(n_boot)) {
-    y_star <- mu_null + stats::rnorm(nr, mean = 0, sd = sig_null)
-    ols_b <- stats::lm.fit(X, y_star)
-    sig_b <- sqrt(mean(ols_b$residuals^2))
-    ll_null_b <- sum(stats::dnorm(y_star, mean = as.numeric(ols_b$fitted.values), sd = sig_b, log = TRUE))
+  eval_boot <- function(b) {
+    samp <- samples[[b]]
+    ll_null_b <- tryCatch({
+      if (k0 == 1L) {
+        fit_single_regime_mle(samp$y, samp$X, dist = dist)$LL
+      } else {
+        ms_fit_matrix(
+          dep = samp$y, indep = samp$X, S = S, k = k0, dist = dist,
+          switching_sigma = sw_sig, switching_dist = sw_dist,
+          tvtp_indep = tvtp_indep, init_prob = object@init_prob,
+          optimizer = opt_eff, n_starts = n_starts, std_method = "hessian"
+        )@LL
+      }
+    }, error = function(e) NA_real_)
+    if (!is.finite(ll_null_b)) return(NA_real_)
 
     fit_b <- tryCatch(
       ms_fit_matrix(
-        dep = y_star, indep = X, S = S, k = k, dist = "Normal",
-        switching_sigma = sw_sig, init_prob = object@init_prob,
-        optimizer = optimizer, std_method = "hessian"
+        dep = samp$y, indep = samp$X, S = S, k = k, dist = dist,
+        switching_sigma = sw_sig, switching_dist = sw_dist,
+        tvtp_indep = tvtp_indep, init_prob = object@init_prob,
+        optimizer = opt_eff, n_starts = n_starts, std_method = "hessian"
       ),
       error = function(e) NULL
     )
     if (!is.null(fit_b) && is.finite(fit_b@LL)) {
-      boot_stats[b] <- max(0, 2 * (fit_b@LL - ll_null_b))
+      return(max(0, 2 * (fit_b@LL - ll_null_b)))
     }
-    if (!is.null(pb_id)) {
-      cli::cli_progress_update(id = pb_id)
-    }
+    NA_real_
   }
 
+  boot_list <- run_multistart(
+    n_starts = n_boot,
+    worker_fn = eval_boot,
+    parallel = parallel,
+    progress = progress
+  )
+  boot_stats <- unlist(boot_list, use.names = FALSE)
   valid <- boot_stats[is.finite(boot_stats)]
   p_boot <- (1 + sum(valid >= lr_obs)) / (1 + length(valid))
 
@@ -258,6 +574,7 @@ ms_lr_test <- function(object, n_boot = 99L, seed = NULL,
       p_value = p_boot,
       boot_stats = valid,
       n_boot = length(valid),
+      k0 = k0,
       k = k
     ),
     class = "ms_lr_test"
@@ -266,10 +583,12 @@ ms_lr_test <- function(object, n_boot = 99L, seed = NULL,
 
 #' @export
 print.ms_lr_test <- function(x, ...) {
+  k0_val <- if (!is.null(x$k0)) x$k0 else 1L
+  null_lbl <- if (k0_val == 1L) "Linear (k = 1)" else sprintf("Markov Switching (k = %d)", k0_val)
   lines <- cli::cli_fmt({
     cli::cli_h1("Parametric Bootstrap LR Test for Regime Switching")
     cli::cli_bullets(c(
-      "*" = "Null: Linear (k = 1) vs. Alternative: Markov Switching (k = {.val {x$k}})",
+      "*" = "Null: {null_lbl} vs. Alternative: Markov Switching (k = {.val {x$k}})",
       "*" = "Log-Likelihood: Null = {.val {round(x$ll_null, 4)}} | Alt = {.val {round(x$ll_alt, 4)}}",
       "*" = "LR Statistic: {.val {round(x$statistic, 4)}} | Bootstrap p-value: {.val {round(x$p_value, 4)}} ({x$n_boot} replications)"
     ))
@@ -321,12 +640,21 @@ ms_viterbi <- function(object) {
     k <- as.integer(object@k)
     nEq <- as.integer(object@nEq)
     nr <- object@sizeModel$nr
+    is_t <- identical(object@distrib, "t")
     cond_means <- ms_mv_state_means(object)
     log_lik <- matrix(0, nrow = nr, ncol = k)
     for (j in seq_len(k)) {
-      E_j <- object@dep - cond_means[, , j]
+      mu_j <- if (is.list(cond_means)) cond_means[[j]] else cond_means[, , j]
+      E_j <- object@dep - mu_j
       R_chol <- chol(object@Coeff$covMat[[j]])
-      log_lik[, j] <- mvn_log_density_cpp(E_j, R_chol)
+      log_lik[, j] <- if (is_t) {
+        mvt_log_density_cpp(E_j, R_chol, object@Coeff$v[1L, j])
+      } else {
+        mvn_log_density_cpp(E_j, R_chol)
+      }
+    }
+    if (isTRUE(object@sizeModel$has_tvtp) && !is.null(object@Coeff$P_t)) {
+      return(viterbi_tvtp_cpp(log_lik, object@Coeff$P_t, init_prob = object@init_prob))
     }
     return(viterbi_cpp(log_lik, object@Coeff$P, init_prob = object@init_prob))
   }
@@ -469,6 +797,66 @@ print.ms_pit <- function(x, ...) {
 #' fit <- ms_fit(y ~ x1 + x2, data = df[1:200, ], switching = ~ 1, k = 2)
 #' spec <- ms_spec_tests(fit, lags = 4)
 #' print(spec)
+# Compute T x n_free observation-level score matrix G for Hamilton (1996) OPG-LM tests
+compute_obs_score_matrix <- function(object, eps = 1e-5) {
+  if (identical(object@sizeModel$ar_type, "MSM")) {
+    return(NULL)
+  }
+  k <- as.integer(object@k)
+  n_S <- as.integer(object@sizeModel$n_S)
+  n_nS <- as.integer(object@sizeModel$n_nS)
+  has_tvtp <- isTRUE(object@sizeModel$has_tvtp)
+  n_z <- if (has_tvtp) as.integer(object@sizeModel$n_z) else 0L
+  sw_sig <- !isFALSE(object@sizeModel$switching_sigma)
+  sw_dist <- !isFALSE(object@sizeModel$switching_dist)
+
+  spec <- tryCatch(
+    build_param_spec(
+      k = k, n_S = n_S, n_nS = n_nS, dist = object@distrib,
+      switching_sigma = sw_sig, switching_dist = sw_dist,
+      n_z = n_z
+    ),
+    error = function(e) NULL
+  )
+  if (is.null(spec) || spec$n_free != object@nParameter) {
+    return(NULL)
+  }
+  theta_hat <- tryCatch(pack_free_unconstrained(object@paramVec, spec), error = function(e) NULL)
+  if (is.null(theta_hat) || length(theta_hat) != spec$n_free) {
+    return(NULL)
+  }
+
+  S <- object@sizeModel$S
+  indep_S <- object@indep[, which(S == 1), drop = FALSE]
+  indep_nS <- object@indep[, which(S == 0), drop = FALSE]
+  log_ft_fn <- function(th) {
+    raw_p <- unpack_free_unconstrained(th, spec)
+    ms_loglik(
+      raw_p, dep = object@dep, indep_S = indep_S, indep_nS = indep_nS,
+      k = k, S = S, dist = object@distrib, type = "filtering",
+      init_prob = object@init_prob, tvtp_indep = object@tvtp_indep
+    )$log_ft
+  }
+
+  n_free <- length(theta_hat)
+  nr <- object@sizeModel$nr
+  G <- matrix(0, nrow = nr, ncol = n_free)
+  for (j in seq_len(n_free)) {
+    h <- max(abs(theta_hat[j]) * eps, eps)
+    th_p <- theta_hat
+    th_m <- theta_hat
+    th_p[j] <- th_p[j] + h
+    th_m[j] <- th_m[j] - h
+    ft_p <- tryCatch(log_ft_fn(th_p), error = function(e) NULL)
+    ft_m <- tryCatch(log_ft_fn(th_m), error = function(e) NULL)
+    if (is.null(ft_p) || is.null(ft_m) || any(!is.finite(ft_p)) || any(!is.finite(ft_m))) {
+      return(NULL)
+    }
+    G[, j] <- (ft_p - ft_m) / (2 * h)
+  }
+  G
+}
+
 ms_spec_tests <- function(object, lags = 4L) {
   if (!S7::S7_inherits(object, MS_Model)) {
     cli::cli_abort("`object` must be an {.cls MS_Model}.")
@@ -481,41 +869,60 @@ ms_spec_tests <- function(object, lags = 4L) {
   ok <- is.finite(std_r)
   e <- std_r[ok]
   n_obs <- length(e)
+  k <- as.integer(object@k)
   L <- min(as.integer(lags), max(1L, floor(n_obs / 5L)))
 
   lb_mean <- stats::Box.test(e, lag = L, type = "Ljung-Box")
   lb_arch <- stats::Box.test(e^2, lag = L, type = "Ljung-Box")
 
   # Hamilton (1996) OPG-LM tests via T * R^2 from regressing 1 on [score_t, test_moments_t]
-  # Build observation-level score proxies using standardized residual & regime transition innovations
-  nr <- object@sizeModel$nr
   t_idx <- (L + 1L):n_obs
   n_eff <- length(t_idx)
   ones <- rep(1, n_eff)
 
+  G_full <- compute_obs_score_matrix(object)
+  G_eff <- if (!is.null(G_full)) G_full[ok, , drop = FALSE][t_idx, , drop = FALSE] else NULL
+
+  opg_lm_stat <- function(M_test) {
+    Z_mat <- if (!is.null(G_eff) && (ncol(G_eff) + ncol(M_test) < n_eff)) {
+      cbind(G_eff, M_test)
+    } else {
+      M_test
+    }
+    r2 <- 1 - sum(stats::lm.fit(Z_mat, ones)$residuals^2) / n_eff
+    max(0, n_eff * r2)
+  }
+
   # 1. LM Autocorrelation test: moments m_l = e_t * e_{t-l}
   M_ac <- sapply(seq_len(L), function(l) e[t_idx] * e[t_idx - l])
   if (!is.matrix(M_ac)) M_ac <- matrix(M_ac, ncol = L)
-  r2_ac <- 1 - sum(stats::lm.fit(M_ac, ones)$residuals^2) / n_eff
-  lm_ac <- max(0, n_eff * r2_ac)
+  lm_ac <- opg_lm_stat(M_ac)
   p_ac <- stats::pchisq(lm_ac, df = L, lower.tail = FALSE)
 
   # 2. LM ARCH test: moments m_l = (e_t^2 - 1) * (e_{t-l}^2 - 1)
   e2c <- e^2 - 1
   M_arch <- sapply(seq_len(L), function(l) e2c[t_idx] * e2c[t_idx - l])
   if (!is.matrix(M_arch)) M_arch <- matrix(M_arch, ncol = L)
-  r2_arch <- 1 - sum(stats::lm.fit(M_arch, ones)$residuals^2) / n_eff
-  lm_arch <- max(0, n_eff * r2_arch)
+  lm_arch <- opg_lm_stat(M_arch)
   p_arch <- stats::pchisq(lm_arch, df = L, lower.tail = FALSE)
 
-  # 3. Markov specification test: serial correlation in regime prediction errors
-  #    v_t = filtProb[t, 1] - predProb[t, 1] should be a martingale difference sequence
-  v_reg <- (object@filtProb[, 1L] - object@predProb[, 1L])[ok]
-  M_mk <- sapply(seq_len(L), function(l) v_reg[t_idx] * v_reg[t_idx - l])
-  if (!is.matrix(M_mk)) M_mk <- matrix(M_mk, ncol = L)
-  r2_mk <- 1 - sum(stats::lm.fit(M_mk, ones)$residuals^2) / n_eff
-  lm_mk <- max(0, n_eff * r2_mk)
-  p_mk <- stats::pchisq(lm_mk, df = L, lower.tail = FALSE)
+  # 3. Markov specification test: serial correlation in all (k - 1) independent
+  #    regime prediction errors v_{t,j} = filtProb[t, j] - predProb[t, j]
+  v_reg <- (object@filtProb[, seq_len(k - 1L), drop = FALSE] -
+              object@predProb[, seq_len(k - 1L), drop = FALSE])[ok, , drop = FALSE]
+  mk_cols <- vector("list", (k - 1L) * L)
+  c_pos <- 1L
+  for (j in seq_len(k - 1L)) {
+    vj <- v_reg[, j]
+    for (l in seq_len(L)) {
+      mk_cols[[c_pos]] <- vj[t_idx] * vj[t_idx - l]
+      c_pos <- c_pos + 1L
+    }
+  }
+  M_mk <- do.call(cbind, mk_cols)
+  df_mk <- ncol(M_mk)
+  lm_mk <- opg_lm_stat(M_mk)
+  p_mk <- stats::pchisq(lm_mk, df = df_mk, lower.tail = FALSE)
 
   tbl <- data.frame(
     test = c(
@@ -532,7 +939,7 @@ ms_spec_tests <- function(object, lags = 4L) {
       lm_arch,
       lm_mk
     ),
-    df = rep(L, 5L),
+    df = c(L, L, L, L, df_mk),
     p_value = c(
       lb_mean$p.value,
       lb_arch$p.value,
@@ -544,7 +951,7 @@ ms_spec_tests <- function(object, lags = 4L) {
   )
 
   structure(
-    list(table = tbl, lags = L, n_obs = n_obs),
+    list(table = tbl, lags = L, n_obs = n_obs, score_orthogonalized = !is.null(G_eff)),
     class = "ms_spec_tests"
   )
 }
