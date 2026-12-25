@@ -2,9 +2,10 @@
 
 Fits a grid of candidate models across numbers of regimes `k` (including
 the single-regime `k = 1` baseline) and error distributions (`"Normal"`,
-`"t"`, `"GED"`), and ranks them by information criteria: AIC, BIC, HQIC
-(Hannan-Quinn), and ICL (Integrated Completed Likelihood, which
-penalizes BIC by the smoothed classification entropy).
+`"t"`, `"GED"`, `"sNormal"`, `"st"`, `"sGED"`), and ranks them by
+information criteria: AIC, BIC, HQIC (Hannan-Quinn), and ICL (Integrated
+Completed Likelihood, which penalizes BIC by the smoothed classification
+entropy).
 
 ## Usage
 
@@ -48,7 +49,8 @@ ms_select(
 - dist:
 
   Character vector of candidate error distributions (default
-  `c("Normal", "t")`).
+  `c("Normal", "t")`). Supports `"Normal"`, `"t"`, `"GED"`, `"sNormal"`,
+  `"st"`, and `"sGED"`.
 
 - criterion:
 

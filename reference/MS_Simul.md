@@ -1,7 +1,8 @@
-# S7 Class for Simulated Markov Switching Processes
+# S7 Class for Simulated Univariate Markov Switching Processes
 
 Represents the output of
-[`ms_simulate()`](https://msperlin.github.io/markovswitch/reference/ms_simulate.md).
+[`ms_simulate()`](https://msperlin.github.io/markovswitch/reference/ms_simulate.md)
+for univariate models.
 
 ## Usage
 
@@ -51,8 +52,16 @@ MS_Simul(
 
 - distrib:
 
-  Character scalar error distribution (`"Normal"`, `"t"`, or `"GED"`).
+  Character scalar error distribution (`"Normal"`, `"t"`, `"GED"`,
+  `"sNormal"`, `"st"`, or `"sGED"`).
 
 ## Value
 
 An S7 object of class `MS_Simul`.
+
+## See also
+
+[`ms_simulate()`](https://msperlin.github.io/markovswitch/reference/ms_simulate.md),
+[MS_Simul-methods](https://msperlin.github.io/markovswitch/reference/MS_Simul-methods.md),
+[MS_MV_Simul](https://msperlin.github.io/markovswitch/reference/MS_MV_Simul.md),
+[MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)

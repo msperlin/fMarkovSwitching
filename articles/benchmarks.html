@@ -51,7 +51,7 @@
     <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
     <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul>
@@ -107,11 +107,15 @@ ergodic initial probabilities) for <code>BFGS</code> and
 <code>nlminb</code>, eliminating <span class="math inline">\(O(p)\)</span> finite-difference filter evaluations
 per iteration.</li>
 </ol>
-<p><em>Note: All benchmark timings below are pre-computed on an AMD
-Ryzen 3 5400U (Linux, R 4.6.2, GCC 16.2) and stored directly in the
-vignette so that CRAN builds remain fast and deterministic. Every code
-chunk is self-contained and can be executed locally to reproduce the
-results on your own hardware.</em></p>
+<p><em>Note: All benchmark timings below were pre-computed on an AMD
+Ryzen 3 5400U (x86_64 Linux, R 4.6.2, GCC 16.2,
+<code>markovswitch</code> 0.5.0, <code>depmixS4</code> 1.5.4,
+<code>MSwM</code> 1.5, <code>MSGARCH</code> 2.51, single-threaded) and
+stored directly in the vignette so that CRAN builds remain fast and
+deterministic. The complete reproducible runner script—which also prints
+full hardware and <code><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo()</a></code> metadata—lives at
+<code>tools/benchmarks.R</code> in the package source repository
+(<code>Rscript tools/benchmarks.R</code>).</em></p>
 <div class="section level2">
 <h2 id="pure-c-core-vs--pure-r-hamilton-filter">1. Pure-C Core vs. Pure-R Hamilton Filter<a class="anchor" aria-label="anchor" href="#pure-c-core-vs--pure-r-hamilton-filter"></a>
 </h2>
@@ -518,71 +522,28 @@ convergence error (shown as <code>---</code> in the table).</li>
 </ol>
 </div>
 <div class="section level3">
-<h3 id="reproducible-cross-package-benchmark-script">Reproducible Cross-Package Benchmark Script<a class="anchor" aria-label="anchor" href="#reproducible-cross-package-benchmark-script"></a>
+<h3 id="hardware-sessioninfo-reproducible-benchmark-script">Hardware, <code>sessionInfo()</code> &amp; Reproducible Benchmark
+Script<a class="anchor" aria-label="anchor" href="#hardware-sessioninfo-reproducible-benchmark-script"></a>
 </h3>
-<p>To reproduce the cross-package table locally (requires
-<code>MSwM</code>, <code>depmixS4</code>, and <code>MSGARCH</code> from
-CRAN):</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/markovswitch/">markovswitch</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">MSwM</span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://depmix.github.io/" class="external-link">depmixS4</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/keblu/MSGARCH" class="external-link">MSGARCH</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">bench_one</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">T_len</span>, <span class="va">k</span>, <span class="va">reps</span> <span class="op">=</span> <span class="fl">3L</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span> <span class="op">+</span> <span class="va">k</span><span class="op">)</span></span>
-<span>  <span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.92</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">k</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>, <span class="va">k</span>, <span class="va">k</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">P</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">0.92</span></span>
-<span>  <span class="va">coeff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    P <span class="op">=</span> <span class="va">P</span>, S <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>,</span>
-<span>    nS_param <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>    S_param <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2.0</span>, <span class="fl">2.0</span>, length.out <span class="op">=</span> <span class="va">k</span><span class="op">)</span>, <span class="fl">1</span>, <span class="va">k</span><span class="op">)</span>,</span>
-<span>    sigma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">1.6</span>, length.out <span class="op">=</span> <span class="va">k</span><span class="op">)</span>, <span class="fl">1</span>, <span class="va">k</span><span class="op">)</span></span>
-<span>  <span class="op">)</span></span>
-<span>  <span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_simulate.html">ms_simulate</a></span><span class="op">(</span>nr <span class="op">=</span> <span class="va">T_len</span>, coeff <span class="op">=</span> <span class="va">coeff</span>, k <span class="op">=</span> <span class="va">k</span>, dist <span class="op">=</span> <span class="st">"Normal"</span><span class="op">)</span></span>
-<span>  <span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">sim</span><span class="op">@</span><span class="va">dep</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">lm0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="fl">1</span>, data <span class="op">=</span> <span class="va">df</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="va">t_em</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">replicate</a></span><span class="op">(</span><span class="va">reps</span>, <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="../reference/ms_fit.html">ms_fit</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="fl">1</span>, data <span class="op">=</span> <span class="va">df</span>, k <span class="op">=</span> <span class="va">k</span>, dist <span class="op">=</span> <span class="st">"Normal"</span>, optimizer <span class="op">=</span> <span class="st">"EM"</span><span class="op">)</span></span>
-<span>  <span class="op">)</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span></span>
-<span></span>
-<span>  <span class="va">t_bfgs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">replicate</a></span><span class="op">(</span><span class="va">reps</span>, <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="../reference/ms_fit.html">ms_fit</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="fl">1</span>, data <span class="op">=</span> <span class="va">df</span>, k <span class="op">=</span> <span class="va">k</span>, dist <span class="op">=</span> <span class="st">"Normal"</span>, optimizer <span class="op">=</span> <span class="st">"BFGS"</span><span class="op">)</span></span>
-<span>  <span class="op">)</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span></span>
-<span></span>
-<span>  <span class="va">t_dep</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">replicate</a></span><span class="op">(</span><span class="va">reps</span>, <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="op">{</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span>    <span class="fu">depmixS4</span><span class="fu">::</span><span class="fu">fit</span><span class="op">(</span><span class="fu">depmixS4</span><span class="fu">::</span><span class="fu">depmix</span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="fl">1</span>, data <span class="op">=</span> <span class="va">df</span>, nstates <span class="op">=</span> <span class="va">k</span><span class="op">)</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span>  <span class="op">}</span><span class="op">)</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span></span>
-<span></span>
-<span>  <span class="va">reps_slow</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">T_len</span> <span class="op">&gt;=</span> <span class="fl">10000L</span> <span class="op">&amp;&amp;</span> <span class="va">k</span> <span class="op">&gt;=</span> <span class="fl">3L</span><span class="op">)</span> <span class="fl">1L</span> <span class="kw">else</span> <span class="va">reps</span></span>
-<span>  <span class="va">t_mswm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">replicate</a></span><span class="op">(</span><span class="va">reps_slow</span>, <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="fu">MSwM</span><span class="fu">::</span><span class="fu">msmFit</span><span class="op">(</span><span class="va">lm0</span>, k <span class="op">=</span> <span class="va">k</span>, sw <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
-<span>                                  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>parallelization <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="op">)</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span></span>
-<span></span>
-<span>  <span class="va">spec_g</span> <span class="op">&lt;-</span> <span class="fu">MSGARCH</span><span class="fu">::</span><span class="fu">CreateSpec</span><span class="op">(</span></span>
-<span>    variance.spec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"sGARCH"</span><span class="op">)</span>,</span>
-<span>    distribution.spec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>distribution <span class="op">=</span> <span class="st">"norm"</span><span class="op">)</span>,</span>
-<span>    switch.spec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>K <span class="op">=</span> <span class="va">k</span><span class="op">)</span></span>
-<span>  <span class="op">)</span></span>
-<span>  <span class="va">t_msg</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">replicate</a></span><span class="op">(</span><span class="va">reps_slow</span>, <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span></span>
-<span>      <span class="fu">MSGARCH</span><span class="fu">::</span><span class="fu">FitML</span><span class="op">(</span>spec <span class="op">=</span> <span class="va">spec_g</span>, data <span class="op">=</span> <span class="va">df</span><span class="op">$</span><span class="va">y</span><span class="op">)</span></span>
-<span>    <span class="op">)</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span>,</span>
-<span>    error <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="cn">NA_real_</span></span>
-<span>  <span class="op">)</span></span>
-<span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>    k <span class="op">=</span> <span class="va">k</span>, T <span class="op">=</span> <span class="va">T_len</span>,</span>
-<span>    fMS_EM <span class="op">=</span> <span class="va">t_em</span>, fMS_BFGS <span class="op">=</span> <span class="va">t_bfgs</span>,</span>
-<span>    depmixS4 <span class="op">=</span> <span class="va">t_dep</span>, MSwM <span class="op">=</span> <span class="va">t_mswm</span>, MSGARCH <span class="op">=</span> <span class="va">t_msg</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>T_len <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">500L</span>, <span class="fl">2000L</span>, <span class="fl">10000L</span><span class="op">)</span>, k <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2L</span>, <span class="fl">3L</span>, <span class="fl">4L</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/funprog.html" class="external-link">Map</a></span><span class="op">(</span><span class="va">bench_one</span>, <span class="va">grid</span><span class="op">$</span><span class="va">T_len</span>, <span class="va">grid</span><span class="op">$</span><span class="va">k</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>All timings in this vignette were recorded on:</p>
+<ul>
+<li>
+<strong>CPU</strong>: AMD Ryzen 3 5400U (single-threaded
+execution)</li>
+<li>
+<strong>OS / Toolchain</strong>: x86_64 Linux, R 4.6.2, GCC
+16.2</li>
+<li>
+<strong>Packages</strong>: <code>markovswitch</code> 0.5.0,
+<code>depmixS4</code> 1.5.4, <code>MSwM</code> 1.5, <code>MSGARCH</code>
+2.51</li>
+</ul>
+<p>To reproduce all three benchmark tables—along with your local
+hardware and <code><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo()</a></code> metadata—run the standalone
+script shipped in the source repository
+(<code>tools/benchmarks.R</code>, excluded from CRAN tarballs via
+<code>.Rbuildignore</code>):</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="ex">Rscript</span> tools/benchmarks.R</span></code></pre></div>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

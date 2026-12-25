@@ -20,7 +20,8 @@
 
 ### Advanced & Case Studies
 
-- [Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &
+- [Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate
+  &
   MS-VAR](https://msperlin.github.io/markovswitch/articles/advanced-models.md):
 - [Reproducing Results from the
   Literature](https://msperlin.github.io/markovswitch/articles/literature-replications.md):

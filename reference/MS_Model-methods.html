@@ -6,8 +6,10 @@
     }
   };
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Methods for MS_Model Objects — MS_Model-methods"><meta name="description" content="Standard S7 methods for printing, summarizing, extracting model quantities,
-predicting, plotting, and tidying fitted MS_Model objects."><meta property="og:description" content="Standard S7 methods for printing, summarizing, extracting model quantities,
-predicting, plotting, and tidying fitted MS_Model objects."></head><body>
+predicting, updating, simulating, comparing, plotting, and tidying fitted
+MS_Model objects."><meta property="og:description" content="Standard S7 methods for printing, summarizing, extracting model quantities,
+predicting, updating, simulating, comparing, plotting, and tidying fitted
+MS_Model objects."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -39,7 +41,7 @@ predicting, plotting, and tidying fitted MS_Model objects."></head><body>
     <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
     <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul></li>
@@ -62,7 +64,8 @@ predicting, plotting, and tidying fitted MS_Model objects."></head><body>
 
     <div class="ref-description section level2">
     <p>Standard S7 methods for printing, summarizing, extracting model quantities,
-predicting, plotting, and tidying fitted <a href="MS_Model.html">MS_Model</a> objects.</p>
+predicting, updating, simulating, comparing, plotting, and tidying fitted
+<a href="MS_Model.html">MS_Model</a> objects.</p>
     </div>
 
 
@@ -72,6 +75,28 @@ predicting, plotting, and tidying fitted <a href="MS_Model.html">MS_Model</a> ob
 
 <dl><dt id="arg-x-object">x, object<a class="anchor" aria-label="anchor" href="#arg-x-object"></a></dt>
 <dd><p>An <a href="MS_Model.html">MS_Model</a> object.</p></dd>
+
+
+<dt id="arg-as-list">as_list<a class="anchor" aria-label="anchor" href="#arg-as-list"></a></dt>
+<dd><p>Logical for <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>: if <code>FALSE</code> (default), returns a named
+numeric vector of estimated parameters matching <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> and <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>;
+if <code>TRUE</code>, returns the structured parameter list <code>object@Coeff</code> (equivalent
+to <code><a href="ms_params.html">ms_params()</a></code>).</p></dd>
+
+
+<dt id="arg-space">space<a class="anchor" aria-label="anchor" href="#arg-space"></a></dt>
+<dd><p>Character for <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>: <code>"constrained"</code> (default) returns the
+named Delta-method variance-covariance matrix in the parameter space of
+<code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>; <code>"unconstrained"</code> returns the raw optimizer covariance matrix
+<code>object@vcov</code>.</p></dd>
+
+
+<dt id="arg-parm">parm<a class="anchor" aria-label="anchor" href="#arg-parm"></a></dt>
+<dd><p>Optional character or integer subset of parameters for <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>.</p></dd>
+
+
+<dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
+<dd><p>Confidence level for <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> (default <code>0.95</code>).</p></dd>
 
 
 <dt id="arg-newdata">newdata<a class="anchor" aria-label="anchor" href="#arg-newdata"></a></dt>
@@ -86,30 +111,165 @@ predicting, plotting, and tidying fitted <a href="MS_Model.html">MS_Model</a> ob
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
 <dd><p>For <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code>: <code>"filtered"</code> (default), <code>"predicted"</code> (1-step-ahead),
 or <code>"smoothed"</code>. For <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>: <code>"response"</code> (default), <code>"predicted"</code>,
-or <code>"standardized"</code>. For <code>autoplot()</code>: <code>"smooth"</code> or <code>"filtered"</code>.</p></dd>
+or <code>"standardized"</code>. For <code>autoplot()</code>: <code>"smooth"</code> (default), <code>"filtered"</code>,
+or <code>"regimes"</code> (series with shaded high-probability regime bands).</p></dd>
+
+
+<dt id="arg-regime">regime<a class="anchor" aria-label="anchor" href="#arg-regime"></a></dt>
+<dd><p>Integer regime index to shade when <code>autoplot(..., type = "regimes")</code>
+(default <code>1L</code>).</p></dd>
+
+
+<dt id="arg-threshold">threshold<a class="anchor" aria-label="anchor" href="#arg-threshold"></a></dt>
+<dd><p>Probability threshold in <code>(0, 1)</code> used to shade regime spans
+when <code>autoplot(..., type = "regimes")</code> (default <code>0.5</code>).</p></dd>
+
+
+<dt id="arg-which">which<a class="anchor" aria-label="anchor" href="#arg-which"></a></dt>
+<dd><p>Integer vector of plot panels for base <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> (subset of
+<code>1:4</code>: <code>1</code> = filtered probabilities, <code>2</code> = smoothed probabilities,
+<code>3</code> = conditional mean, <code>4</code> = conditional standard deviation).</p></dd>
+
+
+<dt id="arg-conf-int">conf.int<a class="anchor" aria-label="anchor" href="#arg-conf-int"></a></dt>
+<dd><p>Logical for <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">generics::tidy()</a></code>: include Wald confidence
+intervals? Default <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-conf-level">conf.level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
+<dd><p>Confidence level for <code>generics::tidy(..., conf.int = TRUE)</code>
+(default <code>0.95</code>).</p></dd>
+
+
+<dt id="arg-include-p">include_P<a class="anchor" aria-label="anchor" href="#arg-include-p"></a></dt>
+<dd><p>Logical for <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">generics::tidy()</a></code>: include transition
+probabilities <code>P[i|j]</code>? Default <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-include-tvtp">include_tvtp<a class="anchor" aria-label="anchor" href="#arg-include-tvtp"></a></dt>
+<dd><p>Logical for <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">generics::tidy()</a></code>: include TVTP logit
+coefficients (when present)? Default <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-formula-">formula.<a class="anchor" aria-label="anchor" href="#arg-formula-"></a></dt>
+<dd><p>Optional updated formula for <code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code>.</p></dd>
+
+
+<dt id="arg-evaluate">evaluate<a class="anchor" aria-label="anchor" href="#arg-evaluate"></a></dt>
+<dd><p>Logical for <code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code>: evaluate the updated call (<code>TRUE</code>,
+default) or return the unevaluated call (<code>FALSE</code>).</p></dd>
+
+
+<dt id="arg-nsim">nsim<a class="anchor" aria-label="anchor" href="#arg-nsim"></a></dt>
+<dd><p>Integer number of simulated series for <code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code> (default <code>1</code>).</p></dd>
+
+
+<dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
+<dd><p>Optional integer random seed for <code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional arguments passed to underlying methods (e.g.
-<code><a href="ms_forecast.html">ms_forecast()</a></code>).</p></dd>
+<code><a href="ms_forecast.html">ms_forecast()</a></code> or <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
 
 <ul><li><p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> return <code>x</code> invisibly.</p></li>
-<li><p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> returns an <a href="MS_Model_Summary.html">MS_Model_Summary</a> object.</p></li>
-<li><p><code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code> returns a named numeric vector of estimated parameters.</p></li>
-<li><p><code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> returns the variance-covariance matrix of estimated parameters.</p></li>
+<li><p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> returns an <a href="MS_Model_Summary.html">MS_Model_Summary</a> object (whose <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> displays
+the full parameter inference table).</p></li>
+<li><p><code><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim()</a></code> returns a named numeric vector <code>c(nr, nParameter, k)</code>.</p></li>
+<li><p><code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code> returns a named numeric vector (or structured list if <code>as_list = TRUE</code>).</p></li>
+<li><p><code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> returns a named variance-covariance matrix (or <code>NULL</code> if unavailable).</p></li>
 <li><p><code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> returns a numeric matrix with lower and upper confidence limits.</p></li>
+<li><p><code><a href="https://rdrr.io/r/stats/sigma.html" class="external-link">sigma()</a></code> returns a named numeric vector of regime scale parameters.</p></li>
+<li><p><code><a href="https://rdrr.io/r/stats/formula.html" class="external-link">formula()</a></code> and <code><a href="https://rdrr.io/r/stats/terms.html" class="external-link">terms()</a></code> return the model formula / <code>terms</code> object (or <code>NULL</code>).</p></li>
+<li><p><code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code> re-fits the model with modified arguments (or returns the call).</p></li>
+<li><p><code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> returns an <code>"anova"</code> data frame comparing nested models.</p></li>
+<li><p><code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code> returns a data frame of <code>nsim</code> simulated response series.</p></li>
 <li><p><code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik()</a></code> returns an object of class <code>"logLik"</code>.</p></li>
 <li><p><code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC()</a></code>, and <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs()</a></code> return numeric/integer scalars.</p></li>
 <li><p><code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> and <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> return numeric vectors.</p></li>
-<li><p><code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> returns the forecast list from <code><a href="ms_forecast.html">ms_forecast()</a></code>.</p></li>
+<li><p><code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> returns an <code>"ms_forecast"</code> object from <code><a href="ms_forecast.html">ms_forecast()</a></code>.</p></li>
 <li><p><code>autoplot()</code> returns a <code>ggplot2</code> object.</p></li>
 <li><p><code>tidy()</code>, <code>glance()</code>, and <code>augment()</code> return data frames.</p></li>
 </ul></div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="ms_fit.html">ms_fit()</a></code>, <a href="MS_Model.html">MS_Model</a>, <code><a href="ms_params.html">ms_params()</a></code>, <code><a href="ms_probs.html">ms_probs()</a></code>,
+<code><a href="ms_transition.html">ms_transition()</a></code>, <code><a href="ms_durations.html">ms_durations()</a></code>, <code><a href="ms_forecast.html">ms_forecast()</a></code></p></div>
+    </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">sp500_monthly</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="ms_fit.html">ms_fit</a></span><span class="op">(</span><span class="va">ret</span> <span class="op">~</span> <span class="fl">1</span>, data <span class="op">=</span> <span class="va">sp500_monthly</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">120</span>, <span class="op">]</span>, k <span class="op">=</span> <span class="fl">2</span>, sort_regimes <span class="op">=</span> <span class="st">"sigma"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Model (</span><span style="color: #0000BB; font-weight: bold;">&lt;MS_Model&gt;</span><span style="font-weight: bold;">)</span> <span style="color: #00BBBB;">──────────────────────────────</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Call: `ms_fit(formula = ret ~ 1, data = sp500_monthly[1:120, ], k = 2,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sort_regimes = "sigma")`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converged (code <span style="color: #0000BB;">0</span>, optimizer = <span style="color: #0000BB;">"BFGS"</span>)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">120</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"Normal"</span> | Parameters: <span style="color: #0000BB;">6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Log-Likelihood: <span style="color: #0000BB;">-318.1668</span> | AIC: <span style="color: #0000BB;">648.3336</span> | BIC: <span style="color: #0000BB;">665.0585</span> | RCM: <span style="color: #0000BB;">25.39</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 6.50, R2 = 41.68 periods</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">Use `summary()` for parameter estimates, standard errors, and transition</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">matrix.</span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Summary</span> <span style="color: #00BBBB;">─────────────────────────────────────────</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Call: `ms_fit(formula = ret ~ 1, data = sp500_monthly[1:120, ], k = 2,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sort_regimes = "sigma")`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>, optimizer = <span style="color: #0000BB;">"BFGS"</span>, SE = <span style="color: #0000BB;">"hessian"</span>)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">120</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"Normal"</span> | Parameters: <span style="color: #0000BB;">6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Log-Likelihood: <span style="color: #0000BB;">-318.1668</span> | AIC: <span style="color: #0000BB;">648.3336</span> | BIC: <span style="color: #0000BB;">665.0585</span> | RCM: 25.39</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Non-Switching Parameters</span> ──</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> No non-switching parameters in this model.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Switching Parameters</span> ──</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Regime 1</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Sigma: 1.7765 (SE = 0.4588)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Regime 2</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Sigma: 3.6154 (SE = 0.2711)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">(Intercept) (col 1)</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Regime 1: 2.4442 (SE = 0.5708, p = 0.000)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Regime 2: 0.7508 (SE = 0.3983, p = 0.062)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Transition Probabilities Matrix</span> ──</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       From R1 From R2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> To R1  0.8461   0.024</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> To R2  0.1539   0.976</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">Standard errors of P:</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       From R1 From R2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> To R1  0.1501  0.0355</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> To R2  0.1501  0.0355</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Expected Regime Durations</span> ──</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Regime 1: 6.50 periods</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Regime 2: 41.68 periods</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) [R1] (Intercept) [R2]       sigma [R1]       sigma [R2] </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       2.44419208       0.75081424       1.77652523       3.61540676 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           P[1|1]           P[2|1]           P[1|2]           P[2|2] </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       0.84612996       0.15387004       0.02399374       0.97600626 </span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                        2.5 %     97.5 %</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) [R1]  1.32547712 3.56290703</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) [R2] -0.02987555 1.53150403</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sigma [R1]        0.87737934 2.67567113</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sigma [R2]        3.08404249 4.14677103</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> P[1|1]            0.55202970 1.14023023</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> P[2|1]           -0.14023023 0.44797030</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> P[1|2]           -0.04550050 0.09348797</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> P[2|2]            0.90651203 1.04550050</span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

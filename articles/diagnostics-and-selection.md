@@ -18,6 +18,12 @@ regression diagnostics. This vignette walks through:
     ([`ms_pit()`](https://msperlin.github.io/markovswitch/reference/ms_pit.md))
 5.  Residual and Hamilton (1996) score-based specification tests
     ([`ms_spec_tests()`](https://msperlin.github.io/markovswitch/reference/ms_spec_tests.md))
+6.  Regime-wise and global mean-square stationarity diagnostics
+    ([`ms_stability()`](https://msperlin.github.io/markovswitch/reference/ms_stability.md))
+7.  Regime-dependent Impulse Response Functions
+    ([`ms_irf()`](https://msperlin.github.io/markovswitch/reference/ms_irf.md))
+    and Variance Decompositions
+    ([`ms_fevd()`](https://msperlin.github.io/markovswitch/reference/ms_fevd.md))
 
 ``` r
 
@@ -179,7 +185,104 @@ print(spec)
 #>                                           test statistic df p_value
 #>                   Ljung-Box (Residuals, lag 4)    4.5480  4  0.3369
 #>           Ljung-Box (Squared Residuals, lag 4)    3.3758  4  0.4970
-#>           Hamilton LM (Autocorrelation, lag 4)    3.5717  4  0.4671
-#>                      Hamilton LM (ARCH, lag 4)    3.1985  4  0.5252
-#>  Markov Property LM (Regime Innovation, lag 4)    1.5392  4  0.8197
+#>           Hamilton LM (Autocorrelation, lag 4)    4.2454  4  0.3738
+#>                      Hamilton LM (ARCH, lag 4)    4.8225  4  0.3060
+#>  Markov Property LM (Regime Innovation, lag 4)    1.7259  4  0.7860
 ```
+
+## 6. Stability & Mean-Square Stationarity (`ms_stability()`)
+
+For autoregressive (`MS-AR` and `MS-VAR`) models,
+[`ms_stability()`](https://msperlin.github.io/markovswitch/reference/ms_stability.md)
+checks both **within-regime stationarity** (\\\max
+\|\lambda(\mathbf{F}\_j)\| \< 1\\ for every regime \\j\\) and **global
+Mean-Square Stability (MSS)** via the spectral radius of the coupled
+second-moment operator \\\rho(\mathbf{\Psi}) \< 1\\ (Francq & Zakoian,
+2001):
+
+``` r
+
+data(us_macro)
+Y_us <- cbind(
+  gdp_growth = 100 * diff(log(us_macro$gdp)),
+  d_unrate   = diff(us_macro$unrate)
+)
+
+set.seed(2025)
+fit_var <- ms_var_fit(Y_us[1:120, ], n_lag = 1, k = 2, diag_cov = FALSE)
+stab <- ms_stability(fit_var)
+print(stab)
+#> 
+#> ── Markov Switching Stability & Mean-Square Stationarity (<ms_stability>) ──────
+#> • System: nEq = 2, lags = 1, regimes = 2
+#> • Global Mean-Square Stability (MSS): rho(Psi) = 0.161 -> STABLE (< 1)
+#> 
+#> ── Within-Regime Companion Spectral Radii ──
+#> 
+#> • Regime 1: max|lambda(F_1)| = 0.3214 (stable)
+#> • Regime 2: max|lambda(F_2)| = 0.5941 (stable)
+```
+
+## 7. Impulse Responses & Variance Decompositions (`ms_irf()` & `ms_fevd()`)
+
+[`ms_irf()`](https://msperlin.github.io/markovswitch/reference/ms_irf.md)
+computes both within-regime IRFs (Ehrmann, Ellison & Valla, 2003) and
+state-switching Generalized IRFs (`type = "generalized"`), supporting
+either lower-triangular Cholesky (`identification = "cholesky"`) or
+order-invariant Pesaran & Shin (1998) generalized shock identification
+(`identification = "generalized"`).
+[`ms_fevd()`](https://msperlin.github.io/markovswitch/reference/ms_fevd.md)
+computes the corresponding Forecast Error Variance Decompositions:
+
+``` r
+
+irf_chol <- ms_irf(fit_var, n_ahead = 8, identification = "cholesky")
+irf_gen  <- ms_irf(fit_var, n_ahead = 8, identification = "generalized")
+print(irf_gen)
+#> 
+#> ── Regime-Dependent Impulse Response Functions (<ms_irf>) ──────────────────────
+#> • Type: "regime" | Identification: "generalized" | Orthogonalized: TRUE |
+#>   Horizon: 8
+#> • Regimes: 2 | Equations: "gdp_growth, d_unrate"
+#> 
+#> ── Impact Responses (h = 0) ──
+#> 
+#> Regime 1:
+#>             impulse
+#> response     gdp_growth d_unrate
+#>   gdp_growth     1.0562  -0.6037
+#>   d_unrate      -0.1814   0.3174
+#> Regime 2:
+#>             impulse
+#> response     gdp_growth d_unrate
+#>   gdp_growth     0.8336  -0.8302
+#>   d_unrate      -0.5068   0.5088
+
+fevd_chol <- ms_fevd(fit_var, n_ahead = 8, identification = "cholesky")
+fevd_gen  <- ms_fevd(fit_var, n_ahead = 8, identification = "generalized")
+print(fevd_gen)
+#> 
+#> ── Regime-Dependent Forecast Error Variance Decomposition (<ms_fevd>) ──────────
+#> • Identification: "generalized" | Max Horizon: 8
+#> • Regimes: 2 | Equations: "gdp_growth, d_unrate"
+#> 
+#> ── Variance Shares at Horizon h = 8 (Rows = Response, Cols = Shock) ──
+#> 
+#> Regime 1:
+#>             shock
+#> response     gdp_growth d_unrate
+#>   gdp_growth     0.7503   0.2497
+#>   d_unrate       0.3746   0.6254
+#> Regime 2:
+#>             shock
+#> response     gdp_growth d_unrate
+#>   gdp_growth     0.5024   0.4976
+#>   d_unrate       0.5003   0.4997
+
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  ggplot2::autoplot(irf_gen)
+  ggplot2::autoplot(fevd_gen)
+}
+```
+
+![](diagnostics-and-selection_files/figure-html/irf-fevd-1.png)

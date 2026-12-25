@@ -27,9 +27,17 @@ library(markovswitch)
 
 Hamilton (1989, *Econometrica*) modeled quarterly post-war US real GNP
 growth (\\100 \Delta \ln Y_t\\, 1951Q2–1984Q4) as a 2-regime
-homoskedastic **MSM-AR(4)** process. Below we compare both a 2-step
-switching-mean model and a direct **MSI(2)-AR(4)** model in
-`markovswitch` against Hamilton’s Table I (p. 372).
+homoskedastic **MSM(2)-AR(4)** process:
+
+\\y_t - \mu\_{S_t} = \sum\_{l=1}^{4} \phi_l (y\_{t-l} -
+\mu\_{S\_{t-l}}) + \sigma \varepsilon_t\\
+
+`markovswitch` estimates this **exact** \\2^5 = 32\\-state model
+directly via `ms_var_fit(..., type = "MSM")` using a sparse pure-C
+Hamilton filter that exploits the \\O(k^{p+2})\\ transition structure
+rather than dense \\O(k^{2(p+1)})\\ matrix multiplication. Below we
+compare exact **MSM(2)-AR(4)** and Krolzig’s **MSI(2)-AR(4)** against
+Hamilton’s published Table I (p. 372).
 
 ``` r
 
@@ -38,48 +46,54 @@ g <- 100 * diff(log(gnp_hamilton))
 quarters <- seq(from = 1951.25, by = 0.25, length.out = length(g))
 n <- length(g)
 
+# Exact Hamilton (1989) MSM(2)-AR(4) via sparse C Hamilton filter
 set.seed(1989)
-fit_mean <- ms_fit(
-  g ~ 1, data = data.frame(g = g), switching = ~ 1,
-  k = 2, dist = "Normal", switching_sigma = FALSE, n_starts = 5
+fit_msm <- ms_var_fit(
+  g,
+  n_lag = 4,
+  k = 2,
+  type = "MSM",
+  switching_sigma = FALSE,
+  n_starts = 3
 )
 
-res <- residuals(fit_mean)
-ar4_2step <- lm(res[5:n] ~ res[4:(n - 1)] + res[3:(n - 2)] + res[2:(n - 3)] + res[1:(n - 4)] - 1)
-phi_2step <- unname(coef(ar4_2step))
-
-df_ar4 <- data.frame(
-  g = g[5:n], l1 = g[4:(n - 1)], l2 = g[3:(n - 2)], l3 = g[2:(n - 3)], l4 = g[1:(n - 4)]
-)
+# Krolzig-style MSI(2)-AR(4) (switching intercept, constant AR lags and variance)
 set.seed(1989)
-fit_msi <- ms_fit(
-  g ~ 1 + l1 + l2 + l3 + l4, data = df_ar4, switching = ~ 1,
-  k = 2, dist = "Normal", switching_sigma = FALSE, n_starts = 5
+fit_msi <- ms_var_fit(
+  g,
+  n_lag = 4,
+  k = 2,
+  type = "MSI",
+  switching = "intercept",
+  switching_sigma = FALSE,
+  n_starts = 5
 )
 
 extract_ordered <- function(fit, is_msi = FALSE) {
-  alphas <- as.numeric(fit@Coeff$indep_S[1, ])
-  ord <- order(alphas, decreasing = TRUE)
+  p <- ms_params(fit)
+  vals <- as.numeric(p$indep_S[1, ])
+  ord <- order(vals, decreasing = TRUE)
   exp_i <- ord[1]; rec_i <- ord[2]
+  phi <- as.numeric(p$indep_nS)
   if (is_msi) {
-    phi <- as.numeric(fit@Coeff$indep_nS)
-    mu_exp <- alphas[exp_i] / (1 - sum(phi))
-    mu_rec <- alphas[rec_i] / (1 - sum(phi))
+    mu_exp <- vals[exp_i] / (1 - sum(phi))
+    mu_rec <- vals[rec_i] / (1 - sum(phi))
   } else {
-    phi <- rep(NA_real_, 4)
-    mu_exp <- alphas[exp_i]; mu_rec <- alphas[rec_i]
+    mu_exp <- vals[exp_i]
+    mu_rec <- vals[rec_i]
   }
-  P <- fit@Coeff$P
+  P <- ms_transition(fit)
+  durs <- ms_durations(fit)
   list(
-    mu_exp = mu_exp, mu_rec = mu_rec, sigma = fit@Coeff$sigma[1, 1],
+    mu_exp = mu_exp, mu_rec = mu_rec, sigma = p$sigma[1, 1],
     p_ee = P[exp_i, exp_i], p_rr = P[rec_i, rec_i],
-    dur_exp = 1 / (1 - P[exp_i, exp_i]), dur_rec = 1 / (1 - P[rec_i, rec_i]),
+    dur_exp = durs[exp_i], dur_rec = durs[rec_i],
     phi = phi, rec_idx = rec_i
   )
 }
 
-m1 <- extract_ordered(fit_mean, FALSE)
-m2 <- extract_ordered(fit_msi, TRUE)
+m_msm <- extract_ordered(fit_msm, is_msi = FALSE)
+m_msi <- extract_ordered(fit_msi, is_msi = TRUE)
 
 hamilton_ref <- c(1.164, -0.358, 0.769, 0.905, 0.755, 1 / (1 - 0.905), 1 / (1 - 0.755),
                   0.014, -0.058, -0.247, -0.213)
@@ -92,44 +106,48 @@ knitr::kable(data.frame(
     "AR(1) phi_1", "AR(2) phi_2", "AR(3) phi_3", "AR(4) phi_4"
   ),
   Hamilton_1989 = round(hamilton_ref, 3),
-  TwoStep_MS = round(c(m1$mu_exp, m1$mu_rec, m1$sigma, m1$p_ee, m1$p_rr, m1$dur_exp, m1$dur_rec, phi_2step), 3),
-  MSI_AR4 = round(c(m2$mu_exp, m2$mu_rec, m2$sigma, m2$p_ee, m2$p_rr, m2$dur_exp, m2$dur_rec, m2$phi), 3)
+  Exact_MSM_AR4 = round(c(m_msm$mu_exp, m_msm$mu_rec, m_msm$sigma, m_msm$p_ee, m_msm$p_rr, m_msm$dur_exp, m_msm$dur_rec, m_msm$phi), 3),
+  MSI_AR4 = round(c(m_msi$mu_exp, m_msi$mu_rec, m_msi$sigma, m_msi$p_ee, m_msi$p_rr, m_msi$dur_exp, m_msi$dur_rec, m_msi$phi), 3)
 ), align = c("l", "r", "r", "r"))
 ```
 
-| Parameter                          | Hamilton_1989 | TwoStep_MS | MSI_AR4 |
-|:-----------------------------------|--------------:|-----------:|--------:|
-| Expansion mean (mu_1, %/qtr)       |         1.164 |      1.104 |   1.025 |
-| Recession mean (mu_0, %/qtr)       |        -0.358 |     -0.487 |  -0.412 |
-| Residual SD (sigma)                |         0.769 |      0.834 |   0.789 |
-| P(Expansion -\> Expansion)         |         0.905 |      0.910 |   0.913 |
-| P(Recession -\> Recession)         |         0.755 |      0.687 |   0.668 |
-| Expected expansion duration (qtrs) |        10.526 |     11.125 |  11.434 |
-| Expected recession duration (qtrs) |         4.082 |      3.194 |   3.014 |
-| AR(1) phi_1                        |         0.014 |      0.137 |   0.112 |
-| AR(2) phi_2                        |        -0.058 |      0.061 |   0.065 |
-| AR(3) phi_3                        |        -0.247 |     -0.096 |  -0.126 |
-| AR(4) phi_4                        |        -0.213 |     -0.105 |  -0.136 |
+| Parameter                          | Hamilton_1989 | Exact_MSM_AR4 | MSI_AR4 |
+|:-----------------------------------|--------------:|--------------:|--------:|
+| Expansion mean (mu_1, %/qtr)       |         1.164 |         1.164 |   1.025 |
+| Recession mean (mu_0, %/qtr)       |        -0.358 |        -0.359 |  -0.412 |
+| Residual SD (sigma)                |         0.769 |         0.769 |   0.789 |
+| P(Expansion -\> Expansion)         |         0.905 |         0.904 |   0.913 |
+| P(Recession -\> Recession)         |         0.755 |         0.755 |   0.668 |
+| Expected expansion duration (qtrs) |        10.526 |        10.426 |  11.434 |
+| Expected recession duration (qtrs) |         4.082 |         4.076 |   3.014 |
+| AR(1) phi_1                        |         0.014 |         0.013 |   0.112 |
+| AR(2) phi_2                        |        -0.058 |        -0.058 |   0.065 |
+| AR(3) phi_3                        |        -0.247 |        -0.247 |  -0.126 |
+| AR(4) phi_4                        |        -0.213 |        -0.213 |  -0.136 |
 
 ``` r
 
-rec_prob <- fit_msi@smoothProb[, m2$rec_idx]
-q_msi <- quarters[5:n]
+rec_prob_msm <- ms_probs(fit_msm)[, m_msm$rec_idx]
+rec_prob_msi <- ms_probs(fit_msi)[, m_msi$rec_idx]
+q_ar4 <- quarters[5:n]
 nber <- data.frame(
   start = c(1953.50, 1957.50, 1960.25, 1969.75, 1973.75, 1980.00, 1981.50),
   end   = c(1954.25, 1958.25, 1961.00, 1970.75, 1975.00, 1980.50, 1982.75)
 )
 
-plot(q_msi, rec_prob, type = "n", ylim = c(0, 1),
+plot(q_ar4, rec_prob_msm, type = "n", ylim = c(0, 1),
      xlab = "Year", ylab = "Smoothed Recession Probability",
-     main = "Hamilton (1989): MSI(2)-AR(4) vs. NBER Recessions")
+     main = "Hamilton (1989): Exact MSM(2)-AR(4) & MSI(2)-AR(4) vs. NBER Recessions")
 for (i in seq_len(nrow(nber))) {
   rect(nber$start[i], 0, nber$end[i], 1, col = "grey88", border = NA)
 }
-lines(q_msi, rec_prob, col = "#D55E00", lwd = 2)
-abline(h = 0.5, lty = 2, col = "grey40")
-legend("topright", c("Smoothed P(Recession)", "NBER Recession"),
-       col = c("#D55E00", "grey88"), lwd = c(2, 8), bty = "n")
+lines(q_ar4, rec_prob_msm, col = "#0072B2", lwd = 2)
+lines(q_ar4, rec_prob_msi, col = "#D55E00", lwd = 1.6, lty = 2)
+abline(h = 0.5, lty = 3, col = "grey40")
+legend("topright",
+       c("Exact MSM(2)-AR(4)", "MSI(2)-AR(4)", "NBER Recession"),
+       col = c("#0072B2", "#D55E00", "grey88"),
+       lwd = c(2, 1.6, 8), lty = c(1, 2, 1), bty = "n")
 ```
 
 ![](literature-replications_files/figure-html/hamilton-plot-1.png)
@@ -229,7 +247,7 @@ knitr::kable(data.frame(
 |:-------------|---------:|-----------:|--------:|--------:|
 | Normal       | -1338.28 |          6 | 2688.56 | 2713.59 |
 | Student-t    | -1335.47 |          8 | 2686.95 | 2720.32 |
-| GED          | -1335.46 |          8 | 2686.92 | 2720.30 |
+| GED          | -1335.49 |          8 | 2686.97 | 2720.34 |
 
 Just as Turner, Startz & Nelson (1989) and Schaller & van Norden (1997)
 found on post-war US equities, a persistent low-volatility bull regime
@@ -320,7 +338,7 @@ knitr::kable(data.frame(
 | Specification               |  logLik | Parameters |    AIC |    BIC |
 |:----------------------------|--------:|-----------:|-------:|-------:|
 | MSIH(2)-VAR(1) Full Cov     | -233.74 |         20 | 507.47 | 570.88 |
-| MSIH(2)-VAR(1) Diagonal Cov | -253.69 |         18 | 543.38 | 600.45 |
+| MSIH(2)-VAR(1) Diagonal Cov | -222.03 |         18 | 480.06 | 537.12 |
 
 The full-covariance `MSIH(2)-VAR(1)` strongly outperforms the diagonal
 specification on both AIC and BIC, capturing Okun’s-law negative

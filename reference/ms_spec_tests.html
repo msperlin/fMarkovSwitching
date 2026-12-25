@@ -43,7 +43,7 @@ autocorrelation, omitted ARCH effects, and Markov transition misspecification.">
     <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
     <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul></li>
@@ -109,9 +109,9 @@ frame of test names, statistics, df, and p-values), <code>lags</code>, and <code
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                           test statistic df p_value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                   Ljung-Box (Residuals, lag 4)   10.0024  4  0.0404</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           Ljung-Box (Squared Residuals, lag 4)    2.6018  4  0.6265</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           Hamilton LM (Autocorrelation, lag 4)    9.9659  4  0.0410</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                      Hamilton LM (ARCH, lag 4)    7.9899  4  0.0920</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Markov Property LM (Regime Innovation, lag 4)    5.7507  4  0.2186</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           Hamilton LM (Autocorrelation, lag 4)   15.6298  4  0.0036</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                      Hamilton LM (ARCH, lag 4)   13.3587  4  0.0096</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Markov Property LM (Regime Innovation, lag 4)    7.1959  4  0.1259</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

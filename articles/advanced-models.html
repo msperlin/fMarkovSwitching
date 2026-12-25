@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR • markovswitch</title>
+<title>Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR • markovswitch</title>
 <!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
   window.MathJax = {
     chtml: {
@@ -15,7 +15,7 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -51,7 +51,7 @@
     <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
     <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul>
@@ -76,7 +76,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</h1>
+      <h1>Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/msperlin/markovswitch/blob/main/vignettes/advanced-models.Rmd" class="external-link"><code>vignettes/advanced-models.Rmd</code></a></small>
@@ -85,14 +85,15 @@
 
     
     
-<p>This vignette demonstrates the advanced modeling features ported from
-<code>MS_Regress-Matlab</code>: the Generalized Error Distribution
-(<code>"GED"</code>), non-switching variance
-(<code>switching_sigma = FALSE</code>), constrained parameter estimation
-(<code>const_coeff</code>), OPG standard errors
-(<code>std_method = "opg"</code>), selectable optimizers, multivariate
-MS regressions (<code><a href="../reference/ms_fit_mv.html">ms_fit_mv()</a></code>), and MS-VAR
-(<code><a href="../reference/ms_var_fit.html">ms_var_fit()</a></code>).</p>
+<p>This vignette demonstrates advanced modeling features in
+<code>markovswitch</code>: homoskedastic regimes
+(<code>switching_sigma = FALSE</code>), the Generalized Error
+Distribution (<code>"GED"</code>), Fernández–Steel skewed distributions
+(<code>"sNormal"</code>, <code>"st"</code>, <code>"sGED"</code>),
+Time-Varying Transition Probabilities (<code>tvtp = ~ ...</code>),
+constrained parameter estimation (<code>const_coeff</code>),
+multivariate Normal and Student-<em>t</em> MS regressions
+(<code><a href="../reference/ms_fit_mv.html">ms_fit_mv()</a></code>), and MS-VAR (<code><a href="../reference/ms_var_fit.html">ms_var_fit()</a></code>).</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/markovswitch/">markovswitch</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
@@ -119,38 +120,14 @@ and OPG (BHHH) standard errors:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit_ham</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Model (</span><span style="color: #0000BB; font-weight: bold;">&lt;MS_Model&gt;</span><span style="font-weight: bold;">)</span> <span style="color: #00BBBB;">──────────────────────────────</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>, optimizer = <span style="color: #0000BB;">"BFGS"</span>)</span></span>
+<span><span class="co">#&gt; Call: `ms_fit(formula = g ~ 1, data = df_gnp, switching = ~1, k = 2, dist =</span></span>
+<span><span class="co">#&gt; "Normal", switching_sigma = FALSE, std_method = "opg")`</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Converged (code <span style="color: #0000BB;">0</span>, optimizer = <span style="color: #0000BB;">"BFGS"</span>)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">135</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"Normal"</span> | Parameters: <span style="color: #0000BB;">5</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Log-Likelihood: <span style="color: #0000BB;">-192.1707</span> | AIC: <span style="color: #0000BB;">394.3413</span> | BIC: <span style="color: #0000BB;">408.8677</span> | RCM: <span style="color: #0000BB;">29.57</span></span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Non-Switching Parameters</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> No non-switching parameters in this model.</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Switching Parameters</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Regime 1</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Sigma: 0.8394 (SE = 0.0840)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Regime 2</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Sigma: 0.8394 (SE = 0.0840)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">(Intercept) (col 1)</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 1: 1.1248 (SE = 0.1107, p = 0.000)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 2: -0.4430 (SE = 0.2485, p = 0.077)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Transition Probabilities Matrix</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;       From R1 From R2</span></span>
-<span><span class="co">#&gt; To R1   0.907  0.3041</span></span>
-<span><span class="co">#&gt; To R2   0.093  0.6959</span></span>
-<span><span class="co">#&gt; <span style="font-style: italic;">Standard errors of P:</span></span></span>
-<span><span class="co">#&gt;       From R1 From R2</span></span>
-<span><span class="co">#&gt; To R1  0.0595  0.1523</span></span>
-<span><span class="co">#&gt; To R2  0.0595  0.1523</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Expected Regime Durations</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 1: 10.76 periods</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 2: 3.29 periods</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 10.76, R2 = 3.29 periods</span></span>
+<span><span class="co">#&gt; <span style="font-style: italic;">Use `summary()` for parameter estimates, standard errors, and transition</span></span></span>
+<span><span class="co">#&gt; <span style="font-style: italic;">matrix.</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="generalized-error-distribution-ged-constrained-estimation">2. Generalized Error Distribution (<code>GED</code>) &amp;
@@ -171,14 +148,47 @@ fix specific coefficients via <code>const_coeff</code>:</p>
 <span>  dist <span class="op">=</span> <span class="st">"GED"</span>,</span>
 <span>  optimizer <span class="op">=</span> <span class="st">"nlminb"</span></span>
 <span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: Optimization did not report full convergence (`convergence` = 1). Consider</span></span>
+<span><span class="co">#&gt; increasing `n_starts`, trying <span style="color: #0000BB;">"EM-BFGS"</span>, or adjusting `control`.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_ged</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Summary</span> <span style="color: #00BBBB;">─────────────────────────────────────────</span></span></span>
+<span><span class="co">#&gt; Call: `ms_fit(formula = y ~ 1, data = df[1:150, ], k = 2, dist = "GED",</span></span>
+<span><span class="co">#&gt; optimizer = "nlminb")`</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Optimization ended with convergence code <span style="color: #0000BB;">1</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">150</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"GED"</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">8</span> | Log-Likelihood: <span style="color: #0000BB;">305.5288</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">-595.0576</span> | BIC: <span style="color: #0000BB;">-570.9725</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 2.57, R2 = 13.35 periods</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">150</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"GED"</span> | Parameters: <span style="color: #0000BB;">8</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Log-Likelihood: <span style="color: #0000BB;">305.5282</span> | AIC: <span style="color: #0000BB;">-595.0565</span> | BIC: <span style="color: #0000BB;">-570.9714</span> | RCM: 29.95</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Non-Switching Parameters</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> No non-switching parameters in this model.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Switching Parameters</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Regime 1</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Sigma: 0.1044 (SE = 0.0000)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> GED shape (K): 0.0003 (fixed)</span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Regime 2</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Sigma: 0.0243 (SE = 0.0061)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> GED shape (K): 0.5254 (SE = 0.1479)</span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">(Intercept) (col 1)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 1: -0.0002 (SE = NA)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 2: 0.0009 (SE = 0.0014, p = 0.512)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Transition Probabilities Matrix</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;       From R1 From R2</span></span>
+<span><span class="co">#&gt; To R1  0.6115  0.0741</span></span>
+<span><span class="co">#&gt; To R2  0.3885  0.9259</span></span>
+<span><span class="co">#&gt; <span style="font-style: italic;">Standard errors of P:</span></span></span>
+<span><span class="co">#&gt;       From R1 From R2</span></span>
+<span><span class="co">#&gt; To R1   0.155   0.034</span></span>
+<span><span class="co">#&gt; To R2   0.155   0.034</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Expected Regime Durations</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 1: 2.57 periods</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 2: 13.50 periods</span></span>
 <span></span>
 <span><span class="co"># Constrained estimation: fix Regime 1 transition column to (0.95, 0.05)</span></span>
 <span><span class="va">const</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -191,15 +201,149 @@ fix specific coefficients via <code>const_coeff</code>:</p>
 <span>  k <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  const_coeff <span class="op">=</span> <span class="va">const</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">fit_const</span><span class="op">@</span><span class="va">Coeff</span><span class="op">$</span><span class="va">P</span></span>
-<span><span class="co">#&gt;      [,1]       [,2]</span></span>
-<span><span class="co">#&gt; [1,] 0.95 0.07819497</span></span>
-<span><span class="co">#&gt; [2,] 0.05 0.92180503</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/ms_transition.html">ms_transition</a></span><span class="op">(</span><span class="va">fit_const</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       From R1    From R2</span></span>
+<span><span class="co">#&gt; To R1    0.95 0.07819497</span></span>
+<span><span class="co">#&gt; To R2    0.05 0.92180503</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="multivariate-markov-switching-regression-ms-var">3. Multivariate Markov Switching Regression &amp; MS-VAR<a class="anchor" aria-label="anchor" href="#multivariate-markov-switching-regression-ms-var"></a>
+<h2 id="skewed-innovations-snormal-st-sged">3. Skewed Innovations (<code>sNormal</code>, <code>st</code>,
+<code>sGED</code>)<a class="anchor" aria-label="anchor" href="#skewed-innovations-snormal-st-sged"></a>
 </h2>
+<p>Financial returns frequently exhibit asymmetric tails even within a
+given volatility regime. <code>markovswitch</code> supports mean-zero
+Fernández–Steel skewed versions of the Normal (<code>"sNormal"</code>),
+Student-<em>t</em> (<code>"st"</code>), and GED (<code>"sGED"</code>)
+distributions, where skewness parameter <span class="math inline">\(\xi_j &gt; 0\)</span> satisfies <span class="math inline">\(\xi_j = 1\)</span> for symmetry, <span class="math inline">\(\xi_j &lt; 1\)</span> for negative (left)
+skewness, and <span class="math inline">\(\xi_j &gt; 1\)</span> for
+positive (right) skewness:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">sp500_monthly</span><span class="op">)</span></span>
+<span><span class="va">df_sp</span> <span class="op">&lt;-</span> <span class="va">sp500_monthly</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">200</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="va">fit_snorm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_fit.html">ms_fit</a></span><span class="op">(</span></span>
+<span>  <span class="va">ret</span> <span class="op">~</span> <span class="fl">1</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">df_sp</span>,</span>
+<span>  k <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  dist <span class="op">=</span> <span class="st">"sNormal"</span>,</span>
+<span>  sort_regimes <span class="op">=</span> <span class="st">"sigma"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">fit_st</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_fit.html">ms_fit</a></span><span class="op">(</span></span>
+<span>  <span class="va">ret</span> <span class="op">~</span> <span class="fl">1</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">df_sp</span>,</span>
+<span>  k <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  dist <span class="op">=</span> <span class="st">"st"</span>,</span>
+<span>  sort_regimes <span class="op">=</span> <span class="st">"sigma"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">fit_sged</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_fit.html">ms_fit</a></span><span class="op">(</span></span>
+<span>  <span class="va">ret</span> <span class="op">~</span> <span class="fl">1</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">df_sp</span>,</span>
+<span>  k <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  dist <span class="op">=</span> <span class="st">"sGED"</span>,</span>
+<span>  sort_regimes <span class="op">=</span> <span class="st">"sigma"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  Distribution <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sNormal"</span>, <span class="st">"st"</span>, <span class="st">"sGED"</span><span class="op">)</span>,</span>
+<span>  logLik <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">fit_snorm</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">fit_st</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">fit_sged</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  AIC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC</a></span><span class="op">(</span><span class="va">fit_snorm</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC</a></span><span class="op">(</span><span class="va">fit_st</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC</a></span><span class="op">(</span><span class="va">fit_sged</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  Skew_R1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="../reference/ms_params.html">ms_params</a></span><span class="op">(</span><span class="va">fit_snorm</span><span class="op">)</span><span class="op">$</span><span class="va">skew</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span>, <span class="fu"><a href="../reference/ms_params.html">ms_params</a></span><span class="op">(</span><span class="va">fit_st</span><span class="op">)</span><span class="op">$</span><span class="va">skew</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span>, <span class="fu"><a href="../reference/ms_params.html">ms_params</a></span><span class="op">(</span><span class="va">fit_sged</span><span class="op">)</span><span class="op">$</span><span class="va">skew</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>  Skew_R2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="../reference/ms_params.html">ms_params</a></span><span class="op">(</span><span class="va">fit_snorm</span><span class="op">)</span><span class="op">$</span><span class="va">skew</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span>, <span class="fu"><a href="../reference/ms_params.html">ms_params</a></span><span class="op">(</span><span class="va">fit_st</span><span class="op">)</span><span class="op">$</span><span class="va">skew</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span>, <span class="fu"><a href="../reference/ms_params.html">ms_params</a></span><span class="op">(</span><span class="va">fit_sged</span><span class="op">)</span><span class="op">$</span><span class="va">skew</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="op">)</span>, align <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">Distribution</th>
+<th align="right">logLik</th>
+<th align="right">AIC</th>
+<th align="right">Skew_R1</th>
+<th align="right">Skew_R2</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">sNormal</td>
+<td align="right">-524.39</td>
+<td align="right">1064.79</td>
+<td align="right">0.556</td>
+<td align="right">0.732</td>
+</tr>
+<tr class="even">
+<td align="left">st</td>
+<td align="right">-524.39</td>
+<td align="right">1068.79</td>
+<td align="right">0.557</td>
+<td align="right">0.732</td>
+</tr>
+<tr class="odd">
+<td align="left">sGED</td>
+<td align="right">-523.42</td>
+<td align="right">1066.83</td>
+<td align="right">0.570</td>
+<td align="right">0.662</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="time-varying-transition-probabilities-tvtp">4. Time-Varying Transition Probabilities (TVTP)<a class="anchor" aria-label="anchor" href="#time-varying-transition-probabilities-tvtp"></a>
+</h2>
+<p>With <code>tvtp = ~ ...</code>, regime transition probabilities
+evolve over time as a multinomial logit function of exogenous or lagged
+state variables (Diebold, Lee &amp; Weinbach, 1994). Below, lagged
+absolute S&amp;P 500 returns serve as a real-time turbulence indicator
+driving regime transitions:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">df_tvtp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  ret <span class="op">=</span> <span class="va">sp500_monthly</span><span class="op">$</span><span class="va">ret</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">201</span><span class="op">]</span>,</span>
+<span>  lag_abs_ret <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sp500_monthly</span><span class="op">$</span><span class="va">ret</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">200</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit_tvtp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_fit.html">ms_fit</a></span><span class="op">(</span></span>
+<span>  <span class="va">ret</span> <span class="op">~</span> <span class="fl">1</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">df_tvtp</span>,</span>
+<span>  tvtp <span class="op">=</span> <span class="op">~</span> <span class="va">lag_abs_ret</span>,</span>
+<span>  k <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  dist <span class="op">=</span> <span class="st">"Normal"</span>,</span>
+<span>  sort_regimes <span class="op">=</span> <span class="st">"sigma"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit_tvtp</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Model (</span><span style="color: #0000BB; font-weight: bold;">&lt;MS_Model&gt;</span><span style="font-weight: bold;">)</span> <span style="color: #00BBBB;">──────────────────────────────</span></span></span>
+<span><span class="co">#&gt; Call: `ms_fit(formula = ret ~ 1, data = df_tvtp, tvtp = ~lag_abs_ret, k = 2,</span></span>
+<span><span class="co">#&gt; dist = "Normal", sort_regimes = "sigma")`</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Converged (code <span style="color: #0000BB;">0</span>, optimizer = <span style="color: #0000BB;">"BFGS"</span>)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">200</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"Normal"</span> | Parameters: <span style="color: #0000BB;">8</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Log-Likelihood: <span style="color: #0000BB;">-524.1337</span> | AIC: <span style="color: #0000BB;">1064.2673</span> | BIC: <span style="color: #0000BB;">1090.6539</span> | RCM: <span style="color: #0000BB;">25.71</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 6.73, R2 = 19.92 periods</span></span>
+<span><span class="co">#&gt; <span style="font-style: italic;">Use `summary()` for parameter estimates, standard errors, and transition</span></span></span>
+<span><span class="co">#&gt; <span style="font-style: italic;">matrix.</span></span></span>
+<span></span>
+<span><span class="co"># Sample-average transition matrix vs. transition matrix at a calm vs. turbulent date</span></span>
+<span><span class="fu"><a href="../reference/ms_transition.html">ms_transition</a></span><span class="op">(</span><span class="va">fit_tvtp</span><span class="op">)</span></span>
+<span><span class="co">#&gt;         From R1    From R2</span></span>
+<span><span class="co">#&gt; To R1 0.8514858 0.05020746</span></span>
+<span><span class="co">#&gt; To R2 0.1485142 0.94979254</span></span>
+<span><span class="va">quiet_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">df_tvtp</span><span class="op">$</span><span class="va">lag_abs_ret</span><span class="op">)</span></span>
+<span><span class="va">shock_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">df_tvtp</span><span class="op">$</span><span class="va">lag_abs_ret</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="../reference/ms_transition.html">ms_transition</a></span><span class="op">(</span><span class="va">fit_tvtp</span>, time <span class="op">=</span> <span class="va">quiet_t</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       From R1 From R2</span></span>
+<span><span class="co">#&gt; To R1       0   0.044</span></span>
+<span><span class="co">#&gt; To R2       1   0.956</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="../reference/ms_transition.html">ms_transition</a></span><span class="op">(</span><span class="va">fit_tvtp</span>, time <span class="op">=</span> <span class="va">shock_t</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       From R1 From R2</span></span>
+<span><span class="co">#&gt; To R1       1   0.069</span></span>
+<span><span class="co">#&gt; To R2       0   0.931</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="multivariate-markov-switching-regression-normal-student-t-ms-var">5. Multivariate Markov Switching Regression (Normal &amp;
+Student-<em>t</em>) &amp; MS-VAR<a class="anchor" aria-label="anchor" href="#multivariate-markov-switching-regression-normal-student-t-ms-var"></a>
+</h2>
+<p><code><a href="../reference/ms_fit_mv.html">ms_fit_mv()</a></code> estimates multivariate Markov switching
+systems with either diagonal (<code>diag_cov = TRUE</code>) or full
+Cholesky-parameterized (<code>diag_cov = FALSE</code>) regime covariance
+matrices, under Multivariate Normal (<code>dist = "Normal"</code>) or
+heavy-tailed Multivariate Student-<em>t</em> (<code>dist = "t"</code>)
+innovations—both powered by analytical gradients:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.90</span>, <span class="fl">0.10</span>, <span class="fl">0.10</span>, <span class="fl">0.90</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">2</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">coeff_mv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -218,56 +362,94 @@ fix specific coefficients via <code>const_coeff</code>:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit_mv</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Multivariate Markov Switching Regression Model (</span><span style="color: #0000BB; font-weight: bold;">&lt;MS_MV_Model&gt;</span><span style="font-weight: bold;">)</span> <span style="color: #00BBBB;">──────────────</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>, optimizer = <span style="color: #0000BB;">"BFGS"</span>)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">150</span> | Equations: <span style="color: #0000BB;">2</span> | Regimes: <span style="color: #0000BB;">2</span> | Covariance: <span style="color: #0000BB;">"Full"</span></span></span>
+<span><span class="co">#&gt; Call: `ms_fit_mv(dep = sim_mv@dep, indep = sim_mv@indep, S = coeff_mv$S, k = 2,</span></span>
+<span><span class="co">#&gt; diag_cov = FALSE)`</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Converged (code <span style="color: #0000BB;">0</span>, optimizer = <span style="color: #0000BB;">"BFGS"</span>)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">150</span> | Equations: <span style="color: #0000BB;">2</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"Normal"</span> |</span></span>
+<span><span class="co">#&gt;   Covariance: <span style="color: #0000BB;">"Full"</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">12</span> | Log-Likelihood: <span style="color: #0000BB;">-109.0039</span> | AIC: <span style="color: #0000BB;">242.0077</span> | BIC: <span style="color: #0000BB;">278.1354</span> |</span></span>
 <span><span class="co">#&gt;   RCM: <span style="color: #0000BB;">6.17</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 14.53, R2 = 9.27 periods</span></span>
+<span><span class="co">#&gt; <span style="font-style: italic;">Use `summary()` for full regression coefficients, covariance matrices, and</span></span></span>
+<span><span class="co">#&gt; <span style="font-style: italic;">transition matrix.</span></span></span>
+<span></span>
+<span><span class="co"># Multivariate Student-t model with regime-specific degrees of freedom</span></span>
+<span><span class="va">fit_mv_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_fit_mv.html">ms_fit_mv</a></span><span class="op">(</span></span>
+<span>  <span class="va">sim_mv</span><span class="op">@</span><span class="va">dep</span>, <span class="va">sim_mv</span><span class="op">@</span><span class="va">indep</span>,</span>
+<span>  S <span class="op">=</span> <span class="va">coeff_mv</span><span class="op">$</span><span class="va">S</span>, k <span class="op">=</span> <span class="fl">2</span>, dist <span class="op">=</span> <span class="st">"t"</span>, diag_cov <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit_mv_t</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Regression Coefficients</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Equation 1</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Column 1 [R1]: -0.5056 (SE = 0.0572, p = 0.000)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Column 1 [R2]: 0.3754 (SE = 0.0228, p = 0.000)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Equation 2</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Column 1 [R1]: 0.2937 (SE = 0.0534, p = 0.000)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Column 1 [R2]: -0.3242 (SE = 0.0177, p = 0.000)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Regime Covariance Matrices</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Regime 1</span></span></span>
-<span><span class="co">#&gt;         [,1]    [,2]</span></span>
-<span><span class="co">#&gt; [1,] 0.25424 0.04811</span></span>
-<span><span class="co">#&gt; [2,] 0.04811 0.20977</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Regime 2</span></span></span>
-<span><span class="co">#&gt;         [,1]    [,2]</span></span>
-<span><span class="co">#&gt; [1,] 0.03139 0.00587</span></span>
-<span><span class="co">#&gt; [2,] 0.00587 0.02572</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Transition Probabilities Matrix</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;       From R1 From R2</span></span>
-<span><span class="co">#&gt; To R1  0.9311  0.1079</span></span>
-<span><span class="co">#&gt; To R2  0.0689  0.8921</span></span>
-<span><span class="co">#&gt; <span style="font-style: italic;">Standard errors of P:</span></span></span>
-<span><span class="co">#&gt;       From R1 From R2</span></span>
-<span><span class="co">#&gt; To R1  0.0296  0.0412</span></span>
-<span><span class="co">#&gt; To R2  0.0296  0.0412</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Expected Regime Durations</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 1: 14.52 periods</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 2: 9.27 periods</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Multivariate Markov Switching Regression Model (</span><span style="color: #0000BB; font-weight: bold;">&lt;MS_MV_Model&gt;</span><span style="font-weight: bold;">)</span> <span style="color: #00BBBB;">──────────────</span></span></span>
+<span><span class="co">#&gt; Call: `ms_fit_mv(dep = sim_mv@dep, indep = sim_mv@indep, S = coeff_mv$S, k = 2,</span></span>
+<span><span class="co">#&gt; diag_cov = FALSE, dist = "t")`</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Converged (code <span style="color: #0000BB;">0</span>, optimizer = <span style="color: #0000BB;">"BFGS"</span>)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">150</span> | Equations: <span style="color: #0000BB;">2</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"t"</span> |</span></span>
+<span><span class="co">#&gt;   Covariance: <span style="color: #0000BB;">"Full"</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">14</span> | Log-Likelihood: <span style="color: #0000BB;">-108.9513</span> | AIC: <span style="color: #0000BB;">245.9026</span> | BIC: <span style="color: #0000BB;">288.0515</span> |</span></span>
+<span><span class="co">#&gt;   RCM: <span style="color: #0000BB;">6.14</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 14.46, R2 = 9.24 periods</span></span>
+<span><span class="co">#&gt; <span style="font-style: italic;">Use `summary()` for full regression coefficients, covariance matrices, and</span></span></span>
+<span><span class="co">#&gt; <span style="font-style: italic;">transition matrix.</span></span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="../reference/ms_params.html">ms_params</a></span><span class="op">(</span><span class="va">fit_mv_t</span><span class="op">)</span><span class="op">$</span><span class="va">v</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       [,1]     [,2]</span></span>
+<span><span class="co">#&gt; [1,] 49.59 22028.47</span></span>
 <span></span>
 <span><span class="co"># MS-VAR(1) on the simulated bivariate system</span></span>
 <span><span class="va">fit_var</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_var_fit.html">ms_var_fit</a></span><span class="op">(</span><span class="va">sim_mv</span><span class="op">@</span><span class="va">dep</span>, n_lag <span class="op">=</span> <span class="fl">1</span>, k <span class="op">=</span> <span class="fl">2</span>, intercept <span class="op">=</span> <span class="cn">TRUE</span>, diag_cov <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_var</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Summary</span> <span style="color: #00BBBB;">─────────────────────────────────────────</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">149</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"MVNormal"</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">18</span> | Log-Likelihood: <span style="color: #0000BB;">-224.4233</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">484.8467</span> | BIC: <span style="color: #0000BB;">538.9177</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 32.21, R2 = 27.34 periods</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching VAR(1) Summary</span> <span style="color: #00BBBB;">─────────────────────────────────────────────</span></span></span>
+<span><span class="co">#&gt; Call: `ms_var_fit(dep = sim_mv@dep, n_lag = 1, k = 2, intercept = TRUE,</span></span>
+<span><span class="co">#&gt; diag_cov = TRUE)`</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>, optimizer = <span style="color: #0000BB;">"BFGS"</span>, SE = <span style="color: #0000BB;">"hessian"</span>)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">149</span> | Equations: <span style="color: #0000BB;">2</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"Normal"</span> |</span></span>
+<span><span class="co">#&gt;   Covariance: <span style="color: #0000BB;">"Diagonal"</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">18</span> | Log-Likelihood: <span style="color: #0000BB;">-224.4233</span> | AIC: <span style="color: #0000BB;">484.8467</span> | BIC: <span style="color: #0000BB;">538.9177</span> |</span></span>
+<span><span class="co">#&gt;   RCM: 17.29</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Regression Coefficients</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Equation 1</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> (Intercept) [R1]: 0.0863 (SE = 0.0933, p = 0.357)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> (Intercept) [R2]: 0.0107 (SE = 0.0488, p = 0.826)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> y1_lag1 [R1]: -0.0017 (SE = 0.1277, p = 0.989)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> y1_lag1 [R2]: 0.3304 (SE = 0.1151, p = 0.005)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> y2_lag1 [R1]: 0.3504 (SE = 0.1698, p = 0.041)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> y2_lag1 [R2]: 0.0544 (SE = 0.1123, p = 0.629)</span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Equation 2</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> (Intercept) [R1]: -0.0237 (SE = 0.0690, p = 0.732)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> (Intercept) [R2]: 0.0478 (SE = 0.0488, p = 0.329)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> y1_lag1 [R1]: -0.0163 (SE = 0.0978, p = 0.867)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> y1_lag1 [R2]: -0.0388 (SE = 0.1103, p = 0.726)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> y2_lag1 [R1]: 0.1106 (SE = 0.1333, p = 0.408)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> y2_lag1 [R2]: -0.3307 (SE = 0.1115, p = 0.004)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Regime Covariance Matrices</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Regime 1</span></span></span>
+<span><span class="co">#&gt;         [,1]    [,2]</span></span>
+<span><span class="co">#&gt; [1,] 0.51938 0.00000</span></span>
+<span><span class="co">#&gt; [2,] 0.00000 0.30856</span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Regime 2</span></span></span>
+<span><span class="co">#&gt;         [,1]    [,2]</span></span>
+<span><span class="co">#&gt; [1,] 0.15828 0.00000</span></span>
+<span><span class="co">#&gt; [2,] 0.00000 0.16708</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Transition Probabilities Matrix</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;       From R1 From R2</span></span>
+<span><span class="co">#&gt; To R1   0.969  0.0366</span></span>
+<span><span class="co">#&gt; To R2   0.031  0.9634</span></span>
+<span><span class="co">#&gt; <span style="font-style: italic;">Standard errors of P:</span></span></span>
+<span><span class="co">#&gt;       From R1 From R2</span></span>
+<span><span class="co">#&gt; To R1  0.0244  0.0234</span></span>
+<span><span class="co">#&gt; To R2  0.0244  0.0234</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Expected Regime Durations</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 1: 32.21 periods</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 2: 27.34 periods</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

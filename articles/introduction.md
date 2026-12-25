@@ -63,11 +63,40 @@ fit <- ms_fit(
 summary(fit)
 #> 
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
-#> ✔ Optimization converged (code 0)
-#> • Observations: 479 | Regimes: 2 | Distribution: "Normal"
-#> • Parameters: 6 | Log-Likelihood: -1338.2816
-#> • AIC: 2688.5631 | BIC: 2713.5933
-#> • Expected regime durations: R1 = 46.36, R2 = 3.14 periods
+#> Call: `ms_fit(formula = ret ~ 1, data = sp500_monthly, k = 2, dist = "Normal",
+#> sort_regimes = "sigma")`
+#> ✔ Optimization converged (code 0, optimizer = "BFGS", SE = "hessian")
+#> • Observations: 479 | Regimes: 2 | Distribution: "Normal" | Parameters: 6
+#> • Log-Likelihood: -1338.2816 | AIC: 2688.5631 | BIC: 2713.5933 | RCM: 14.15
+#> 
+#> ── Non-Switching Parameters ──
+#> 
+#> ℹ No non-switching parameters in this model.
+#> 
+#> ── Switching Parameters ──
+#> 
+#> Regime 1
+#> • Sigma: 3.6079 (SE = 0.1782)
+#> Regime 2
+#> • Sigma: 7.9944 (SE = 1.5732)
+#> (Intercept) (col 1)
+#> • Regime 1: 0.8614 (SE = 0.1938, p = 0.000)
+#> • Regime 2: -2.7279 (SE = 2.2827, p = 0.233)
+#> 
+#> ── Transition Probabilities Matrix ──
+#> 
+#>       From R1 From R2
+#> To R1  0.9784  0.3184
+#> To R2  0.0216  0.6816
+#> Standard errors of P:
+#>       From R1 From R2
+#> To R1  0.0171  0.1694
+#> To R2  0.0171  0.1694
+#> 
+#> ── Expected Regime Durations ──
+#> 
+#> • Regime 1: 46.36 periods
+#> • Regime 2: 3.14 periods
 ```
 
 ### Formula Specification Recipes
@@ -96,21 +125,10 @@ modeling generics and `generics` methods (`tidy()`, `glance()`,
 ``` r
 
 coef(fit)
-#> $sigma
-#>          [,1]     [,2]
-#> [1,] 3.607874 7.994368
-#> 
-#> $indep_nS
-#>      [,1]
-#> 
-#> $indep_S
-#>           [,1]      [,2]
-#> [1,] 0.8613618 -2.727917
-#> 
-#> $P
-#>            [,1]      [,2]
-#> [1,] 0.97843071 0.3184009
-#> [2,] 0.02156929 0.6815991
+#> (Intercept) [R1] (Intercept) [R2]       sigma [R1]       sigma [R2] 
+#>       0.86136181      -2.72791700       3.60787437       7.99436758 
+#>           P[1|1]           P[2|1]           P[1|2]           P[2|2] 
+#>       0.97843071       0.02156929       0.31840094       0.68159906
 confint(fit)
 #>                        2.5 %      97.5 %
 #> (Intercept) [R1]  0.48142934  1.24129428
@@ -238,53 +256,27 @@ fc <- ms_forecast(
   var_level = 0.05
 )
 fc
-#> $condMean
-#>           [,1]
-#> [1,] 0.7535368
-#> [2,] 0.7127759
-#> [3,] 0.6858725
-#> [4,] 0.6681154
-#> [5,] 0.6563952
 #> 
-#> $condStd
-#>          [,1]
-#> [1,] 3.862773
-#> [2,] 3.954090
-#> [3,] 4.012997
-#> [4,] 4.051310
-#> [5,] 4.076358
+#> ── Markov Switching Forecast (<ms_forecast>) ───────────────────────────────────
+#> • Horizon: 5 steps | Equations: 1 | Regimes: 2
 #> 
-#> $stateProb
-#>           [,1]       [,2]
-#> [1,] 0.9699592 0.03004084
-#> [2,] 0.9586029 0.04139714
-#> [3,] 0.9511074 0.04889264
-#> [4,] 0.9461601 0.05383989
-#> [5,] 0.9428948 0.05710522
+#> ── Forecast Summary ──
 #> 
-#> $quantiles
-#>          q0.05      q0.5    q0.95
-#> [1,] -5.447122 0.8134339 6.867392
-#> [2,] -5.601177 0.7948599 6.895225
-#> [3,] -5.707015 0.7824592 6.913830
-#> [4,] -5.778758 0.7742119 6.926213
-#> [5,] -5.826952 0.7687410 6.934431
+#>  h   Mean    Std     VaR      ES   q0.05   q0.5  q0.95
+#>  1 0.7535 3.8628 -5.4471 -7.7923 -5.4471 0.8134 6.8674
+#>  2 0.7128 3.9541 -5.6012 -8.2305 -5.6012 0.7949 6.8952
+#>  3 0.6859 4.0130 -5.7070 -8.5133 -5.7070 0.7825 6.9138
+#>  4 0.6681 4.0513 -5.7788 -8.6972 -5.7788 0.7742 6.9262
+#>  5 0.6564 4.0764 -5.8270 -8.8173 -5.8270 0.7687 6.9344
 #> 
-#> $VaR
-#>           [,1]
-#> [1,] -5.447122
-#> [2,] -5.601177
-#> [3,] -5.707015
-#> [4,] -5.778758
-#> [5,] -5.826952
+#> ── Forecasted Regime Probabilities ──
 #> 
-#> $ES
-#>           [,1]
-#> [1,] -7.792343
-#> [2,] -8.230466
-#> [3,] -8.513324
-#> [4,] -8.697197
-#> [5,] -8.817309
+#>         R1     R2
+#> h=1 0.9700 0.0300
+#> h=2 0.9586 0.0414
+#> h=3 0.9511 0.0489
+#> h=4 0.9462 0.0538
+#> h=5 0.9429 0.0571
 ```
 
 ## 6. Simulating a Markov Switching Process

@@ -23,6 +23,7 @@ ms_fit_matrix(
   std_method = c("hessian", "opg", "sandwich"),
   optimizer = c("BFGS", "Nelder-Mead", "nlminb", "EM", "EM-BFGS"),
   n_starts = 1L,
+  start = NULL,
   sort_regimes = FALSE,
   time_index = NULL,
   parallel = FALSE,
@@ -52,7 +53,8 @@ ms_fit_matrix(
 
 - dist:
 
-  Error distribution: `"Normal"`, `"t"`, or `"GED"`.
+  Error distribution: `"Normal"`, `"t"`, `"GED"`, `"sNormal"`, `"st"`,
+  or `"sGED"`.
 
 - switching_sigma:
 
@@ -62,14 +64,15 @@ ms_fit_matrix(
 
 - switching_dist:
 
-  Logical; for `"t"` and `"GED"`, should the tail/shape parameter (`v`
-  or `K`) switch across regimes? Default `TRUE`.
+  Logical; for `"t"`, `"GED"`, `"sNormal"`, `"st"`, and `"sGED"`, should
+  the tail/shape and skewness parameters (`v`, `K`, `skew`) switch
+  across regimes? Default `TRUE`.
 
 - const_coeff:
 
   Optional named list of fixed parameter constraints (`indep_nS`,
-  `indep_S`, `sigma`, `v`, `K`, `P`) where `NA` entries are estimated
-  and numeric entries are held fixed.
+  `indep_S`, `sigma`, `v`, `K`, `skew`, `P`) where `NA` entries are
+  estimated and numeric entries are held fixed.
 
 - tvtp_indep:
 
@@ -99,6 +102,13 @@ ms_fit_matrix(
 
   Integer number of optimization starting points (default `1L`).
 
+- start:
+
+  Optional warm-start specification: either a previously fitted
+  [MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
+  object or an unconstrained numeric parameter vector of length
+  `n_free`.
+
 - sort_regimes:
 
   Optional regime ordering after estimation: `FALSE` (default, keep
@@ -114,7 +124,7 @@ ms_fit_matrix(
 - parallel:
 
   Logical; run multi-start optimization in parallel on Unix systems when
-  `n_starts > 1`? Default `FALSE`.
+  `n_starts > 1` (capped at 2 cores per CRAN policy)? Default `FALSE`.
 
 - progress:
 

@@ -1,7 +1,11 @@
-# S7 Class for Fitted Markov Switching Regression Models
+# S7 Class for Fitted Univariate Markov Switching Regression Models
 
-Represents the output of
-[`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md).
+Represents a fitted univariate Markov switching regression or MS-AR
+model returned by
+[`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)
+or
+[`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md).
+Inherits from `MS_BaseModel`.
 
 ## Usage
 
@@ -19,21 +23,21 @@ MS_Model(
   stateDur = integer(0),
   nParameter = integer(0),
   sizeModel = list(),
-  distrib = character(0),
-  dep = NULL,
-  indep = NULL,
+  distrib = "Normal",
   vcov = NULL,
   convergence = 0,
   std_method = "hessian",
   optimizer = "BFGS",
-  formula = NULL,
-  switching_formula = NULL,
   predProb = NULL,
   init_prob = "ergodic",
-  tvtp_formula = NULL,
   tvtp_indep = NULL,
   time_index = NULL,
-  call = NULL
+  call = NULL,
+  dep = NULL,
+  indep = NULL,
+  formula = NULL,
+  switching_formula = NULL,
+  tvtp_formula = NULL
 )
 ```
 
@@ -50,8 +54,8 @@ MS_Model(
 - Coeff:
 
   List of estimated model parameters (`sigma`, `indep_nS`, `indep_S`,
-  `P`, optionally `v` for Student-t, `K` for GED, and `tvtp` / `P_t` for
-  TVTP).
+  `P`, optionally `v` for Student-t, `K` for GED, `skew` for skewed
+  distributions, and `tvtp` / `P_t` for TVTP).
 
 - condMean:
 
@@ -93,19 +97,13 @@ MS_Model(
 
 - distrib:
 
-  Character scalar error distribution (`"Normal"`, `"t"`, or `"GED"`).
-
-- dep:
-
-  Optional numeric matrix (`nr x 1`) of dependent observations.
-
-- indep:
-
-  Optional numeric matrix (`nr x nIndep`) of independent variables.
+  Character scalar error distribution (`"Normal"`, `"t"`, `"GED"`,
+  `"sNormal"`, `"st"`, or `"sGED"`).
 
 - vcov:
 
-  Optional numeric variance-covariance matrix of free parameters.
+  Optional numeric variance-covariance matrix of free unconstrained
+  parameters.
 
 - convergence:
 
@@ -121,16 +119,6 @@ MS_Model(
   Character optimization algorithm used (`"BFGS"`, `"Nelder-Mead"`,
   `"nlminb"`, `"EM"`, or `"EM-BFGS"`).
 
-- formula:
-
-  Optional model formula (when fitted via
-  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)).
-
-- switching_formula:
-
-  Optional switching formula (when fitted via
-  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)).
-
 - predProb:
 
   Optional numeric matrix (`nr x k`) of 1-step-ahead predicted state
@@ -140,11 +128,6 @@ MS_Model(
 
   Initial state probability specification (`"ergodic"`, `"uniform"`,
   `"first"`, or numeric vector).
-
-- tvtp_formula:
-
-  Optional TVTP formula (when fitted via
-  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)).
 
 - tvtp_indep:
 
@@ -160,6 +143,40 @@ MS_Model(
   Optional matched function call preserved for
   [`update()`](https://rdrr.io/r/stats/update.html).
 
+- dep:
+
+  Optional numeric matrix (`nr x 1`) of dependent observations.
+
+- indep:
+
+  Optional numeric matrix (`nr x nIndep`) of independent variables.
+
+- formula:
+
+  Optional model formula (when fitted via
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)).
+
+- switching_formula:
+
+  Optional switching formula (when fitted via
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)).
+
+- tvtp_formula:
+
+  Optional TVTP formula (when fitted via
+  [`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md)).
+
 ## Value
 
 An S7 object of class `MS_Model`.
+
+## See also
+
+[`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md),
+[`ms_var_fit()`](https://msperlin.github.io/markovswitch/reference/ms_var_fit.md),
+[MS_Model-methods](https://msperlin.github.io/markovswitch/reference/MS_Model-methods.md),
+[MS_MV_Model](https://msperlin.github.io/markovswitch/reference/MS_MV_Model.md),
+[`ms_probs()`](https://msperlin.github.io/markovswitch/reference/ms_probs.md),
+[`ms_transition()`](https://msperlin.github.io/markovswitch/reference/ms_transition.md),
+[`ms_durations()`](https://msperlin.github.io/markovswitch/reference/ms_durations.md),
+[`ms_params()`](https://msperlin.github.io/markovswitch/reference/ms_params.md)

@@ -45,7 +45,7 @@ newdata performs dynamic multi-step forecasting."></head><body>
     <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
     <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul></li>
@@ -80,6 +80,7 @@ probabilities. For MS-VAR models fitted with <code><a href="ms_var_fit.html">ms_
 <span>  <span class="va">object</span>,</span>
 <span>  newdata <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n_ahead <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  tvtp_newdata <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"analytic"</span>, <span class="st">"simulate"</span><span class="op">)</span>,</span>
 <span>  n_sim <span class="op">=</span> <span class="fl">500L</span>,</span>
 <span>  level <span class="op">=</span> <span class="fl">0.95</span></span>
@@ -105,10 +106,18 @@ multi-step forecasting.</p></dd>
 <dd><p>Positive integer forecast horizon (default <code>1L</code>).</p></dd>
 
 
+<dt id="arg-tvtp-newdata">tvtp_newdata<a class="anchor" aria-label="anchor" href="#arg-tvtp-newdata"></a></dt>
+<dd><p>Optional numeric matrix of new TVTP covariates for
+multivariate models fitted with time-varying transition probabilities. If
+omitted for a TVTP model, the last in-sample TVTP covariate row is held
+constant.</p></dd>
+
+
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
 <dd><p>Forecasting method when running dynamic MS-VAR forecasts:
-<code>"analytic"</code> (recursive conditional expectation, default) or <code>"simulate"</code>
-(Monte Carlo simulation with predictive intervals).</p></dd>
+<code>"analytic"</code> (exact Krolzig / Francq-Zakoian companion moment recursion,
+default) or <code>"simulate"</code> (vectorized Monte Carlo simulation with predictive
+intervals).</p></dd>
 
 
 <dt id="arg-n-sim">n_sim<a class="anchor" aria-label="anchor" href="#arg-n-sim"></a></dt>

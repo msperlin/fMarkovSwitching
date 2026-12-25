@@ -51,7 +51,7 @@ ms_var_fit(), omitting newdata performs dynamic multi-step forecasting
     <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
     <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul></li>
@@ -177,54 +177,27 @@ to the final filtered probability row of <code>object@filtProb</code>.</p></dd>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="ms_fit.html">ms_fit</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span>, data <span class="op">=</span> <span class="va">df</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">200</span>, <span class="op">]</span>, switching <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span>, k <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ms_forecast</span><span class="op">(</span><span class="va">fit</span>, newdata <span class="op">=</span> <span class="va">df</span><span class="op">[</span><span class="fl">201</span><span class="op">:</span><span class="fl">205</span>, <span class="op">]</span>, n_ahead <span class="op">=</span> <span class="fl">5</span>,</span></span>
 <span class="r-in"><span>            quantiles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.5</span>, <span class="fl">0.95</span><span class="op">)</span>, var_level <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $condMean</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              [,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.009335865</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.020514629</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  0.001490039</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.005556626</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]  0.017364764</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $condStd</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            [,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.03521054</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.03378292</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.03259370</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 0.03161033</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] 0.03080248</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Forecast (</span><span style="color: #0000BB; font-weight: bold;">&lt;ms_forecast&gt;</span><span style="font-weight: bold;">)</span> <span style="color: #00BBBB;">───────────────────────────────────</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Horizon: <span style="color: #0000BB;">5</span> steps | Equations: <span style="color: #0000BB;">1</span> | Regimes: <span style="color: #0000BB;">2</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $stateProb</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           [,1]      [,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.8379654 0.1620346</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.7430412 0.2569588</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.6676719 0.3323281</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 0.6078291 0.3921709</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] 0.5603143 0.4396857</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Forecast Summary</span> ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $quantiles</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            q0.05         q0.5      q0.95</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.06896227 -0.008438662 0.04799801</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.07857510 -0.019339848 0.03401842</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.05506713  0.002782549 0.05365040</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.06071659 -0.004225364 0.04462836</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.03653238  0.018696544 0.06592937</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  h    Mean    Std     VaR      ES   q0.05    q0.5  q0.95</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1 -0.0093 0.0352 -0.0690 -0.0851 -0.0690 -0.0084 0.0480</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  2 -0.0205 0.0338 -0.0786 -0.0950 -0.0786 -0.0193 0.0340</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  3  0.0015 0.0326 -0.0551 -0.0718 -0.0551  0.0028 0.0537</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  4 -0.0056 0.0316 -0.0607 -0.0777 -0.0607 -0.0042 0.0446</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  5  0.0174 0.0308 -0.0365 -0.0538 -0.0365  0.0187 0.0659</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $VaR</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             [,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.06896227</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.07857510</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.05506713</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.06071659</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.03653238</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Forecasted Regime Probabilities</span> ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $ES</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             [,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.08508360</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.09502323</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.07181531</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.07773249</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.05378033</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         R1     R2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> h=1 0.8380 0.1620</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> h=2 0.7430 0.2570</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> h=3 0.6677 0.3323</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> h=4 0.6078 0.3922</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> h=5 0.5603 0.4397</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

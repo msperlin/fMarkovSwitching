@@ -1,12 +1,15 @@
 # Parametric Bootstrap Likelihood Ratio Test for Regime Switching
 
-Tests the null hypothesis of a single-regime linear regression (`k = 1`)
-against a fitted `k`-regime
-[MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md).
-Because transition probabilities are unidentified under the null (the
-Davies 1987 nuisance-parameter problem), the standard chi-squared
-asymptotic distribution is invalid; this function computes an empirical
-p-value via parametric bootstrap.
+Tests the null hypothesis of `k0` regimes (default `k0 = 1`,
+single-regime regression) against a fitted `k`-regime
+[MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
+(`k0 < k`). Because transition probabilities are unidentified under the
+null (the Davies 1987 nuisance-parameter problem), the standard
+chi-squared asymptotic distribution is invalid; this function computes
+an empirical p-value via parametric bootstrap. Supports `NA` values in
+`dep`, recursive AR simulation for MS-AR models, non-Gaussian
+distributions (`"t"`, `"GED"`, `"sNormal"`, `"st"`, `"sGED"`),
+multi-start refits, and parallel execution on Unix.
 
 ## Usage
 
@@ -14,8 +17,11 @@ p-value via parametric bootstrap.
 ms_lr_test(
   object,
   n_boot = 99L,
+  k0 = 1L,
   seed = NULL,
   optimizer = "EM-BFGS",
+  n_starts = 1L,
+  parallel = FALSE,
   progress = FALSE
 )
 ```
@@ -26,12 +32,16 @@ ms_lr_test(
 
   A fitted
   [MS_Model](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
-  object (currently requires `dist = "Normal"` and stored `dep` /
-  `indep`).
+  object with stored `dep` and `indep`.
 
 - n_boot:
 
   Integer number of bootstrap replications (default `99L`).
+
+- k0:
+
+  Integer number of regimes under the null hypothesis (`1 <= k0 < k`,
+  default `1L`).
 
 - seed:
 
@@ -41,6 +51,16 @@ ms_lr_test(
 
   Optimizer used for bootstrap refits (default `"EM-BFGS"`).
 
+- n_starts:
+
+  Integer number of optimization starting points per bootstrap refit
+  (default `1L`).
+
+- parallel:
+
+  Logical; run bootstrap replications in parallel on Unix? Default
+  `FALSE`.
+
 - progress:
 
   Logical; show a `cli` progress bar? Default `FALSE`.
@@ -48,7 +68,7 @@ ms_lr_test(
 ## Value
 
 An S3 list of class `"ms_lr_test"` containing `statistic`, `ll_null`,
-`ll_alt`, `p_value` (bootstrap), `boot_stats`, `n_boot`, and `k`.
+`ll_alt`, `p_value` (bootstrap), `boot_stats`, `n_boot`, `k0`, and `k`.
 
 ## Examples
 

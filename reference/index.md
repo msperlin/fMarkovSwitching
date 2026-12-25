@@ -16,13 +16,16 @@ backtesting.
 - [`ms_backtest()`](https://msperlin.github.io/markovswitch/reference/ms_backtest.md)
   : Rolling or Expanding-Window Out-of-Sample Backtesting
 
-## Diagnostics & Model Selection
+## Diagnostics, Stability & Model Selection
 
-Model selection grids, regime ordering, Viterbi decoding, PIT
-calibration, and specification tests.
+Model selection grids, stability checks, regime ordering, Viterbi
+decoding, PIT calibration, and specification tests.
 
 - [`ms_select()`](https://msperlin.github.io/markovswitch/reference/ms_select.md)
   : Automated Model Selection Grid for Markov Switching Models
+- [`ms_stability()`](https://msperlin.github.io/markovswitch/reference/ms_stability.md)
+  : Stability and Mean-Square Stationarity Diagnostics for MS-AR /
+  MS-VAR Models
 - [`ms_viterbi()`](https://msperlin.github.io/markovswitch/reference/ms_viterbi.md)
   : Viterbi Decoding of the Most Likely Regime Sequence
 - [`ms_rcm()`](https://msperlin.github.io/markovswitch/reference/ms_rcm.md)
@@ -40,7 +43,7 @@ calibration, and specification tests.
 ## Multivariate & MS-VAR Models
 
 Multivariate Markov switching regressions, autoregressive / VAR
-wrappers, and impulse responses.
+wrappers, impulse responses, and variance decompositions.
 
 - [`ms_fit_mv()`](https://msperlin.github.io/markovswitch/reference/ms_fit_mv.md)
   : Fit a Multivariate Markov Switching Regression Model
@@ -48,6 +51,23 @@ wrappers, and impulse responses.
   : Fit a Markov Switching Autoregressive or VAR Model (MS-AR / MS-VAR)
 - [`ms_irf()`](https://msperlin.github.io/markovswitch/reference/ms_irf.md)
   : Regime-Dependent Impulse Response Functions (MS-VAR / MS-AR)
+- [`ms_fevd()`](https://msperlin.github.io/markovswitch/reference/ms_fevd.md)
+  : Regime-Dependent Forecast Error Variance Decomposition (MS-VAR /
+  MS-AR)
+
+## Accessors
+
+Clean extractors for regime probabilities, transition matrices,
+durations, and structured parameters.
+
+- [`ms_probs()`](https://msperlin.github.io/markovswitch/reference/ms_probs.md)
+  : Extract Regime Probabilities from a Fitted or Filtered Model
+- [`ms_transition()`](https://msperlin.github.io/markovswitch/reference/ms_transition.md)
+  : Extract the Transition Probability Matrix
+- [`ms_durations()`](https://msperlin.github.io/markovswitch/reference/ms_durations.md)
+  : Extract Expected Regime Durations
+- [`ms_params()`](https://msperlin.github.io/markovswitch/reference/ms_params.md)
+  : Extract Structured Parameters from a Fitted Markov Switching Model
 
 ## Simulation
 
@@ -56,10 +76,36 @@ Univariate and multivariate Markov switching process simulation.
 - [`ms_simulate()`](https://msperlin.github.io/markovswitch/reference/ms_simulate.md)
   : Simulate a Markov Switching Regression Process
 
-## S7 Methods
+## Classes
 
-Standard R modeling and tidy generics for fitted and simulated S7
-objects.
+Validated S7 classes representing fitted models, summaries, and
+simulated Markov switching processes.
+
+- [`MS_BaseModel()`](https://msperlin.github.io/markovswitch/reference/MS_BaseModel.md)
+  : Abstract S7 Base Class for Fitted Markov Switching Models
+
+- [`MS_Model()`](https://msperlin.github.io/markovswitch/reference/MS_Model.md)
+  : S7 Class for Fitted Univariate Markov Switching Regression Models
+
+- [`MS_MV_Model()`](https://msperlin.github.io/markovswitch/reference/MS_MV_Model.md)
+  : S7 Class for Multivariate Markov Switching Regression & MS-VAR
+  Models
+
+- [`MS_Simul()`](https://msperlin.github.io/markovswitch/reference/MS_Simul.md)
+  : S7 Class for Simulated Univariate Markov Switching Processes
+
+- [`MS_MV_Simul()`](https://msperlin.github.io/markovswitch/reference/MS_MV_Simul.md)
+  : S7 Class for Simulated Multivariate Markov Switching Processes
+
+- [`MS_Model_Summary()`](https://msperlin.github.io/markovswitch/reference/MS_Model_Summary.md)
+  :
+
+  S7 Class for `MS_Model` and `MS_MV_Model` Summaries
+
+## S7 & S3 Methods
+
+Standard R modeling, tidy, print, and ggplot2::autoplot generics for
+fitted, simulated, forecast, and diagnostic objects.
 
 - [`MS_Model-methods`](https://msperlin.github.io/markovswitch/reference/MS_Model-methods.md)
   :
@@ -75,6 +121,13 @@ objects.
   :
 
   Methods for `MS_MV_Model` and `MS_MV_Simul` Objects
+
+- [`print(`*`<ms_forecast>`*`)`](https://msperlin.github.io/markovswitch/reference/ms_diagnostics-methods.md)
+  [`autoplot(`*`<ms_forecast>`*`)`](https://msperlin.github.io/markovswitch/reference/ms_diagnostics-methods.md)
+  [`autoplot(`*`<ms_pit>`*`)`](https://msperlin.github.io/markovswitch/reference/ms_diagnostics-methods.md)
+  [`autoplot(`*`<ms_filter>`*`)`](https://msperlin.github.io/markovswitch/reference/ms_diagnostics-methods.md)
+  [`autoplot(`*`<ms_select>`*`)`](https://msperlin.github.io/markovswitch/reference/ms_diagnostics-methods.md)
+  : Print and Plot Methods for Forecast and Diagnostic Objects
 
 ## Datasets
 

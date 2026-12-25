@@ -1,8 +1,8 @@
 # Reorder Regimes of a Fitted Markov Switching Model
 
 Permutes regime labels consistently across all probabilities,
-coefficients, standard errors, and expected durations to resolve label
-switching.
+coefficients, standard errors, parameter vectors, covariance matrices,
+TVTP logits, and expected durations to resolve label switching.
 
 ## Usage
 

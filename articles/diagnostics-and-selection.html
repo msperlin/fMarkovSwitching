@@ -51,7 +51,7 @@
     <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
     <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul>
@@ -102,6 +102,10 @@ vs. marginal smoothed probabilities</li>
 (<code><a href="../reference/ms_pit.html">ms_pit()</a></code>)</li>
 <li>Residual and Hamilton (1996) score-based specification tests
 (<code><a href="../reference/ms_spec_tests.html">ms_spec_tests()</a></code>)</li>
+<li>Regime-wise and global mean-square stationarity diagnostics
+(<code><a href="../reference/ms_stability.html">ms_stability()</a></code>)</li>
+<li>Regime-dependent Impulse Response Functions (<code><a href="../reference/ms_irf.html">ms_irf()</a></code>)
+and Variance Decompositions (<code><a href="../reference/ms_fevd.html">ms_fevd()</a></code>)</li>
 </ol>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/markovswitch/">markovswitch</a></span><span class="op">)</span></span></code></pre></div>
@@ -246,9 +250,102 @@ effects, and Markov transition misspecification:</p>
 <span><span class="co">#&gt;                                           test statistic df p_value</span></span>
 <span><span class="co">#&gt;                   Ljung-Box (Residuals, lag 4)    4.5480  4  0.3369</span></span>
 <span><span class="co">#&gt;           Ljung-Box (Squared Residuals, lag 4)    3.3758  4  0.4970</span></span>
-<span><span class="co">#&gt;           Hamilton LM (Autocorrelation, lag 4)    3.5717  4  0.4671</span></span>
-<span><span class="co">#&gt;                      Hamilton LM (ARCH, lag 4)    3.1985  4  0.5252</span></span>
-<span><span class="co">#&gt;  Markov Property LM (Regime Innovation, lag 4)    1.5392  4  0.8197</span></span></code></pre></div>
+<span><span class="co">#&gt;           Hamilton LM (Autocorrelation, lag 4)    4.2454  4  0.3738</span></span>
+<span><span class="co">#&gt;                      Hamilton LM (ARCH, lag 4)    4.8225  4  0.3060</span></span>
+<span><span class="co">#&gt;  Markov Property LM (Regime Innovation, lag 4)    1.7259  4  0.7860</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="stability-mean-square-stationarity-ms_stability">6. Stability &amp; Mean-Square Stationarity
+(<code>ms_stability()</code>)<a class="anchor" aria-label="anchor" href="#stability-mean-square-stationarity-ms_stability"></a>
+</h2>
+<p>For autoregressive (<code>MS-AR</code> and <code>MS-VAR</code>)
+models, <code><a href="../reference/ms_stability.html">ms_stability()</a></code> checks both <strong>within-regime
+stationarity</strong> (<span class="math inline">\(\max
+|\lambda(\mathbf{F}_j)| &lt; 1\)</span> for every regime <span class="math inline">\(j\)</span>) and <strong>global Mean-Square
+Stability (MSS)</strong> via the spectral radius of the coupled
+second-moment operator <span class="math inline">\(\rho(\mathbf{\Psi})
+&lt; 1\)</span> (Francq &amp; Zakoian, 2001):</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">us_macro</span><span class="op">)</span></span>
+<span><span class="va">Y_us</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span>
+<span>  gdp_growth <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">us_macro</span><span class="op">$</span><span class="va">gdp</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  d_unrate   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">us_macro</span><span class="op">$</span><span class="va">unrate</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2025</span><span class="op">)</span></span>
+<span><span class="va">fit_var</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_var_fit.html">ms_var_fit</a></span><span class="op">(</span><span class="va">Y_us</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">120</span>, <span class="op">]</span>, n_lag <span class="op">=</span> <span class="fl">1</span>, k <span class="op">=</span> <span class="fl">2</span>, diag_cov <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">stab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_stability.html">ms_stability</a></span><span class="op">(</span><span class="va">fit_var</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">stab</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Stability &amp; Mean-Square Stationarity (</span><span style="color: #0000BB; font-weight: bold;">&lt;ms_stability&gt;</span><span style="font-weight: bold;">)</span> <span style="color: #00BBBB;">──────</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> System: nEq = <span style="color: #0000BB;">2</span>, lags = <span style="color: #0000BB;">1</span>, regimes = <span style="color: #0000BB;">2</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Global Mean-Square Stability (MSS): rho(Psi) = <span style="color: #0000BB;">0.161</span> -&gt; <span style="font-weight: bold;">STABLE (&lt; 1)</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Within-Regime Companion Spectral Radii</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 1: max|lambda(F_1)| = <span style="color: #0000BB;">0.3214</span> (stable)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 2: max|lambda(F_2)| = <span style="color: #0000BB;">0.5941</span> (stable)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="impulse-responses-variance-decompositions-ms_irf-ms_fevd">7. Impulse Responses &amp; Variance Decompositions
+(<code>ms_irf()</code> &amp; <code>ms_fevd()</code>)<a class="anchor" aria-label="anchor" href="#impulse-responses-variance-decompositions-ms_irf-ms_fevd"></a>
+</h2>
+<p><code><a href="../reference/ms_irf.html">ms_irf()</a></code> computes both within-regime IRFs (Ehrmann,
+Ellison &amp; Valla, 2003) and state-switching Generalized IRFs
+(<code>type = "generalized"</code>), supporting either lower-triangular
+Cholesky (<code>identification = "cholesky"</code>) or order-invariant
+Pesaran &amp; Shin (1998) generalized shock identification
+(<code>identification = "generalized"</code>). <code><a href="../reference/ms_fevd.html">ms_fevd()</a></code>
+computes the corresponding Forecast Error Variance Decompositions:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">irf_chol</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_irf.html">ms_irf</a></span><span class="op">(</span><span class="va">fit_var</span>, n_ahead <span class="op">=</span> <span class="fl">8</span>, identification <span class="op">=</span> <span class="st">"cholesky"</span><span class="op">)</span></span>
+<span><span class="va">irf_gen</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_irf.html">ms_irf</a></span><span class="op">(</span><span class="va">fit_var</span>, n_ahead <span class="op">=</span> <span class="fl">8</span>, identification <span class="op">=</span> <span class="st">"generalized"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">irf_gen</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Regime-Dependent Impulse Response Functions (</span><span style="color: #0000BB; font-weight: bold;">&lt;ms_irf&gt;</span><span style="font-weight: bold;">)</span> <span style="color: #00BBBB;">──────────────────────</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Type: <span style="color: #0000BB;">"regime"</span> | Identification: <span style="color: #0000BB;">"generalized"</span> | Orthogonalized: <span style="color: #0000BB;">TRUE</span> |</span></span>
+<span><span class="co">#&gt;   Horizon: <span style="color: #0000BB;">8</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regimes: <span style="color: #0000BB;">2</span> | Equations: <span style="color: #0000BB;">"gdp_growth, d_unrate"</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Impact Responses (h = 0)</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Regime 1</span>:</span></span>
+<span><span class="co">#&gt;             impulse</span></span>
+<span><span class="co">#&gt; response     gdp_growth d_unrate</span></span>
+<span><span class="co">#&gt;   gdp_growth     1.0562  -0.6037</span></span>
+<span><span class="co">#&gt;   d_unrate      -0.1814   0.3174</span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Regime 2</span>:</span></span>
+<span><span class="co">#&gt;             impulse</span></span>
+<span><span class="co">#&gt; response     gdp_growth d_unrate</span></span>
+<span><span class="co">#&gt;   gdp_growth     0.8336  -0.8302</span></span>
+<span><span class="co">#&gt;   d_unrate      -0.5068   0.5088</span></span>
+<span></span>
+<span><span class="va">fevd_chol</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_fevd.html">ms_fevd</a></span><span class="op">(</span><span class="va">fit_var</span>, n_ahead <span class="op">=</span> <span class="fl">8</span>, identification <span class="op">=</span> <span class="st">"cholesky"</span><span class="op">)</span></span>
+<span><span class="va">fevd_gen</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_fevd.html">ms_fevd</a></span><span class="op">(</span><span class="va">fit_var</span>, n_ahead <span class="op">=</span> <span class="fl">8</span>, identification <span class="op">=</span> <span class="st">"generalized"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fevd_gen</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Regime-Dependent Forecast Error Variance Decomposition (</span><span style="color: #0000BB; font-weight: bold;">&lt;ms_fevd&gt;</span><span style="font-weight: bold;">)</span> <span style="color: #00BBBB;">──────────</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Identification: <span style="color: #0000BB;">"generalized"</span> | Max Horizon: <span style="color: #0000BB;">8</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regimes: <span style="color: #0000BB;">2</span> | Equations: <span style="color: #0000BB;">"gdp_growth, d_unrate"</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Variance Shares at Horizon h = 8 (Rows = Response, Cols = Shock)</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Regime 1</span>:</span></span>
+<span><span class="co">#&gt;             shock</span></span>
+<span><span class="co">#&gt; response     gdp_growth d_unrate</span></span>
+<span><span class="co">#&gt;   gdp_growth     0.7503   0.2497</span></span>
+<span><span class="co">#&gt;   d_unrate       0.3746   0.6254</span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Regime 2</span>:</span></span>
+<span><span class="co">#&gt;             shock</span></span>
+<span><span class="co">#&gt; response     gdp_growth d_unrate</span></span>
+<span><span class="co">#&gt;   gdp_growth     0.5024   0.4976</span></span>
+<span><span class="co">#&gt;   d_unrate       0.5003   0.4997</span></span>
+<span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">irf_gen</span><span class="op">)</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fevd_gen</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p><img src="diagnostics-and-selection_files/figure-html/irf-fevd-1.png" class="r-plt" alt="" width="672"></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

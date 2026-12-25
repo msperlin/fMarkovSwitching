@@ -19,6 +19,7 @@ ms_irf(
   n_ahead = 12L,
   ortho = TRUE,
   type = c("regime", "generalized"),
+  identification = c("cholesky", "generalized"),
   n_boot = 0L,
   ci = 0.95,
   n_sim = 500L,
@@ -43,14 +44,21 @@ ms_irf(
 
 - ortho:
 
-  Logical; if `TRUE` (default), apply lower-triangular Cholesky
-  orthogonalization (1-standard-deviation structural shocks). If
+  Logical; if `TRUE` (default), apply shock orthogonalization / scaling
+  according to `identification` (1-standard-deviation shocks). If
   `FALSE`, compute responses to 1-unit reduced-form shocks.
 
 - type:
 
   Character: `"regime"` (default, conditional on staying in regime `j`)
   or `"generalized"` (Monte Carlo state-switching GIRF).
+
+- identification:
+
+  Character: `"cholesky"` (default, lower-triangular Cholesky
+  orthogonalization) or `"generalized"` (Pesaran & Shin 1998
+  order-invariant generalized impulse responses). Only used when
+  `ortho = TRUE`.
 
 - n_boot:
 
@@ -83,7 +91,7 @@ An S3 list of class `"ms_irf"` containing:
 
 - `horizons`: integer vector `0:n_ahead`.
 
-- `type`, `ortho`, `ci`, `n_boot`, `eq_names`, `k`.
+- `type`, `ortho`, `identification`, `ci`, `n_boot`, `eq_names`, `k`.
 
 ## Examples
 
@@ -98,7 +106,8 @@ irf <- ms_irf(fit, n_ahead = 8, ortho = TRUE)
 print(irf)
 #> 
 #> ── Regime-Dependent Impulse Response Functions (<ms_irf>) ──────────────────────
-#> • Type: "regime" | Orthogonalized: TRUE | Horizon: 8
+#> • Type: "regime" | Identification: "cholesky" | Orthogonalized: TRUE | Horizon:
+#>   8
 #> • Regimes: 2 | Equations: "gdp_growth, du"
 #> 
 #> ── Impact Responses (h = 0) ──
@@ -111,6 +120,6 @@ print(irf)
 #> Regime 2:
 #>             impulse
 #> response     gdp_growth    du
-#>   gdp_growth     0.8331 0.000
-#>   du            -0.5064 0.046
+#>   gdp_growth     0.8336 0.000
+#>   du            -0.5068 0.046
 ```

@@ -51,7 +51,7 @@
     <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
     <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul>
@@ -100,6 +100,10 @@ Score and CRPS (<code><a href="../reference/ms_score.html">ms_score()</a></code>
 <li>Preserve <strong>date/time indices</strong> and plot
 <strong>NBER-style shaded regime bands</strong>
 </li>
+<li>Run <strong>rolling/expanding VaR &amp; Expected Shortfall
+backtests</strong> (<code><a href="../reference/ms_backtest.html">ms_backtest()</a></code>) and visualize forecasts,
+PITs, and filters with <code>autoplot()</code>
+</li>
 </ol>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://msperlin.github.io/markovswitch/">markovswitch</a></span><span class="op">)</span></span></code></pre></div>
@@ -132,11 +136,40 @@ probability of Regime 2 exceeds the threshold (default
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_sp</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Regression Summary</span> <span style="color: #00BBBB;">─────────────────────────────────────────</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">300</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"Normal"</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">6</span> | Log-Likelihood: <span style="color: #0000BB;">-817.9927</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> AIC: <span style="color: #0000BB;">1647.9855</span> | BIC: <span style="color: #0000BB;">1670.2082</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 56.59, R2 = 10.98 periods</span></span>
+<span><span class="co">#&gt; Call: `ms_fit(formula = ret ~ 1, data = train_df, switching = ~1, k = 2, dist =</span></span>
+<span><span class="co">#&gt; "Normal", sort_regimes = "sigma")`</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>, optimizer = <span style="color: #0000BB;">"BFGS"</span>, SE = <span style="color: #0000BB;">"hessian"</span>)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">300</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"Normal"</span> | Parameters: <span style="color: #0000BB;">6</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Log-Likelihood: <span style="color: #0000BB;">-817.9927</span> | AIC: <span style="color: #0000BB;">1647.9855</span> | BIC: <span style="color: #0000BB;">1670.2082</span> | RCM: 18.42</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Non-Switching Parameters</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> No non-switching parameters in this model.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Switching Parameters</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Regime 1</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Sigma: 3.2522 (SE = 0.1655)</span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Regime 2</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Sigma: 5.9309 (SE = 0.8216)</span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">(Intercept) (col 1)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 1: 0.8837 (SE = 0.2283, p = 0.000)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 2: -1.7611 (SE = 1.0974, p = 0.110)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Transition Probabilities Matrix</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;       From R1 From R2</span></span>
+<span><span class="co">#&gt; To R1  0.9823  0.0911</span></span>
+<span><span class="co">#&gt; To R2  0.0177  0.9089</span></span>
+<span><span class="co">#&gt; <span style="font-style: italic;">Standard errors of P:</span></span></span>
+<span><span class="co">#&gt;       From R1 From R2</span></span>
+<span><span class="co">#&gt; To R1  0.0125  0.0637</span></span>
+<span><span class="co">#&gt; To R2  0.0125  0.0637</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Expected Regime Durations</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 1: 56.59 periods</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Regime 2: 10.98 periods</span></span>
 <span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fit_sp</span>, type <span class="op">=</span> <span class="st">"regimes"</span>, regime <span class="op">=</span> <span class="fl">2</span>, threshold <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
@@ -270,6 +303,77 @@ RMSE and MAE:</p>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Mean Log Predictive Score: <span style="color: #0000BB;">-2.9466</span> (higher is better)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Mean CRPS: <span style="color: #0000BB;">2.5001</span> (lower is better)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Point Accuracy: RMSE = <span style="color: #0000BB;">4.4311</span> | MAE = <span style="color: #0000BB;">3.5872</span></span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="expanding-window-var-expected-shortfall-backtesting-ms_backtest">6. Expanding-Window VaR &amp; Expected Shortfall Backtesting
+(<code>ms_backtest()</code>)<a class="anchor" aria-label="anchor" href="#expanding-window-var-expected-shortfall-backtesting-ms_backtest"></a>
+</h2>
+<p><code><a href="../reference/ms_backtest.html">ms_backtest()</a></code> automates recursive expanding- or
+rolling-window out-of-sample evaluation. Between refits
+(<code>refit_every</code>), it updates regime probabilities in real time
+via <code><a href="../reference/ms_filter.html">ms_filter()</a></code> and computes 1-step-ahead forecasts, VaR,
+Expected Shortfall (ES), Kupiec (1995) and Christoffersen (1998) VaR
+tests, <strong>ES exceedance residual tests</strong>, and
+Diebold–Mariano / Amisano–Giacomini comparisons against a single-regime
+(<code>k = 1</code>) benchmark:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_backtest.html">ms_backtest</a></span><span class="op">(</span></span>
+<span>  <span class="va">ret</span> <span class="op">~</span> <span class="fl">1</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">sp500_monthly</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">140</span>, <span class="op">]</span>,</span>
+<span>  k <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  window_type <span class="op">=</span> <span class="st">"expanding"</span>,</span>
+<span>  init_window <span class="op">=</span> <span class="fl">90</span>,</span>
+<span>  refit_every <span class="op">=</span> <span class="fl">15</span>,</span>
+<span>  var_level <span class="op">=</span> <span class="fl">0.05</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">bt</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Markov Switching Out-of-Sample Backtest (</span><span style="color: #0000BB; font-weight: bold;">&lt;ms_backtest&gt;</span><span style="font-weight: bold;">)</span> <span style="color: #00BBBB;">─────────────────────</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Window: <span style="color: #0000BB;">"expanding"</span> (init = <span style="color: #0000BB;">90</span>, refit every <span style="color: #0000BB;">15</span>) | OOS obs: <span style="color: #0000BB;">50</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Model: k = <span style="color: #0000BB;">2</span>, dist = <span style="color: #0000BB;">"Normal"</span> | VaR level: <span style="color: #0000BB;">"5.0%"</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Forecast Accuracy &amp; Density Scoring</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> RMSE: <span style="color: #0000BB;">3.2618</span> | MAE: <span style="color: #0000BB;">2.5483</span> | Mean Log Score: <span style="color: #0000BB;">-2.6051</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Value-at-Risk &amp; Expected Shortfall Calibration Tests</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Violations: <span style="color: #0000BB;">4</span> / <span style="color: #0000BB;">50</span> (8.00% vs expected 5.00%)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Kupiec POF (UC): LR = <span style="color: #0000BB;">0.808</span>, p = <span style="color: #0000BB;">0.3687</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Christoffersen Indep.: LR = <span style="color: #0000BB;">1.709</span>, p = <span style="color: #0000BB;">0.1911</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Christoffersen CC: LR = <span style="color: #0000BB;">2.517</span>, p = <span style="color: #0000BB;">0.2841</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> McNeil-Frey ES: t = <span style="color: #0000BB;">-0.686</span>, p = <span style="color: #0000BB;">0.5422</span> (mean exc. resid = <span style="color: #0000BB;">-0.0703</span>)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Acerbi-Szekely Z2: Z2 = <span style="color: #0000BB;">2.6651</span> (0 = well-calibrated)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Comparison vs. Single-Regime (k = 1, Normal) Benchmark</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Benchmark RMSE: <span style="color: #0000BB;">3.2539</span> (ratio = <span style="color: #0000BB;">1.0024</span>) | Mean Log Score: <span style="color: #0000BB;">-2.6053</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Diebold-Mariano (MSE, HAC/HLN): t = <span style="color: #0000BB;">0.359</span>, p = <span style="color: #0000BB;">0.7208</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Amisano-Giacomini (LogS, HAC/HLN): t = <span style="color: #0000BB;">0.018</span>, p = <span style="color: #0000BB;">0.9854</span> (diff = <span style="color: #0000BB;">2e-04</span>)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="ggplot2autoplot-methods-for-forecasts-pits-filters">7. <code>ggplot2::autoplot()</code> Methods for Forecasts, PITs
+&amp; Filters<a class="anchor" aria-label="anchor" href="#ggplot2autoplot-methods-for-forecasts-pits-filters"></a>
+</h2>
+<p>In addition to <code>autoplot(fit)</code> for fitted models,
+<code>markovswitch</code> provides dedicated
+<code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">ggplot2::autoplot()</a></code> methods for <code>ms_forecast</code>,
+<code>ms_pit</code>, <code>ms_filter</code>, <code>ms_backtest</code>,
+<code>ms_select</code>, <code>ms_irf</code>, and <code>ms_fevd</code>
+objects:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="co"># Forecast fan chart (mean, quantiles, VaR, ES)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fc_risk</span>, type <span class="op">=</span> <span class="st">"forecast"</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span>  <span class="co"># 1-step-ahead PIT calibration histogram with uniform confidence band</span></span>
+<span>  <span class="va">pit_sp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_pit.html">ms_pit</a></span><span class="op">(</span><span class="va">fit_sp</span>, lags <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">pit_sp</span>, bins <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span>  <span class="co"># Out-of-sample filtered regime shading on test data</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">oos</span>, type <span class="op">=</span> <span class="st">"regimes"</span>, regime <span class="op">=</span> <span class="fl">2</span>, threshold <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p><img src="filtering-risk-and-visualization_files/figure-html/autoplot-gallery-1.png" class="r-plt" alt="" width="672"><img src="filtering-risk-and-visualization_files/figure-html/autoplot-gallery-2.png" class="r-plt" alt="" width="672"><img src="filtering-risk-and-visualization_files/figure-html/autoplot-gallery-3.png" class="r-plt" alt="" width="672"></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

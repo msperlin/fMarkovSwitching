@@ -33,39 +33,14 @@ fit_norm <- ms_fit(
 print(fit_norm)
 #> 
 #> ── Markov Switching Regression Model (<MS_Model>) ──────────────────────────────
-#> ✔ Optimization converged (code 0, optimizer = "BFGS")
+#> Call: `ms_fit(formula = y ~ x1 + x2, data = df[1:idx, ], switching = ~1, k = 2,
+#> dist = "Normal")`
+#> ✔ Converged (code 0, optimizer = "BFGS")
 #> • Observations: 200 | Regimes: 2 | Distribution: "Normal" | Parameters: 8
 #> • Log-Likelihood: 448.2331 | AIC: -880.4662 | BIC: -854.0797 | RCM: 46.74
-#> 
-#> ── Non-Switching Parameters ──
-#> 
-#> • x1 (col 2): 0.4392 (SE = 0.0615, p = 0.000)
-#> • x2 (col 3): 0.0235 (SE = 0.0767, p = 0.759)
-#> 
-#> ── Switching Parameters ──
-#> 
-#> Regime 1
-#> • Sigma: 0.0375 (SE = 0.0045)
-#> Regime 2
-#> • Sigma: 0.0183 (SE = 0.0018)
-#> (Intercept) (col 1)
-#> • Regime 1: -0.0047 (SE = 0.0050, p = 0.352)
-#> • Regime 2: 0.0029 (SE = 0.0020, p = 0.154)
-#> 
-#> ── Transition Probabilities Matrix ──
-#> 
-#>       From R1 From R2
-#> To R1  0.8717  0.0777
-#> To R2  0.1283  0.9223
-#> Standard errors of P:
-#>       From R1 From R2
-#> To R1  0.0839  0.0422
-#> To R2  0.0839  0.0422
-#> 
-#> ── Expected Regime Durations ──
-#> 
-#> • Regime 1: 7.79 periods
-#> • Regime 2: 12.87 periods
+#> • Expected regime durations: R1 = 7.79, R2 = 12.87 periods
+#> Use `summary()` for parameter estimates, standard errors, and transition
+#> matrix.
 plot(fit_norm)
 ```
 
@@ -90,11 +65,43 @@ fit_t <- ms_fit(
 summary(fit_t)
 #> 
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
-#> ✔ Optimization converged (code 0)
-#> • Observations: 200 | Regimes: 2 | Distribution: "t"
-#> • Parameters: 10 | Log-Likelihood: 448.2902
-#> • AIC: -876.5804 | BIC: -843.5972
-#> • Expected regime durations: R1 = 8.23, R2 = 12.75 periods
+#> Call: `ms_fit(formula = y ~ x1 + x2, data = df[1:idx, ], switching = ~1, k = 2,
+#> dist = "t")`
+#> ✔ Optimization converged (code 0, optimizer = "BFGS", SE = "hessian")
+#> • Observations: 200 | Regimes: 2 | Distribution: "t" | Parameters: 10
+#> • Log-Likelihood: 448.2902 | AIC: -876.5804 | BIC: -843.5972 | RCM: 47.95
+#> 
+#> ── Non-Switching Parameters ──
+#> 
+#> • x1 (col 2): 0.4422 (SE = 0.0616, p = 0.000)
+#> • x2 (col 3): 0.0221 (SE = 0.0765, p = 0.773)
+#> 
+#> ── Switching Parameters ──
+#> 
+#> Regime 1
+#> • Sigma: 0.0355 (SE = 0.0067)
+#> • Degrees of freedom (v): 24.3548 (SE = 66.1104)
+#> Regime 2
+#> • Sigma: 0.0182 (SE = 0.0018)
+#> • Degrees of freedom (v): 14914.9252 (SE = 1113166.0824)
+#> (Intercept) (col 1)
+#> • Regime 1: -0.0054 (SE = 0.0054, p = 0.311)
+#> • Regime 2: 0.0030 (SE = 0.0021, p = 0.143)
+#> 
+#> ── Transition Probabilities Matrix ──
+#> 
+#>       From R1 From R2
+#> To R1  0.8784  0.0784
+#> To R2  0.1216  0.9216
+#> Standard errors of P:
+#>       From R1 From R2
+#> To R1  0.0826  0.0431
+#> To R2  0.0826  0.0431
+#> 
+#> ── Expected Regime Durations ──
+#> 
+#> • Regime 1: 8.23 periods
+#> • Regime 2: 12.75 periods
 
 data.frame(
   model = c("Normal", "Student-t"),
@@ -117,17 +124,19 @@ deviation:
 
 fc_1 <- ms_forecast(fit_norm, newdata = df[idx + 1, , drop = FALSE], n_ahead = 1)
 fc_1
-#> $condMean
-#>              [,1]
-#> [1,] -0.009335865
 #> 
-#> $condStd
-#>            [,1]
-#> [1,] 0.03521054
+#> ── Markov Switching Forecast (<ms_forecast>) ───────────────────────────────────
+#> • Horizon: 1 step | Equations: 1 | Regimes: 2
 #> 
-#> $stateProb
-#>           [,1]      [,2]
-#> [1,] 0.8379654 0.1620346
+#> ── Forecast Summary ──
+#> 
+#>  h    Mean    Std
+#>  1 -0.0093 0.0352
+#> 
+#> ── Forecasted Regime Probabilities ──
+#> 
+#>        R1    R2
+#> h=1 0.838 0.162
 ```
 
 We can also forecast multiple horizons ahead using future covariate
@@ -137,27 +146,25 @@ rows:
 
 fc_5 <- predict(fit_norm, newdata = df[(idx + 1):(idx + 5), ], n_ahead = 5)
 fc_5
-#> $condMean
-#>              [,1]
-#> [1,] -0.009335865
-#> [2,] -0.020514629
-#> [3,]  0.001490039
-#> [4,] -0.005556626
-#> [5,]  0.017364764
 #> 
-#> $condStd
-#>            [,1]
-#> [1,] 0.03521054
-#> [2,] 0.03378292
-#> [3,] 0.03259370
-#> [4,] 0.03161033
-#> [5,] 0.03080248
+#> ── Markov Switching Forecast (<ms_forecast>) ───────────────────────────────────
+#> • Horizon: 5 steps | Equations: 1 | Regimes: 2
 #> 
-#> $stateProb
-#>           [,1]      [,2]
-#> [1,] 0.8379654 0.1620346
-#> [2,] 0.7430412 0.2569588
-#> [3,] 0.6676719 0.3323281
-#> [4,] 0.6078291 0.3921709
-#> [5,] 0.5603143 0.4396857
+#> ── Forecast Summary ──
+#> 
+#>  h    Mean    Std
+#>  1 -0.0093 0.0352
+#>  2 -0.0205 0.0338
+#>  3  0.0015 0.0326
+#>  4 -0.0056 0.0316
+#>  5  0.0174 0.0308
+#> 
+#> ── Forecasted Regime Probabilities ──
+#> 
+#>         R1     R2
+#> h=1 0.8380 0.1620
+#> h=2 0.7430 0.2570
+#> h=3 0.6677 0.3323
+#> h=4 0.6078 0.3922
+#> h=5 0.5603 0.4397
 ```

@@ -51,7 +51,7 @@ against a single-regime (k = 1) Normal benchmark."></head><body>
     <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
     <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul></li>
@@ -202,20 +202,22 @@ Diebold-Mariano and Amisano-Giacomini tests.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Forecast Accuracy &amp; Density Scoring</span> ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> RMSE: <span style="color: #0000BB;">3.4532</span> | MAE: <span style="color: #0000BB;">2.6396</span> | Mean Log Score: <span style="color: #0000BB;">-2.6549</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> RMSE: <span style="color: #0000BB;">3.4484</span> | MAE: <span style="color: #0000BB;">2.6233</span> | Mean Log Score: <span style="color: #0000BB;">-2.6578</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Value-at-Risk Calibration Tests</span> ──</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Value-at-Risk &amp; Expected Shortfall Calibration Tests</span> ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Violations: <span style="color: #0000BB;">4</span> / <span style="color: #0000BB;">30</span> (13.33% vs expected 5.00%)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Kupiec POF (UC): LR = <span style="color: #0000BB;">3.073</span>, p = <span style="color: #0000BB;">0.0796</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Christoffersen Indep.: LR = <span style="color: #0000BB;">1.37</span>, p = <span style="color: #0000BB;">0.2419</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Christoffersen CC: LR = <span style="color: #0000BB;">4.442</span>, p = <span style="color: #0000BB;">0.1085</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Violations: <span style="color: #0000BB;">3</span> / <span style="color: #0000BB;">30</span> (10.00% vs expected 5.00%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Kupiec POF (UC): LR = <span style="color: #0000BB;">1.239</span>, p = <span style="color: #0000BB;">0.2656</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Christoffersen Indep.: LR = <span style="color: #0000BB;">3.229</span>, p = <span style="color: #0000BB;">0.0724</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Christoffersen CC: LR = <span style="color: #0000BB;">4.468</span>, p = <span style="color: #0000BB;">0.1071</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> McNeil-Frey ES: t = <span style="color: #0000BB;">-1.04</span>, p = <span style="color: #0000BB;">0.4075</span> (mean exc. resid = <span style="color: #0000BB;">-0.1263</span>)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Acerbi-Szekely Z2: Z2 = <span style="color: #0000BB;">3.1435</span> (0 = well-calibrated)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Comparison vs. Single-Regime (k = 1) Benchmark</span> ──</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Comparison vs. Single-Regime (k = 1, Normal) Benchmark</span> ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Benchmark RMSE: <span style="color: #0000BB;">3.458</span> (ratio = <span style="color: #0000BB;">0.9986</span>) | Mean Log Score: <span style="color: #0000BB;">-2.6646</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Diebold-Mariano (MSE): z = <span style="color: #0000BB;">-0.209</span>, p = <span style="color: #0000BB;">0.8347</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Amisano-Giacomini (LogS): z = <span style="color: #0000BB;">0.908</span>, p = <span style="color: #0000BB;">0.3639</span> (diff = <span style="color: #0000BB;">0.0097</span>)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Benchmark RMSE: <span style="color: #0000BB;">3.458</span> (ratio = <span style="color: #0000BB;">0.9972</span>) | Mean Log Score: <span style="color: #0000BB;">-2.6646</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Diebold-Mariano (MSE, HAC/HLN): t = <span style="color: #0000BB;">-0.436</span>, p = <span style="color: #0000BB;">0.6663</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Amisano-Giacomini (LogS, HAC/HLN): t = <span style="color: #0000BB;">0.642</span>, p = <span style="color: #0000BB;">0.5261</span> (diff = <span style="color: #0000BB;">0.0068</span>)</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

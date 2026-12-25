@@ -46,7 +46,7 @@ print(spec)
 #>                                           test statistic df p_value
 #>                   Ljung-Box (Residuals, lag 4)   10.0024  4  0.0404
 #>           Ljung-Box (Squared Residuals, lag 4)    2.6018  4  0.6265
-#>           Hamilton LM (Autocorrelation, lag 4)    9.9659  4  0.0410
-#>                      Hamilton LM (ARCH, lag 4)    7.9899  4  0.0920
-#>  Markov Property LM (Regime Innovation, lag 4)    5.7507  4  0.2186
+#>           Hamilton LM (Autocorrelation, lag 4)   15.6298  4  0.0036
+#>                      Hamilton LM (ARCH, lag 4)   13.3587  4  0.0096
+#>  Markov Property LM (Regime Innovation, lag 4)    7.1959  4  0.1259
 ```

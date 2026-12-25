@@ -21,6 +21,8 @@ ms_var_fit(
   type = c("MSI", "MSM"),
   switching = "all",
   switching_sigma = TRUE,
+  switching_dist = TRUE,
+  const_coeff = NULL,
   diag_cov = FALSE,
   dist = c("Normal", "t", "GED", "sNormal", "st", "sGED"),
   tvtp_indep = NULL,
@@ -76,6 +78,19 @@ ms_var_fit(
   Logical; for univariate MS-AR, should error variance switch across
   regimes? Default `TRUE`.
 
+- switching_dist:
+
+  Logical; for univariate MS-AR with `"t"`, `"GED"`, `"st"`, or `"sGED"`
+  errors, should the tail/shape (and skewness) parameters switch across
+  regimes? Default `TRUE`.
+
+- const_coeff:
+
+  Optional named list of fixed parameter constraints (`indep_nS`,
+  `indep_S`, `sigma`, `v`, `K`, `skew`, `P`) for univariate MS-AR
+  models, where `NA` entries are estimated and numeric entries are held
+  fixed.
+
 - diag_cov:
 
   Logical; for MS-VAR (`nEq >= 2`), estimate diagonal (`TRUE`) or full
@@ -124,7 +139,8 @@ ms_var_fit(
 
 - parallel:
 
-  Logical; parallelize multi-start optimization on Unix?
+  Logical; parallelize multi-start optimization on Unix (capped at 2
+  cores per CRAN policy)? Default `FALSE`.
 
 - progress:
 
@@ -142,6 +158,14 @@ An
 [MS_MV_Model](https://msperlin.github.io/markovswitch/reference/MS_MV_Model.md)
 (when `dep` is multivariate).
 
+## See also
+
+[`ms_fit()`](https://msperlin.github.io/markovswitch/reference/ms_fit.md),
+[`ms_fit_mv()`](https://msperlin.github.io/markovswitch/reference/ms_fit_mv.md),
+[`ms_forecast()`](https://msperlin.github.io/markovswitch/reference/ms_forecast.md),
+[`ms_irf()`](https://msperlin.github.io/markovswitch/reference/ms_irf.md),
+[`ms_filter()`](https://msperlin.github.io/markovswitch/reference/ms_filter.md)
+
 ## Examples
 
 ``` r
@@ -151,9 +175,40 @@ fit_ar <- ms_var_fit(gnp_growth, n_lag = 1, k = 2, intercept = TRUE)
 summary(fit_ar)
 #> 
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
-#> ✔ Optimization converged (code 0)
-#> • Observations: 134 | Regimes: 2 | Distribution: "Normal"
-#> • Parameters: 8 | Log-Likelihood: 429.719
-#> • AIC: -843.4379 | BIC: -820.2552
-#> • Expected regime durations: R1 = 4.13, R2 = 6.02 periods
+#> Call: `ms_var_fit(dep = gnp_growth, n_lag = 1, k = 2, intercept = TRUE)`
+#> ✔ Optimization converged (code 0, optimizer = "BFGS", SE = "hessian")
+#> • Observations: 134 | Regimes: 2 | Distribution: "Normal" | Parameters: 8
+#> • Log-Likelihood: 429.719 | AIC: -843.4379 | BIC: -820.2552 | RCM: 60.27
+#> 
+#> ── Non-Switching Parameters ──
+#> 
+#> ℹ No non-switching parameters in this model.
+#> 
+#> ── Switching Parameters ──
+#> 
+#> Regime 1
+#> • Sigma: 0.0106 (SE = 0.0019)
+#> Regime 2
+#> • Sigma: 0.0076 (SE = 0.0015)
+#> (Intercept) (col 1)
+#> • Regime 1: -0.0000 (SE = 0.0058, p = 0.994)
+#> • Regime 2: 0.0102 (SE = 0.0023, p = 0.000)
+#> y1_lag1 (col 2)
+#> • Regime 1: 0.2622 (SE = 0.2042, p = 0.202)
+#> • Regime 2: 0.1642 (SE = 0.1335, p = 0.221)
+#> 
+#> ── Transition Probabilities Matrix ──
+#> 
+#>       From R1 From R2
+#> To R1  0.7576  0.1662
+#> To R2  0.2424  0.8338
+#> Standard errors of P:
+#>       From R1 From R2
+#> To R1  0.2377  0.1448
+#> To R2  0.2377  0.1448
+#> 
+#> ── Expected Regime Durations ──
+#> 
+#> • Regime 1: 4.13 periods
+#> • Regime 2: 6.02 periods
 ```

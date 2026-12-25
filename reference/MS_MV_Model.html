@@ -5,7 +5,9 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="S7 Class for Multivariate Markov Switching Regression &amp; MS-VAR Models — MS_MV_Model"><meta name="description" content="Represents the output of ms_fit_mv() or ms_var_fit() (when ncol(dep) &amp;gt; 1)."><meta property="og:description" content="Represents the output of ms_fit_mv() or ms_var_fit() (when ncol(dep) &amp;gt; 1)."></head><body>
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="S7 Class for Multivariate Markov Switching Regression &amp; MS-VAR Models — MS_MV_Model"><meta name="description" content="Represents the output of ms_fit_mv() or ms_var_fit() (when ncol(dep) &amp;gt; 1).
+Inherits from MS_BaseModel."><meta property="og:description" content="Represents the output of ms_fit_mv() or ms_var_fit() (when ncol(dep) &amp;gt; 1).
+Inherits from MS_BaseModel."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -37,7 +39,7 @@
     <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
     <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul></li>
@@ -59,7 +61,8 @@
     </div>
 
     <div class="ref-description section level2">
-    <p>Represents the output of <code><a href="ms_fit_mv.html">ms_fit_mv()</a></code> or <code><a href="ms_var_fit.html">ms_var_fit()</a></code> (when <code>ncol(dep) &gt; 1</code>).</p>
+    <p>Represents the output of <code><a href="ms_fit_mv.html">ms_fit_mv()</a></code> or <code><a href="ms_var_fit.html">ms_var_fit()</a></code> (when <code>ncol(dep) &gt; 1</code>).
+Inherits from <code>MS_BaseModel</code>.</p>
     </div>
 
     <div class="section level2">
@@ -70,27 +73,27 @@
 <span>  Coeff <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  condMean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  condStd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
+<span>  Coeff_Std <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  LL <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  k <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
-<span>  nEq <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  paramVec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  stateDur <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  nParameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  sizeModel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  dep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
-<span>  indep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  distrib <span class="op">=</span> <span class="st">"Normal"</span>,</span>
 <span>  vcov <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  convergence <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  diag_cov <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  std_method <span class="op">=</span> <span class="st">"hessian"</span>,</span>
 <span>  optimizer <span class="op">=</span> <span class="st">"BFGS"</span>,</span>
 <span>  predProb <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  Coeff_Std <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  init_prob <span class="op">=</span> <span class="st">"ergodic"</span>,</span>
-<span>  time_index <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  distrib <span class="op">=</span> <span class="st">"Normal"</span>,</span>
 <span>  tvtp_indep <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  call <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  time_index <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  call <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  nEq <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
+<span>  dep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
+<span>  indep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  diag_cov <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -108,7 +111,8 @@
 
 <dt id="arg-coeff">Coeff<a class="anchor" aria-label="anchor" href="#arg-coeff"></a></dt>
 <dd><p>List of estimated parameters (<code>indep_nS</code> list, <code>indep_S</code> list,
-<code>covMat</code> list of <code>k</code> covariance matrices, and <code>P</code>).</p></dd>
+<code>covMat</code> list of <code>k</code> covariance matrices, optionally <code>v</code> for MV Student-t,
+and <code>P</code> or <code>tvtp</code> / <code>P_t</code>).</p></dd>
 
 
 <dt id="arg-condmean">condMean<a class="anchor" aria-label="anchor" href="#arg-condmean"></a></dt>
@@ -120,16 +124,16 @@
 deviations (including between-regime variance).</p></dd>
 
 
+<dt id="arg-coeff-std">Coeff_Std<a class="anchor" aria-label="anchor" href="#arg-coeff-std"></a></dt>
+<dd><p>List of Delta-method parameter standard errors matching <code>Coeff</code>.</p></dd>
+
+
 <dt id="arg-ll">LL<a class="anchor" aria-label="anchor" href="#arg-ll"></a></dt>
 <dd><p>Numeric scalar maximized log-likelihood.</p></dd>
 
 
 <dt id="arg-k">k<a class="anchor" aria-label="anchor" href="#arg-k"></a></dt>
 <dd><p>Integer number of regimes (<code>&gt;= 2</code>).</p></dd>
-
-
-<dt id="arg-neq">nEq<a class="anchor" aria-label="anchor" href="#arg-neq"></a></dt>
-<dd><p>Integer number of dependent equations (<code>&gt;= 2</code>).</p></dd>
 
 
 <dt id="arg-paramvec">paramVec<a class="anchor" aria-label="anchor" href="#arg-paramvec"></a></dt>
@@ -148,12 +152,8 @@ deviations (including between-regime variance).</p></dd>
 <dd><p>List of model dimensions and metadata.</p></dd>
 
 
-<dt id="arg-dep">dep<a class="anchor" aria-label="anchor" href="#arg-dep"></a></dt>
-<dd><p>Numeric matrix (<code>nr x nEq</code>) of dependent observations.</p></dd>
-
-
-<dt id="arg-indep">indep<a class="anchor" aria-label="anchor" href="#arg-indep"></a></dt>
-<dd><p>List of <code>nEq</code> regressor matrices.</p></dd>
+<dt id="arg-distrib">distrib<a class="anchor" aria-label="anchor" href="#arg-distrib"></a></dt>
+<dd><p>Character scalar error distribution (<code>"Normal"</code> or <code>"t"</code>).</p></dd>
 
 
 <dt id="arg-vcov">vcov<a class="anchor" aria-label="anchor" href="#arg-vcov"></a></dt>
@@ -162,10 +162,6 @@ deviations (including between-regime variance).</p></dd>
 
 <dt id="arg-convergence">convergence<a class="anchor" aria-label="anchor" href="#arg-convergence"></a></dt>
 <dd><p>Integer optimizer convergence code.</p></dd>
-
-
-<dt id="arg-diag-cov">diag_cov<a class="anchor" aria-label="anchor" href="#arg-diag-cov"></a></dt>
-<dd><p>Logical indicating diagonal (<code>TRUE</code>) or full (<code>FALSE</code>) regime covariances.</p></dd>
 
 
 <dt id="arg-std-method">std_method<a class="anchor" aria-label="anchor" href="#arg-std-method"></a></dt>
@@ -181,12 +177,12 @@ deviations (including between-regime variance).</p></dd>
 state probabilities.</p></dd>
 
 
-<dt id="arg-coeff-std">Coeff_Std<a class="anchor" aria-label="anchor" href="#arg-coeff-std"></a></dt>
-<dd><p>List of Delta-method parameter standard errors matching <code>Coeff</code>.</p></dd>
-
-
 <dt id="arg-init-prob">init_prob<a class="anchor" aria-label="anchor" href="#arg-init-prob"></a></dt>
 <dd><p>Initial state probability specification.</p></dd>
+
+
+<dt id="arg-tvtp-indep">tvtp_indep<a class="anchor" aria-label="anchor" href="#arg-tvtp-indep"></a></dt>
+<dd><p>Optional numeric matrix of TVTP covariates.</p></dd>
 
 
 <dt id="arg-time-index">time_index<a class="anchor" aria-label="anchor" href="#arg-time-index"></a></dt>
@@ -194,21 +190,35 @@ state probabilities.</p></dd>
 or numeric time index).</p></dd>
 
 
-<dt id="arg-distrib">distrib<a class="anchor" aria-label="anchor" href="#arg-distrib"></a></dt>
-<dd><p>Character scalar error distribution (<code>"Normal"</code> or <code>"t"</code>).</p></dd>
-
-
-<dt id="arg-tvtp-indep">tvtp_indep<a class="anchor" aria-label="anchor" href="#arg-tvtp-indep"></a></dt>
-<dd><p>Optional numeric matrix of TVTP covariates.</p></dd>
-
-
 <dt id="arg-call">call<a class="anchor" aria-label="anchor" href="#arg-call"></a></dt>
 <dd><p>Optional matched function call preserved for <code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code>.</p></dd>
+
+
+<dt id="arg-neq">nEq<a class="anchor" aria-label="anchor" href="#arg-neq"></a></dt>
+<dd><p>Integer number of dependent equations (<code>&gt;= 2</code>).</p></dd>
+
+
+<dt id="arg-dep">dep<a class="anchor" aria-label="anchor" href="#arg-dep"></a></dt>
+<dd><p>Numeric matrix (<code>nr x nEq</code>) of dependent observations.</p></dd>
+
+
+<dt id="arg-indep">indep<a class="anchor" aria-label="anchor" href="#arg-indep"></a></dt>
+<dd><p>List of <code>nEq</code> regressor matrices.</p></dd>
+
+
+<dt id="arg-diag-cov">diag_cov<a class="anchor" aria-label="anchor" href="#arg-diag-cov"></a></dt>
+<dd><p>Logical indicating diagonal (<code>TRUE</code>) or full (<code>FALSE</code>) regime
+covariances.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An S7 object of class <code>MS_MV_Model</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="ms_fit_mv.html">ms_fit_mv()</a></code>, <code><a href="ms_var_fit.html">ms_var_fit()</a></code>, <a href="MS_MV-methods.html">MS_MV-methods</a>, <a href="MS_Model.html">MS_Model</a>,
+<code><a href="ms_probs.html">ms_probs()</a></code>, <code><a href="ms_transition.html">ms_transition()</a></code>, <code><a href="ms_durations.html">ms_durations()</a></code>, <code><a href="ms_params.html">ms_params()</a></code></p></div>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

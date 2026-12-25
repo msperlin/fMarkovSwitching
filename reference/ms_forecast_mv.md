@@ -14,6 +14,7 @@ ms_forecast_mv(
   object,
   newdata = NULL,
   n_ahead = 1L,
+  tvtp_newdata = NULL,
   method = c("analytic", "simulate"),
   n_sim = 500L,
   level = 0.95
@@ -39,11 +40,18 @@ ms_forecast_mv(
 
   Positive integer forecast horizon (default `1L`).
 
+- tvtp_newdata:
+
+  Optional numeric matrix of new TVTP covariates for multivariate models
+  fitted with time-varying transition probabilities. If omitted for a
+  TVTP model, the last in-sample TVTP covariate row is held constant.
+
 - method:
 
   Forecasting method when running dynamic MS-VAR forecasts: `"analytic"`
-  (recursive conditional expectation, default) or `"simulate"` (Monte
-  Carlo simulation with predictive intervals).
+  (exact Krolzig / Francq-Zakoian companion moment recursion, default)
+  or `"simulate"` (vectorized Monte Carlo simulation with predictive
+  intervals).
 
 - n_sim:
 

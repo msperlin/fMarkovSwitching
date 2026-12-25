@@ -37,7 +37,7 @@
     <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
     <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul></li>
@@ -101,9 +101,9 @@
         </dt>
         <dd>Rolling or Expanding-Window Out-of-Sample Backtesting</dd>
       </dl></div><div class="section level2">
-      <h2 id="diagnostics-model-selection">Diagnostics &amp; Model Selection<a class="anchor" aria-label="anchor" href="#diagnostics-model-selection"></a></h2>
+      <h2 id="diagnostics-stability-model-selection">Diagnostics, Stability &amp; Model Selection<a class="anchor" aria-label="anchor" href="#diagnostics-stability-model-selection"></a></h2>
 
-      <div class="section-desc"><p>Model selection grids, regime ordering, Viterbi decoding, PIT calibration, and specification tests.</p></div>
+      <div class="section-desc"><p>Model selection grids, stability checks, regime ordering, Viterbi decoding, PIT calibration, and specification tests.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -116,6 +116,13 @@
 
         </dt>
         <dd>Automated Model Selection Grid for Markov Switching Models</dd>
+
+        <dt>
+
+          <code><a href="ms_stability.html">ms_stability()</a></code>
+
+        </dt>
+        <dd>Stability and Mean-Square Stationarity Diagnostics for MS-AR / MS-VAR Models</dd>
 
         <dt>
 
@@ -161,7 +168,7 @@
       </dl></div><div class="section level2">
       <h2 id="multivariate-ms-var-models">Multivariate &amp; MS-VAR Models<a class="anchor" aria-label="anchor" href="#multivariate-ms-var-models"></a></h2>
 
-      <div class="section-desc"><p>Multivariate Markov switching regressions, autoregressive / VAR wrappers, and impulse responses.</p></div>
+      <div class="section-desc"><p>Multivariate Markov switching regressions, autoregressive / VAR wrappers, impulse responses, and variance decompositions.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -188,6 +195,50 @@
 
         </dt>
         <dd>Regime-Dependent Impulse Response Functions (MS-VAR / MS-AR)</dd>
+
+        <dt>
+
+          <code><a href="ms_fevd.html">ms_fevd()</a></code>
+
+        </dt>
+        <dd>Regime-Dependent Forecast Error Variance Decomposition (MS-VAR / MS-AR)</dd>
+      </dl></div><div class="section level2">
+      <h2 id="accessors">Accessors<a class="anchor" aria-label="anchor" href="#accessors"></a></h2>
+
+      <div class="section-desc"><p>Clean extractors for regime probabilities, transition matrices, durations, and structured parameters.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="ms_probs.html">ms_probs()</a></code>
+
+        </dt>
+        <dd>Extract Regime Probabilities from a Fitted or Filtered Model</dd>
+
+        <dt>
+
+          <code><a href="ms_transition.html">ms_transition()</a></code>
+
+        </dt>
+        <dd>Extract the Transition Probability Matrix</dd>
+
+        <dt>
+
+          <code><a href="ms_durations.html">ms_durations()</a></code>
+
+        </dt>
+        <dd>Extract Expected Regime Durations</dd>
+
+        <dt>
+
+          <code><a href="ms_params.html">ms_params()</a></code>
+
+        </dt>
+        <dd>Extract Structured Parameters from a Fitted Markov Switching Model</dd>
       </dl></div><div class="section level2">
       <h2 id="simulation">Simulation<a class="anchor" aria-label="anchor" href="#simulation"></a></h2>
 
@@ -205,9 +256,60 @@
         </dt>
         <dd>Simulate a Markov Switching Regression Process</dd>
       </dl></div><div class="section level2">
-      <h2 id="s-methods">S7 Methods<a class="anchor" aria-label="anchor" href="#s-methods"></a></h2>
+      <h2 id="classes">Classes<a class="anchor" aria-label="anchor" href="#classes"></a></h2>
 
-      <div class="section-desc"><p>Standard R modeling and tidy generics for fitted and simulated S7 objects.</p></div>
+      <div class="section-desc"><p>Validated S7 classes representing fitted models, summaries, and simulated Markov switching processes.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="MS_BaseModel.html">MS_BaseModel()</a></code>
+
+        </dt>
+        <dd>Abstract S7 Base Class for Fitted Markov Switching Models</dd>
+
+        <dt>
+
+          <code><a href="MS_Model.html">MS_Model()</a></code>
+
+        </dt>
+        <dd>S7 Class for Fitted Univariate Markov Switching Regression Models</dd>
+
+        <dt>
+
+          <code><a href="MS_MV_Model.html">MS_MV_Model()</a></code>
+
+        </dt>
+        <dd>S7 Class for Multivariate Markov Switching Regression &amp; MS-VAR Models</dd>
+
+        <dt>
+
+          <code><a href="MS_Simul.html">MS_Simul()</a></code>
+
+        </dt>
+        <dd>S7 Class for Simulated Univariate Markov Switching Processes</dd>
+
+        <dt>
+
+          <code><a href="MS_MV_Simul.html">MS_MV_Simul()</a></code>
+
+        </dt>
+        <dd>S7 Class for Simulated Multivariate Markov Switching Processes</dd>
+
+        <dt>
+
+          <code><a href="MS_Model_Summary.html">MS_Model_Summary()</a></code>
+
+        </dt>
+        <dd>S7 Class for <code>MS_Model</code> and <code>MS_MV_Model</code> Summaries</dd>
+      </dl></div><div class="section level2">
+      <h2 id="s-s-methods">S7 &amp; S3 Methods<a class="anchor" aria-label="anchor" href="#s-s-methods"></a></h2>
+
+      <div class="section-desc"><p>Standard R modeling, tidy, print, and ggplot2::autoplot generics for fitted, simulated, forecast, and diagnostic objects.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -234,6 +336,13 @@
 
         </dt>
         <dd>Methods for <code>MS_MV_Model</code> and <code>MS_MV_Simul</code> Objects</dd>
+
+        <dt>
+
+          <code><a href="ms_diagnostics-methods.html">print(<i>&lt;ms_forecast&gt;</i>)</a></code> <code><a href="ms_diagnostics-methods.html">autoplot(<i>&lt;ms_forecast&gt;</i>)</a></code> <code><a href="ms_diagnostics-methods.html">autoplot(<i>&lt;ms_pit&gt;</i>)</a></code> <code><a href="ms_diagnostics-methods.html">autoplot(<i>&lt;ms_filter&gt;</i>)</a></code> <code><a href="ms_diagnostics-methods.html">autoplot(<i>&lt;ms_select&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Print and Plot Methods for Forecast and Diagnostic Objects</dd>
       </dl></div><div class="section level2">
       <h2 id="datasets">Datasets<a class="anchor" aria-label="anchor" href="#datasets"></a></h2>
 

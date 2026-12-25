@@ -39,7 +39,7 @@ simulated MS_Simul objects."></head><body>
     <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
     <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul></li>
@@ -70,7 +70,7 @@ simulated <a href="MS_Simul.html">MS_Simul</a> objects.</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
+<dl><dt id="arg-x-object">x, object<a class="anchor" aria-label="anchor" href="#arg-x-object"></a></dt>
 <dd><p>An <a href="MS_Simul.html">MS_Simul</a> object.</p></dd>
 
 
@@ -82,9 +82,13 @@ simulated <a href="MS_Simul.html">MS_Simul</a> objects.</p>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
 
 <ul><li><p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> return <code>x</code> invisibly.</p></li>
-<li><p><code><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim()</a></code> returns an integer vector <code>c(nr, ncol(indep))</code>.</p></li>
+<li><p><code><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim()</a></code> returns a named numeric vector <code>c(nr, nIndep, k)</code>.</p></li>
 <li><p><code>autoplot()</code> returns a <code>ggplot2</code> object.</p></li>
 </ul></div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="ms_simulate.html">ms_simulate()</a></code>, <a href="MS_Simul.html">MS_Simul</a>, <a href="MS_Model-methods.html">MS_Model-methods</a></p></div>
+    </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

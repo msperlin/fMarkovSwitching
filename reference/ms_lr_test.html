@@ -5,15 +5,21 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Parametric Bootstrap Likelihood Ratio Test for Regime Switching — ms_lr_test"><meta name="description" content="Tests the null hypothesis of a single-regime linear regression (k = 1)
-against a fitted k-regime MS_Model. Because transition probabilities are
-unidentified under the null (the Davies 1987 nuisance-parameter problem), the
-standard chi-squared asymptotic distribution is invalid; this function
-computes an empirical p-value via parametric bootstrap."><meta property="og:description" content="Tests the null hypothesis of a single-regime linear regression (k = 1)
-against a fitted k-regime MS_Model. Because transition probabilities are
-unidentified under the null (the Davies 1987 nuisance-parameter problem), the
-standard chi-squared asymptotic distribution is invalid; this function
-computes an empirical p-value via parametric bootstrap."></head><body>
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Parametric Bootstrap Likelihood Ratio Test for Regime Switching — ms_lr_test"><meta name="description" content="Tests the null hypothesis of k0 regimes (default k0 = 1, single-regime
+regression) against a fitted k-regime MS_Model (k0 &amp;lt; k). Because
+transition probabilities are unidentified under the null (the Davies 1987
+nuisance-parameter problem), the standard chi-squared asymptotic distribution
+is invalid; this function computes an empirical p-value via parametric
+bootstrap. Supports NA values in dep, recursive AR simulation for MS-AR
+models, non-Gaussian distributions (&quot;t&quot;, &quot;GED&quot;, &quot;sNormal&quot;, &quot;st&quot;,
+&quot;sGED&quot;), multi-start refits, and parallel execution on Unix."><meta property="og:description" content="Tests the null hypothesis of k0 regimes (default k0 = 1, single-regime
+regression) against a fitted k-regime MS_Model (k0 &amp;lt; k). Because
+transition probabilities are unidentified under the null (the Davies 1987
+nuisance-parameter problem), the standard chi-squared asymptotic distribution
+is invalid; this function computes an empirical p-value via parametric
+bootstrap. Supports NA values in dep, recursive AR simulation for MS-AR
+models, non-Gaussian distributions (&quot;t&quot;, &quot;GED&quot;, &quot;sNormal&quot;, &quot;st&quot;,
+&quot;sGED&quot;), multi-start refits, and parallel execution on Unix."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -45,7 +51,7 @@ computes an empirical p-value via parametric bootstrap."></head><body>
     <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
     <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul></li>
@@ -67,11 +73,14 @@ computes an empirical p-value via parametric bootstrap."></head><body>
     </div>
 
     <div class="ref-description section level2">
-    <p>Tests the null hypothesis of a single-regime linear regression (<code>k = 1</code>)
-against a fitted <code>k</code>-regime <a href="MS_Model.html">MS_Model</a>. Because transition probabilities are
-unidentified under the null (the Davies 1987 nuisance-parameter problem), the
-standard chi-squared asymptotic distribution is invalid; this function
-computes an empirical p-value via parametric bootstrap.</p>
+    <p>Tests the null hypothesis of <code>k0</code> regimes (default <code>k0 = 1</code>, single-regime
+regression) against a fitted <code>k</code>-regime <a href="MS_Model.html">MS_Model</a> (<code>k0 &lt; k</code>). Because
+transition probabilities are unidentified under the null (the Davies 1987
+nuisance-parameter problem), the standard chi-squared asymptotic distribution
+is invalid; this function computes an empirical p-value via parametric
+bootstrap. Supports <code>NA</code> values in <code>dep</code>, recursive AR simulation for MS-AR
+models, non-Gaussian distributions (<code>"t"</code>, <code>"GED"</code>, <code>"sNormal"</code>, <code>"st"</code>,
+<code>"sGED"</code>), multi-start refits, and parallel execution on Unix.</p>
     </div>
 
     <div class="section level2">
@@ -79,8 +88,11 @@ computes an empirical p-value via parametric bootstrap.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ms_lr_test</span><span class="op">(</span></span>
 <span>  <span class="va">object</span>,</span>
 <span>  n_boot <span class="op">=</span> <span class="fl">99L</span>,</span>
+<span>  k0 <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  optimizer <span class="op">=</span> <span class="st">"EM-BFGS"</span>,</span>
+<span>  n_starts <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  parallel <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  progress <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -90,12 +102,16 @@ computes an empirical p-value via parametric bootstrap.</p>
 
 
 <dl><dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
-<dd><p>A fitted <a href="MS_Model.html">MS_Model</a> object (currently requires <code>dist = "Normal"</code>
-and stored <code>dep</code> / <code>indep</code>).</p></dd>
+<dd><p>A fitted <a href="MS_Model.html">MS_Model</a> object with stored <code>dep</code> and <code>indep</code>.</p></dd>
 
 
 <dt id="arg-n-boot">n_boot<a class="anchor" aria-label="anchor" href="#arg-n-boot"></a></dt>
 <dd><p>Integer number of bootstrap replications (default <code>99L</code>).</p></dd>
+
+
+<dt id="arg-k-">k0<a class="anchor" aria-label="anchor" href="#arg-k-"></a></dt>
+<dd><p>Integer number of regimes under the null hypothesis (<code>1 &lt;= k0 &lt; k</code>,
+default <code>1L</code>).</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -106,6 +122,16 @@ and stored <code>dep</code> / <code>indep</code>).</p></dd>
 <dd><p>Optimizer used for bootstrap refits (default <code>"EM-BFGS"</code>).</p></dd>
 
 
+<dt id="arg-n-starts">n_starts<a class="anchor" aria-label="anchor" href="#arg-n-starts"></a></dt>
+<dd><p>Integer number of optimization starting points per bootstrap
+refit (default <code>1L</code>).</p></dd>
+
+
+<dt id="arg-parallel">parallel<a class="anchor" aria-label="anchor" href="#arg-parallel"></a></dt>
+<dd><p>Logical; run bootstrap replications in parallel on Unix?
+Default <code>FALSE</code>.</p></dd>
+
+
 <dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
 <dd><p>Logical; show a <code>cli</code> progress bar? Default <code>FALSE</code>.</p></dd>
 
@@ -113,7 +139,8 @@ and stored <code>dep</code> / <code>indep</code>).</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An S3 list of class <code>"ms_lr_test"</code> containing <code>statistic</code>,
-<code>ll_null</code>, <code>ll_alt</code>, <code>p_value</code> (bootstrap), <code>boot_stats</code>, <code>n_boot</code>, and <code>k</code>.</p>
+<code>ll_null</code>, <code>ll_alt</code>, <code>p_value</code> (bootstrap), <code>boot_stats</code>, <code>n_boot</code>, <code>k0</code>,
+and <code>k</code>.</p>
     </div>
 
     <div class="section level2">

@@ -138,18 +138,20 @@ print(bt)
 #> 
 #> ── Forecast Accuracy & Density Scoring ──
 #> 
-#> • RMSE: 3.4532 | MAE: 2.6396 | Mean Log Score: -2.6549
+#> • RMSE: 3.4484 | MAE: 2.6233 | Mean Log Score: -2.6578
 #> 
-#> ── Value-at-Risk Calibration Tests ──
+#> ── Value-at-Risk & Expected Shortfall Calibration Tests ──
 #> 
-#> • Violations: 4 / 30 (13.33% vs expected 5.00%)
-#> • Kupiec POF (UC): LR = 3.073, p = 0.0796
-#> • Christoffersen Indep.: LR = 1.37, p = 0.2419
-#> • Christoffersen CC: LR = 4.442, p = 0.1085
+#> • Violations: 3 / 30 (10.00% vs expected 5.00%)
+#> • Kupiec POF (UC): LR = 1.239, p = 0.2656
+#> • Christoffersen Indep.: LR = 3.229, p = 0.0724
+#> • Christoffersen CC: LR = 4.468, p = 0.1071
+#> • McNeil-Frey ES: t = -1.04, p = 0.4075 (mean exc. resid = -0.1263)
+#> • Acerbi-Szekely Z2: Z2 = 3.1435 (0 = well-calibrated)
 #> 
-#> ── Comparison vs. Single-Regime (k = 1) Benchmark ──
+#> ── Comparison vs. Single-Regime (k = 1, Normal) Benchmark ──
 #> 
-#> • Benchmark RMSE: 3.458 (ratio = 0.9986) | Mean Log Score: -2.6646
-#> • Diebold-Mariano (MSE): z = -0.209, p = 0.8347
-#> • Amisano-Giacomini (LogS): z = 0.908, p = 0.3639 (diff = 0.0097)
+#> • Benchmark RMSE: 3.458 (ratio = 0.9972) | Mean Log Score: -2.6646
+#> • Diebold-Mariano (MSE, HAC/HLN): t = -0.436, p = 0.6663
+#> • Amisano-Giacomini (LogS, HAC/HLN): t = 0.642, p = 0.5261 (diff = 0.0068)
 ```

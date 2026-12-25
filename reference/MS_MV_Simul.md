@@ -56,3 +56,10 @@ MS_MV_Simul(
 ## Value
 
 An S7 object of class `MS_MV_Simul`.
+
+## See also
+
+[`ms_simulate()`](https://msperlin.github.io/markovswitch/reference/ms_simulate.md),
+[MS_MV-methods](https://msperlin.github.io/markovswitch/reference/MS_MV-methods.md),
+[MS_Simul](https://msperlin.github.io/markovswitch/reference/MS_Simul.md),
+[MS_MV_Model](https://msperlin.github.io/markovswitch/reference/MS_MV_Model.md)

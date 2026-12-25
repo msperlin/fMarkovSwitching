@@ -37,7 +37,7 @@
     <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
     <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul></li>
@@ -71,6 +71,25 @@
 <dd><p>An <a href="MS_MV_Model.html">MS_MV_Model</a> or <a href="MS_MV_Simul.html">MS_MV_Simul</a> object.</p></dd>
 
 
+<dt id="arg-as-list">as_list<a class="anchor" aria-label="anchor" href="#arg-as-list"></a></dt>
+<dd><p>Logical for <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>: if <code>FALSE</code> (default), returns a named
+numeric vector of estimated parameters; if <code>TRUE</code>, returns <code>object@Coeff</code>.</p></dd>
+
+
+<dt id="arg-space">space<a class="anchor" aria-label="anchor" href="#arg-space"></a></dt>
+<dd><p>Character for <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>: <code>"constrained"</code> (default) returns the
+named Delta-method variance-covariance matrix matching <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>;
+<code>"unconstrained"</code> returns <code>object@vcov</code>.</p></dd>
+
+
+<dt id="arg-parm">parm<a class="anchor" aria-label="anchor" href="#arg-parm"></a></dt>
+<dd><p>Optional subset of parameters for <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>.</p></dd>
+
+
+<dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
+<dd><p>Confidence level for <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> (default <code>0.95</code>).</p></dd>
+
+
 <dt id="arg-newdata">newdata<a class="anchor" aria-label="anchor" href="#arg-newdata"></a></dt>
 <dd><p>Optional list of matrices (or single matrix) of new explanatory
 variables. May be omitted for MS-VAR models fitted with <code><a href="ms_var_fit.html">ms_var_fit()</a></code>.</p></dd>
@@ -83,7 +102,53 @@ variables. May be omitted for MS-VAR models fitted with <code><a href="ms_var_fi
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
 <dd><p>For <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code>: <code>"filtered"</code>, <code>"predicted"</code>, or <code>"smoothed"</code>.
 For <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>: <code>"response"</code>, <code>"predicted"</code>, or <code>"standardized"</code>.
-For <code>autoplot()</code>: <code>"smooth"</code> or <code>"filtered"</code>.</p></dd>
+For <code>autoplot()</code>: <code>"smooth"</code>, <code>"filtered"</code>, or <code>"regimes"</code>.</p></dd>
+
+
+<dt id="arg-regime">regime<a class="anchor" aria-label="anchor" href="#arg-regime"></a></dt>
+<dd><p>Integer regime index to shade when <code>autoplot(..., type = "regimes")</code>
+(default <code>1L</code>).</p></dd>
+
+
+<dt id="arg-threshold">threshold<a class="anchor" aria-label="anchor" href="#arg-threshold"></a></dt>
+<dd><p>Probability threshold for regime shading (default <code>0.5</code>).</p></dd>
+
+
+<dt id="arg-which">which<a class="anchor" aria-label="anchor" href="#arg-which"></a></dt>
+<dd><p>Integer vector of plot panels for base <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> (subset of
+<code>1:2</code>: <code>1</code> = filtered probabilities, <code>2</code> = smoothed probabilities).</p></dd>
+
+
+<dt id="arg-conf-int">conf.int<a class="anchor" aria-label="anchor" href="#arg-conf-int"></a></dt>
+<dd><p>Logical for <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">generics::tidy()</a></code>: include Wald confidence
+intervals? Default <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-conf-level">conf.level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
+<dd><p>Confidence level for <code>generics::tidy(..., conf.int = TRUE)</code>
+(default <code>0.95</code>).</p></dd>
+
+
+<dt id="arg-include-p">include_P<a class="anchor" aria-label="anchor" href="#arg-include-p"></a></dt>
+<dd><p>Logical for <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">generics::tidy()</a></code>: include transition
+probabilities <code>P[i|j]</code>? Default <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-include-tvtp">include_tvtp<a class="anchor" aria-label="anchor" href="#arg-include-tvtp"></a></dt>
+<dd><p>Logical for <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">generics::tidy()</a></code>: include TVTP logit
+coefficients? Default <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-evaluate">evaluate<a class="anchor" aria-label="anchor" href="#arg-evaluate"></a></dt>
+<dd><p>Logical for <code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code> (default <code>TRUE</code>).</p></dd>
+
+
+<dt id="arg-nsim">nsim<a class="anchor" aria-label="anchor" href="#arg-nsim"></a></dt>
+<dd><p>Integer number of simulated series for <code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code> (default <code>1</code>).</p></dd>
+
+
+<dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
+<dd><p>Optional integer random seed for <code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -94,17 +159,28 @@ For <code>autoplot()</code>: <code>"smooth"</code> or <code>"filtered"</code>.</
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
 
 <ul><li><p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> return <code>x</code> invisibly.</p></li>
-<li><p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> returns an <a href="MS_Model_Summary.html">MS_Model_Summary</a> object.</p></li>
-<li><p><code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code> returns a named numeric vector of estimated parameters.</p></li>
-<li><p><code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> returns the variance-covariance matrix of estimated parameters.</p></li>
+<li><p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> returns an <a href="MS_Model_Summary.html">MS_Model_Summary</a> object (whose <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> displays
+the full multivariate inference table).</p></li>
+<li><p><code><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim()</a></code> returns a named numeric vector <code>c(nr, nEq, nParameter, k)</code>.</p></li>
+<li><p><code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code> returns a named numeric vector (or structured list if <code>as_list = TRUE</code>).</p></li>
+<li><p><code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> returns a named variance-covariance matrix (or <code>NULL</code>).</p></li>
 <li><p><code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> returns a numeric matrix with lower and upper confidence limits.</p></li>
+<li><p><code><a href="https://rdrr.io/r/stats/sigma.html" class="external-link">sigma()</a></code> returns a <code>k x nEq</code> matrix of regime error standard deviations.</p></li>
+<li><p><code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code> re-fits the model with modified arguments (or returns the call).</p></li>
+<li><p><code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> returns an <code>"anova"</code> data frame comparing nested models.</p></li>
+<li><p><code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code> returns a named list of <code>nsim</code> simulated <code>nr x nEq</code> matrices.</p></li>
 <li><p><code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik()</a></code> returns an object of class <code>"logLik"</code>.</p></li>
 <li><p><code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC()</a></code>, and <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs()</a></code> return numeric/integer scalars.</p></li>
 <li><p><code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> and <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> return numeric matrices (<code>nr x nEq</code>).</p></li>
-<li><p><code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> returns the forecast list from <code><a href="ms_forecast.html">ms_forecast()</a></code>.</p></li>
+<li><p><code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> returns an <code>"ms_forecast"</code> object from <code><a href="ms_forecast.html">ms_forecast()</a></code>.</p></li>
 <li><p><code>autoplot()</code> returns a <code>ggplot2</code> object.</p></li>
 <li><p><code>tidy()</code>, <code>glance()</code>, and <code>augment()</code> return data frames.</p></li>
 </ul></div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="ms_fit_mv.html">ms_fit_mv()</a></code>, <code><a href="ms_var_fit.html">ms_var_fit()</a></code>, <a href="MS_MV_Model.html">MS_MV_Model</a>, <a href="MS_MV_Simul.html">MS_MV_Simul</a>,
+<code><a href="ms_params.html">ms_params()</a></code>, <code><a href="ms_probs.html">ms_probs()</a></code>, <code><a href="ms_transition.html">ms_transition()</a></code>, <code><a href="ms_durations.html">ms_durations()</a></code></p></div>
+    </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

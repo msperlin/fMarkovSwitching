@@ -51,7 +51,7 @@
     <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
     <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul>
@@ -121,57 +121,70 @@ FTSE, 1991–1998).</li>
 <p>Hamilton (1989, <em>Econometrica</em>) modeled quarterly post-war US
 real GNP growth (<span class="math inline">\(100 \Delta \ln
 Y_t\)</span>, 1951Q2–1984Q4) as a 2-regime homoskedastic
-<strong>MSM-AR(4)</strong> process. Below we compare both a 2-step
-switching-mean model and a direct <strong>MSI(2)-AR(4)</strong> model in
-<code>markovswitch</code> against Hamilton’s Table I (p. 372).</p>
+<strong>MSM(2)-AR(4)</strong> process:</p>
+<p><span class="math display">\[y_t - \mu_{S_t} = \sum_{l=1}^{4} \phi_l
+(y_{t-l} - \mu_{S_{t-l}}) + \sigma \varepsilon_t\]</span></p>
+<p><code>markovswitch</code> estimates this <strong>exact</strong> <span class="math inline">\(2^5 = 32\)</span>-state model directly via
+<code>ms_var_fit(..., type = "MSM")</code> using a sparse pure-C
+Hamilton filter that exploits the <span class="math inline">\(O(k^{p+2})\)</span> transition structure rather
+than dense <span class="math inline">\(O(k^{2(p+1)})\)</span> matrix
+multiplication. Below we compare exact <strong>MSM(2)-AR(4)</strong> and
+Krolzig’s <strong>MSI(2)-AR(4)</strong> against Hamilton’s published
+Table I (p. 372).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gnp_hamilton</span><span class="op">)</span></span>
 <span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">gnp_hamilton</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">quarters</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span>from <span class="op">=</span> <span class="fl">1951.25</span>, by <span class="op">=</span> <span class="fl">0.25</span>, length.out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># Exact Hamilton (1989) MSM(2)-AR(4) via sparse C Hamilton filter</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1989</span><span class="op">)</span></span>
-<span><span class="va">fit_mean</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_fit.html">ms_fit</a></span><span class="op">(</span></span>
-<span>  <span class="va">g</span> <span class="op">~</span> <span class="fl">1</span>, data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>g <span class="op">=</span> <span class="va">g</span><span class="op">)</span>, switching <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span>,</span>
-<span>  k <span class="op">=</span> <span class="fl">2</span>, dist <span class="op">=</span> <span class="st">"Normal"</span>, switching_sigma <span class="op">=</span> <span class="cn">FALSE</span>, n_starts <span class="op">=</span> <span class="fl">5</span></span>
+<span><span class="va">fit_msm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_var_fit.html">ms_var_fit</a></span><span class="op">(</span></span>
+<span>  <span class="va">g</span>,</span>
+<span>  n_lag <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  k <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"MSM"</span>,</span>
+<span>  switching_sigma <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  n_starts <span class="op">=</span> <span class="fl">3</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit_mean</span><span class="op">)</span></span>
-<span><span class="va">ar4_2step</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">res</span><span class="op">[</span><span class="fl">5</span><span class="op">:</span><span class="va">n</span><span class="op">]</span> <span class="op">~</span> <span class="va">res</span><span class="op">[</span><span class="fl">4</span><span class="op">:</span><span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">]</span> <span class="op">+</span> <span class="va">res</span><span class="op">[</span><span class="fl">3</span><span class="op">:</span><span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="fl">2</span><span class="op">)</span><span class="op">]</span> <span class="op">+</span> <span class="va">res</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="fl">3</span><span class="op">)</span><span class="op">]</span> <span class="op">+</span> <span class="va">res</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="fl">4</span><span class="op">)</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">phi_2step</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">ar4_2step</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">df_ar4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  g <span class="op">=</span> <span class="va">g</span><span class="op">[</span><span class="fl">5</span><span class="op">:</span><span class="va">n</span><span class="op">]</span>, l1 <span class="op">=</span> <span class="va">g</span><span class="op">[</span><span class="fl">4</span><span class="op">:</span><span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">]</span>, l2 <span class="op">=</span> <span class="va">g</span><span class="op">[</span><span class="fl">3</span><span class="op">:</span><span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="fl">2</span><span class="op">)</span><span class="op">]</span>, l3 <span class="op">=</span> <span class="va">g</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="fl">3</span><span class="op">)</span><span class="op">]</span>, l4 <span class="op">=</span> <span class="va">g</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="fl">4</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="op">)</span></span>
+<span><span class="co"># Krolzig-style MSI(2)-AR(4) (switching intercept, constant AR lags and variance)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1989</span><span class="op">)</span></span>
-<span><span class="va">fit_msi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_fit.html">ms_fit</a></span><span class="op">(</span></span>
-<span>  <span class="va">g</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="va">l1</span> <span class="op">+</span> <span class="va">l2</span> <span class="op">+</span> <span class="va">l3</span> <span class="op">+</span> <span class="va">l4</span>, data <span class="op">=</span> <span class="va">df_ar4</span>, switching <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span>,</span>
-<span>  k <span class="op">=</span> <span class="fl">2</span>, dist <span class="op">=</span> <span class="st">"Normal"</span>, switching_sigma <span class="op">=</span> <span class="cn">FALSE</span>, n_starts <span class="op">=</span> <span class="fl">5</span></span>
+<span><span class="va">fit_msi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_var_fit.html">ms_var_fit</a></span><span class="op">(</span></span>
+<span>  <span class="va">g</span>,</span>
+<span>  n_lag <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  k <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"MSI"</span>,</span>
+<span>  switching <span class="op">=</span> <span class="st">"intercept"</span>,</span>
+<span>  switching_sigma <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  n_starts <span class="op">=</span> <span class="fl">5</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">extract_ordered</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">fit</span>, <span class="va">is_msi</span> <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">alphas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">fit</span><span class="op">@</span><span class="va">Coeff</span><span class="op">$</span><span class="va">indep_S</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span><span class="op">)</span></span>
-<span>  <span class="va">ord</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">alphas</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_params.html">ms_params</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span>  <span class="va">vals</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">indep_S</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">ord</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">vals</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span>  <span class="va">exp_i</span> <span class="op">&lt;-</span> <span class="va">ord</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>; <span class="va">rec_i</span> <span class="op">&lt;-</span> <span class="va">ord</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
+<span>  <span class="va">phi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">indep_nS</span><span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="va">is_msi</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">phi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">fit</span><span class="op">@</span><span class="va">Coeff</span><span class="op">$</span><span class="va">indep_nS</span><span class="op">)</span></span>
-<span>    <span class="va">mu_exp</span> <span class="op">&lt;-</span> <span class="va">alphas</span><span class="op">[</span><span class="va">exp_i</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">phi</span><span class="op">)</span><span class="op">)</span></span>
-<span>    <span class="va">mu_rec</span> <span class="op">&lt;-</span> <span class="va">alphas</span><span class="op">[</span><span class="va">rec_i</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">phi</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">mu_exp</span> <span class="op">&lt;-</span> <span class="va">vals</span><span class="op">[</span><span class="va">exp_i</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">phi</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">mu_rec</span> <span class="op">&lt;-</span> <span class="va">vals</span><span class="op">[</span><span class="va">rec_i</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">phi</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
-<span>    <span class="va">phi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">NA_real_</span>, <span class="fl">4</span><span class="op">)</span></span>
-<span>    <span class="va">mu_exp</span> <span class="op">&lt;-</span> <span class="va">alphas</span><span class="op">[</span><span class="va">exp_i</span><span class="op">]</span>; <span class="va">mu_rec</span> <span class="op">&lt;-</span> <span class="va">alphas</span><span class="op">[</span><span class="va">rec_i</span><span class="op">]</span></span>
+<span>    <span class="va">mu_exp</span> <span class="op">&lt;-</span> <span class="va">vals</span><span class="op">[</span><span class="va">exp_i</span><span class="op">]</span></span>
+<span>    <span class="va">mu_rec</span> <span class="op">&lt;-</span> <span class="va">vals</span><span class="op">[</span><span class="va">rec_i</span><span class="op">]</span></span>
 <span>  <span class="op">}</span></span>
-<span>  <span class="va">P</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">@</span><span class="va">Coeff</span><span class="op">$</span><span class="va">P</span></span>
+<span>  <span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_transition.html">ms_transition</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span>  <span class="va">durs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_durations.html">ms_durations</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    mu_exp <span class="op">=</span> <span class="va">mu_exp</span>, mu_rec <span class="op">=</span> <span class="va">mu_rec</span>, sigma <span class="op">=</span> <span class="va">fit</span><span class="op">@</span><span class="va">Coeff</span><span class="op">$</span><span class="va">sigma</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span>,</span>
+<span>    mu_exp <span class="op">=</span> <span class="va">mu_exp</span>, mu_rec <span class="op">=</span> <span class="va">mu_rec</span>, sigma <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">sigma</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span>,</span>
 <span>    p_ee <span class="op">=</span> <span class="va">P</span><span class="op">[</span><span class="va">exp_i</span>, <span class="va">exp_i</span><span class="op">]</span>, p_rr <span class="op">=</span> <span class="va">P</span><span class="op">[</span><span class="va">rec_i</span>, <span class="va">rec_i</span><span class="op">]</span>,</span>
-<span>    dur_exp <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">P</span><span class="op">[</span><span class="va">exp_i</span>, <span class="va">exp_i</span><span class="op">]</span><span class="op">)</span>, dur_rec <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">P</span><span class="op">[</span><span class="va">rec_i</span>, <span class="va">rec_i</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    dur_exp <span class="op">=</span> <span class="va">durs</span><span class="op">[</span><span class="va">exp_i</span><span class="op">]</span>, dur_rec <span class="op">=</span> <span class="va">durs</span><span class="op">[</span><span class="va">rec_i</span><span class="op">]</span>,</span>
 <span>    phi <span class="op">=</span> <span class="va">phi</span>, rec_idx <span class="op">=</span> <span class="va">rec_i</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">m1</span> <span class="op">&lt;-</span> <span class="fu">extract_ordered</span><span class="op">(</span><span class="va">fit_mean</span>, <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">m2</span> <span class="op">&lt;-</span> <span class="fu">extract_ordered</span><span class="op">(</span><span class="va">fit_msi</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">m_msm</span> <span class="op">&lt;-</span> <span class="fu">extract_ordered</span><span class="op">(</span><span class="va">fit_msm</span>, is_msi <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">m_msi</span> <span class="op">&lt;-</span> <span class="fu">extract_ordered</span><span class="op">(</span><span class="va">fit_msi</span>, is_msi <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">hamilton_ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.164</span>, <span class="op">-</span><span class="fl">0.358</span>, <span class="fl">0.769</span>, <span class="fl">0.905</span>, <span class="fl">0.755</span>, <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.905</span><span class="op">)</span>, <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.755</span><span class="op">)</span>,</span>
 <span>                  <span class="fl">0.014</span>, <span class="op">-</span><span class="fl">0.058</span>, <span class="op">-</span><span class="fl">0.247</span>, <span class="op">-</span><span class="fl">0.213</span><span class="op">)</span></span>
@@ -184,109 +197,113 @@ switching-mean model and a direct <strong>MSI(2)-AR(4)</strong> model in
 <span>    <span class="st">"AR(1) phi_1"</span>, <span class="st">"AR(2) phi_2"</span>, <span class="st">"AR(3) phi_3"</span>, <span class="st">"AR(4) phi_4"</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  Hamilton_1989 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">hamilton_ref</span>, <span class="fl">3</span><span class="op">)</span>,</span>
-<span>  TwoStep_MS <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">m1</span><span class="op">$</span><span class="va">mu_exp</span>, <span class="va">m1</span><span class="op">$</span><span class="va">mu_rec</span>, <span class="va">m1</span><span class="op">$</span><span class="va">sigma</span>, <span class="va">m1</span><span class="op">$</span><span class="va">p_ee</span>, <span class="va">m1</span><span class="op">$</span><span class="va">p_rr</span>, <span class="va">m1</span><span class="op">$</span><span class="va">dur_exp</span>, <span class="va">m1</span><span class="op">$</span><span class="va">dur_rec</span>, <span class="va">phi_2step</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>,</span>
-<span>  MSI_AR4 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">m2</span><span class="op">$</span><span class="va">mu_exp</span>, <span class="va">m2</span><span class="op">$</span><span class="va">mu_rec</span>, <span class="va">m2</span><span class="op">$</span><span class="va">sigma</span>, <span class="va">m2</span><span class="op">$</span><span class="va">p_ee</span>, <span class="va">m2</span><span class="op">$</span><span class="va">p_rr</span>, <span class="va">m2</span><span class="op">$</span><span class="va">dur_exp</span>, <span class="va">m2</span><span class="op">$</span><span class="va">dur_rec</span>, <span class="va">m2</span><span class="op">$</span><span class="va">phi</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span>  Exact_MSM_AR4 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">m_msm</span><span class="op">$</span><span class="va">mu_exp</span>, <span class="va">m_msm</span><span class="op">$</span><span class="va">mu_rec</span>, <span class="va">m_msm</span><span class="op">$</span><span class="va">sigma</span>, <span class="va">m_msm</span><span class="op">$</span><span class="va">p_ee</span>, <span class="va">m_msm</span><span class="op">$</span><span class="va">p_rr</span>, <span class="va">m_msm</span><span class="op">$</span><span class="va">dur_exp</span>, <span class="va">m_msm</span><span class="op">$</span><span class="va">dur_rec</span>, <span class="va">m_msm</span><span class="op">$</span><span class="va">phi</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>  MSI_AR4 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">m_msi</span><span class="op">$</span><span class="va">mu_exp</span>, <span class="va">m_msi</span><span class="op">$</span><span class="va">mu_rec</span>, <span class="va">m_msi</span><span class="op">$</span><span class="va">sigma</span>, <span class="va">m_msi</span><span class="op">$</span><span class="va">p_ee</span>, <span class="va">m_msi</span><span class="op">$</span><span class="va">p_rr</span>, <span class="va">m_msi</span><span class="op">$</span><span class="va">dur_exp</span>, <span class="va">m_msi</span><span class="op">$</span><span class="va">dur_rec</span>, <span class="va">m_msi</span><span class="op">$</span><span class="va">phi</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="op">)</span>, align <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table style="width:100%;" class="table">
 <colgroup>
-<col width="51%">
-<col width="20%">
-<col width="16%">
+<col width="49%">
+<col width="19%">
+<col width="19%">
 <col width="11%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
 <th align="right">Hamilton_1989</th>
-<th align="right">TwoStep_MS</th>
+<th align="right">Exact_MSM_AR4</th>
 <th align="right">MSI_AR4</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left">Expansion mean (mu_1, %/qtr)</td>
 <td align="right">1.164</td>
-<td align="right">1.104</td>
+<td align="right">1.164</td>
 <td align="right">1.025</td>
 </tr>
 <tr class="even">
 <td align="left">Recession mean (mu_0, %/qtr)</td>
 <td align="right">-0.358</td>
-<td align="right">-0.487</td>
+<td align="right">-0.359</td>
 <td align="right">-0.412</td>
 </tr>
 <tr class="odd">
 <td align="left">Residual SD (sigma)</td>
 <td align="right">0.769</td>
-<td align="right">0.834</td>
+<td align="right">0.769</td>
 <td align="right">0.789</td>
 </tr>
 <tr class="even">
 <td align="left">P(Expansion -&gt; Expansion)</td>
 <td align="right">0.905</td>
-<td align="right">0.910</td>
+<td align="right">0.904</td>
 <td align="right">0.913</td>
 </tr>
 <tr class="odd">
 <td align="left">P(Recession -&gt; Recession)</td>
 <td align="right">0.755</td>
-<td align="right">0.687</td>
+<td align="right">0.755</td>
 <td align="right">0.668</td>
 </tr>
 <tr class="even">
 <td align="left">Expected expansion duration (qtrs)</td>
 <td align="right">10.526</td>
-<td align="right">11.125</td>
+<td align="right">10.426</td>
 <td align="right">11.434</td>
 </tr>
 <tr class="odd">
 <td align="left">Expected recession duration (qtrs)</td>
 <td align="right">4.082</td>
-<td align="right">3.194</td>
+<td align="right">4.076</td>
 <td align="right">3.014</td>
 </tr>
 <tr class="even">
 <td align="left">AR(1) phi_1</td>
 <td align="right">0.014</td>
-<td align="right">0.137</td>
+<td align="right">0.013</td>
 <td align="right">0.112</td>
 </tr>
 <tr class="odd">
 <td align="left">AR(2) phi_2</td>
 <td align="right">-0.058</td>
-<td align="right">0.061</td>
+<td align="right">-0.058</td>
 <td align="right">0.065</td>
 </tr>
 <tr class="even">
 <td align="left">AR(3) phi_3</td>
 <td align="right">-0.247</td>
-<td align="right">-0.096</td>
+<td align="right">-0.247</td>
 <td align="right">-0.126</td>
 </tr>
 <tr class="odd">
 <td align="left">AR(4) phi_4</td>
 <td align="right">-0.213</td>
-<td align="right">-0.105</td>
+<td align="right">-0.213</td>
 <td align="right">-0.136</td>
 </tr>
 </tbody>
 </table>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">rec_prob</span> <span class="op">&lt;-</span> <span class="va">fit_msi</span><span class="op">@</span><span class="va">smoothProb</span><span class="op">[</span>, <span class="va">m2</span><span class="op">$</span><span class="va">rec_idx</span><span class="op">]</span></span>
-<span><span class="va">q_msi</span> <span class="op">&lt;-</span> <span class="va">quarters</span><span class="op">[</span><span class="fl">5</span><span class="op">:</span><span class="va">n</span><span class="op">]</span></span>
+<code class="sourceCode R"><span><span class="va">rec_prob_msm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_probs.html">ms_probs</a></span><span class="op">(</span><span class="va">fit_msm</span><span class="op">)</span><span class="op">[</span>, <span class="va">m_msm</span><span class="op">$</span><span class="va">rec_idx</span><span class="op">]</span></span>
+<span><span class="va">rec_prob_msi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ms_probs.html">ms_probs</a></span><span class="op">(</span><span class="va">fit_msi</span><span class="op">)</span><span class="op">[</span>, <span class="va">m_msi</span><span class="op">$</span><span class="va">rec_idx</span><span class="op">]</span></span>
+<span><span class="va">q_ar4</span> <span class="op">&lt;-</span> <span class="va">quarters</span><span class="op">[</span><span class="fl">5</span><span class="op">:</span><span class="va">n</span><span class="op">]</span></span>
 <span><span class="va">nber</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1953.50</span>, <span class="fl">1957.50</span>, <span class="fl">1960.25</span>, <span class="fl">1969.75</span>, <span class="fl">1973.75</span>, <span class="fl">1980.00</span>, <span class="fl">1981.50</span><span class="op">)</span>,</span>
 <span>  end   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1954.25</span>, <span class="fl">1958.25</span>, <span class="fl">1961.00</span>, <span class="fl">1970.75</span>, <span class="fl">1975.00</span>, <span class="fl">1980.50</span>, <span class="fl">1982.75</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">q_msi</span>, <span class="va">rec_prob</span>, type <span class="op">=</span> <span class="st">"n"</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">q_ar4</span>, <span class="va">rec_prob_msm</span>, type <span class="op">=</span> <span class="st">"n"</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>     xlab <span class="op">=</span> <span class="st">"Year"</span>, ylab <span class="op">=</span> <span class="st">"Smoothed Recession Probability"</span>,</span>
-<span>     main <span class="op">=</span> <span class="st">"Hamilton (1989): MSI(2)-AR(4) vs. NBER Recessions"</span><span class="op">)</span></span>
+<span>     main <span class="op">=</span> <span class="st">"Hamilton (1989): Exact MSM(2)-AR(4) &amp; MSI(2)-AR(4) vs. NBER Recessions"</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">nber</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/graphics/rect.html" class="external-link">rect</a></span><span class="op">(</span><span class="va">nber</span><span class="op">$</span><span class="va">start</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="fl">0</span>, <span class="va">nber</span><span class="op">$</span><span class="va">end</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="fl">1</span>, col <span class="op">=</span> <span class="st">"grey88"</span>, border <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">q_msi</span>, <span class="va">rec_prob</span>, col <span class="op">=</span> <span class="st">"#D55E00"</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">0.5</span>, lty <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topright"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Smoothed P(Recession)"</span>, <span class="st">"NBER Recession"</span><span class="op">)</span>,</span>
-<span>       col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#D55E00"</span>, <span class="st">"grey88"</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">8</span><span class="op">)</span>, bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">q_ar4</span>, <span class="va">rec_prob_msm</span>, col <span class="op">=</span> <span class="st">"#0072B2"</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">q_ar4</span>, <span class="va">rec_prob_msi</span>, col <span class="op">=</span> <span class="st">"#D55E00"</span>, lwd <span class="op">=</span> <span class="fl">1.6</span>, lty <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">0.5</span>, lty <span class="op">=</span> <span class="fl">3</span>, col <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topright"</span>,</span>
+<span>       <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Exact MSM(2)-AR(4)"</span>, <span class="st">"MSI(2)-AR(4)"</span>, <span class="st">"NBER Recession"</span><span class="op">)</span>,</span>
+<span>       col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#0072B2"</span>, <span class="st">"#D55E00"</span>, <span class="st">"grey88"</span><span class="op">)</span>,</span>
+<span>       lwd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1.6</span>, <span class="fl">8</span><span class="op">)</span>, lty <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span>, bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="literature-replications_files/figure-html/hamilton-plot-1.png" class="r-plt" alt="" width="672"></p>
 <hr>
 </div>
@@ -453,10 +470,10 @@ Student-<em>t</em>, and GED models with OPG standard errors
 </tr>
 <tr class="odd">
 <td align="left">GED</td>
-<td align="right">-1335.46</td>
+<td align="right">-1335.49</td>
 <td align="right">8</td>
-<td align="right">2686.92</td>
-<td align="right">2720.30</td>
+<td align="right">2686.97</td>
+<td align="right">2720.34</td>
 </tr>
 </tbody>
 </table>
@@ -557,10 +574,10 @@ specifications:</p>
 </tr>
 <tr class="even">
 <td align="left">MSIH(2)-VAR(1) Diagonal Cov</td>
-<td align="right">-253.69</td>
+<td align="right">-222.03</td>
 <td align="right">18</td>
-<td align="right">543.38</td>
-<td align="right">600.45</td>
+<td align="right">480.06</td>
+<td align="right">537.12</td>
 </tr>
 </tbody>
 </table>

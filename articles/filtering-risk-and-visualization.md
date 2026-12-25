@@ -14,6 +14,9 @@ model is only the first step. Analysts routinely need to:
     ([`ms_score()`](https://msperlin.github.io/markovswitch/reference/ms_score.md))
 5.  Preserve **date/time indices** and plot **NBER-style shaded regime
     bands**
+6.  Run **rolling/expanding VaR & Expected Shortfall backtests**
+    ([`ms_backtest()`](https://msperlin.github.io/markovswitch/reference/ms_backtest.md))
+    and visualize forecasts, PITs, and filters with `autoplot()`
 
 ``` r
 
@@ -51,11 +54,40 @@ fit_sp <- ms_fit(
 summary(fit_sp)
 #> 
 #> ── Markov Switching Regression Summary ─────────────────────────────────────────
-#> ✔ Optimization converged (code 0)
-#> • Observations: 300 | Regimes: 2 | Distribution: "Normal"
-#> • Parameters: 6 | Log-Likelihood: -817.9927
-#> • AIC: 1647.9855 | BIC: 1670.2082
-#> • Expected regime durations: R1 = 56.59, R2 = 10.98 periods
+#> Call: `ms_fit(formula = ret ~ 1, data = train_df, switching = ~1, k = 2, dist =
+#> "Normal", sort_regimes = "sigma")`
+#> ✔ Optimization converged (code 0, optimizer = "BFGS", SE = "hessian")
+#> • Observations: 300 | Regimes: 2 | Distribution: "Normal" | Parameters: 6
+#> • Log-Likelihood: -817.9927 | AIC: 1647.9855 | BIC: 1670.2082 | RCM: 18.42
+#> 
+#> ── Non-Switching Parameters ──
+#> 
+#> ℹ No non-switching parameters in this model.
+#> 
+#> ── Switching Parameters ──
+#> 
+#> Regime 1
+#> • Sigma: 3.2522 (SE = 0.1655)
+#> Regime 2
+#> • Sigma: 5.9309 (SE = 0.8216)
+#> (Intercept) (col 1)
+#> • Regime 1: 0.8837 (SE = 0.2283, p = 0.000)
+#> • Regime 2: -1.7611 (SE = 1.0974, p = 0.110)
+#> 
+#> ── Transition Probabilities Matrix ──
+#> 
+#>       From R1 From R2
+#> To R1  0.9823  0.0911
+#> To R2  0.0177  0.9089
+#> Standard errors of P:
+#>       From R1 From R2
+#> To R1  0.0125  0.0637
+#> To R2  0.0125  0.0637
+#> 
+#> ── Expected Regime Durations ──
+#> 
+#> • Regime 1: 56.59 periods
+#> • Regime 2: 10.98 periods
 
 if (requireNamespace("ggplot2", quietly = TRUE)) {
   ggplot2::autoplot(fit_sp, type = "regimes", regime = 2, threshold = 0.5)
@@ -198,3 +230,77 @@ print(sc_t)
 #> • Mean CRPS: 2.5001 (lower is better)
 #> • Point Accuracy: RMSE = 4.4311 | MAE = 3.5872
 ```
+
+## 6. Expanding-Window VaR & Expected Shortfall Backtesting (`ms_backtest()`)
+
+[`ms_backtest()`](https://msperlin.github.io/markovswitch/reference/ms_backtest.md)
+automates recursive expanding- or rolling-window out-of-sample
+evaluation. Between refits (`refit_every`), it updates regime
+probabilities in real time via
+[`ms_filter()`](https://msperlin.github.io/markovswitch/reference/ms_filter.md)
+and computes 1-step-ahead forecasts, VaR, Expected Shortfall (ES),
+Kupiec (1995) and Christoffersen (1998) VaR tests, **ES exceedance
+residual tests**, and Diebold–Mariano / Amisano–Giacomini comparisons
+against a single-regime (`k = 1`) benchmark:
+
+``` r
+
+bt <- ms_backtest(
+  ret ~ 1,
+  data = sp500_monthly[1:140, ],
+  k = 2,
+  window_type = "expanding",
+  init_window = 90,
+  refit_every = 15,
+  var_level = 0.05
+)
+print(bt)
+#> 
+#> ── Markov Switching Out-of-Sample Backtest (<ms_backtest>) ─────────────────────
+#> • Window: "expanding" (init = 90, refit every 15) | OOS obs: 50
+#> • Model: k = 2, dist = "Normal" | VaR level: "5.0%"
+#> 
+#> ── Forecast Accuracy & Density Scoring ──
+#> 
+#> • RMSE: 3.2618 | MAE: 2.5483 | Mean Log Score: -2.6051
+#> 
+#> ── Value-at-Risk & Expected Shortfall Calibration Tests ──
+#> 
+#> • Violations: 4 / 50 (8.00% vs expected 5.00%)
+#> • Kupiec POF (UC): LR = 0.808, p = 0.3687
+#> • Christoffersen Indep.: LR = 1.709, p = 0.1911
+#> • Christoffersen CC: LR = 2.517, p = 0.2841
+#> • McNeil-Frey ES: t = -0.686, p = 0.5422 (mean exc. resid = -0.0703)
+#> • Acerbi-Szekely Z2: Z2 = 2.6651 (0 = well-calibrated)
+#> 
+#> ── Comparison vs. Single-Regime (k = 1, Normal) Benchmark ──
+#> 
+#> • Benchmark RMSE: 3.2539 (ratio = 1.0024) | Mean Log Score: -2.6053
+#> • Diebold-Mariano (MSE, HAC/HLN): t = 0.359, p = 0.7208
+#> • Amisano-Giacomini (LogS, HAC/HLN): t = 0.018, p = 0.9854 (diff = 2e-04)
+```
+
+## 7. `ggplot2::autoplot()` Methods for Forecasts, PITs & Filters
+
+In addition to `autoplot(fit)` for fitted models, `markovswitch`
+provides dedicated
+[`ggplot2::autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+methods for `ms_forecast`, `ms_pit`, `ms_filter`, `ms_backtest`,
+`ms_select`, `ms_irf`, and `ms_fevd` objects:
+
+``` r
+
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  # Forecast fan chart (mean, quantiles, VaR, ES)
+  print(ggplot2::autoplot(fc_risk, type = "forecast"))
+
+  # 1-step-ahead PIT calibration histogram with uniform confidence band
+  pit_sp <- ms_pit(fit_sp, lags = 4)
+  print(ggplot2::autoplot(pit_sp, bins = 10))
+
+  # Out-of-sample filtered regime shading on test data
+  print(ggplot2::autoplot(oos, type = "regimes", regime = 2, threshold = 0.5))
+}
+```
+
+![](filtering-risk-and-visualization_files/figure-html/autoplot-gallery-1.png)![](filtering-risk-and-visualization_files/figure-html/autoplot-gallery-2.png)![](filtering-risk-and-visualization_files/figure-html/autoplot-gallery-3.png)

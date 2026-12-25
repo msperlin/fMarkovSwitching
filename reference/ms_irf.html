@@ -45,7 +45,7 @@ where future regimes evolve according to the Markov transition matrix P."></head
     <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
     <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul></li>
@@ -81,6 +81,7 @@ where future regimes evolve according to the Markov transition matrix <code>P</c
 <span>  n_ahead <span class="op">=</span> <span class="fl">12L</span>,</span>
 <span>  ortho <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"regime"</span>, <span class="st">"generalized"</span><span class="op">)</span>,</span>
+<span>  identification <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cholesky"</span>, <span class="st">"generalized"</span><span class="op">)</span>,</span>
 <span>  n_boot <span class="op">=</span> <span class="fl">0L</span>,</span>
 <span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  n_sim <span class="op">=</span> <span class="fl">500L</span>,</span>
@@ -101,14 +102,21 @@ where future regimes evolve according to the Markov transition matrix <code>P</c
 
 
 <dt id="arg-ortho">ortho<a class="anchor" aria-label="anchor" href="#arg-ortho"></a></dt>
-<dd><p>Logical; if <code>TRUE</code> (default), apply lower-triangular Cholesky
-orthogonalization (1-standard-deviation structural shocks). If <code>FALSE</code>,
-compute responses to 1-unit reduced-form shocks.</p></dd>
+<dd><p>Logical; if <code>TRUE</code> (default), apply shock orthogonalization /
+scaling according to <code>identification</code> (1-standard-deviation shocks). If
+<code>FALSE</code>, compute responses to 1-unit reduced-form shocks.</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
 <dd><p>Character: <code>"regime"</code> (default, conditional on staying in regime
 <code>j</code>) or <code>"generalized"</code> (Monte Carlo state-switching GIRF).</p></dd>
+
+
+<dt id="arg-identification">identification<a class="anchor" aria-label="anchor" href="#arg-identification"></a></dt>
+<dd><p>Character: <code>"cholesky"</code> (default, lower-triangular
+Cholesky orthogonalization) or <code>"generalized"</code> (Pesaran &amp; Shin 1998
+order-invariant generalized impulse responses). Only used when
+<code>ortho = TRUE</code>.</p></dd>
 
 
 <dt id="arg-n-boot">n_boot<a class="anchor" aria-label="anchor" href="#arg-n-boot"></a></dt>
@@ -135,7 +143,7 @@ parameter draws used to construct confidence bands (default <code>0L</code>, no 
 <code>[horizon, response, impulse, regime]</code>.</p></li>
 <li><p><code>lower</code>, <code>upper</code>: 4D arrays of confidence bounds (or <code>NULL</code> if <code>n_boot == 0</code>).</p></li>
 <li><p><code>horizons</code>: integer vector <code>0:n_ahead</code>.</p></li>
-<li><p><code>type</code>, <code>ortho</code>, <code>ci</code>, <code>n_boot</code>, <code>eq_names</code>, <code>k</code>.</p></li>
+<li><p><code>type</code>, <code>ortho</code>, <code>identification</code>, <code>ci</code>, <code>n_boot</code>, <code>eq_names</code>, <code>k</code>.</p></li>
 </ul></div>
 
     <div class="section level2">
@@ -150,7 +158,8 @@ parameter draws used to construct confidence bands (default <code>0L</code>, no 
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">irf</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Regime-Dependent Impulse Response Functions (</span><span style="color: #0000BB; font-weight: bold;">&lt;ms_irf&gt;</span><span style="font-weight: bold;">)</span> <span style="color: #00BBBB;">──────────────────────</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Type: <span style="color: #0000BB;">"regime"</span> | Orthogonalized: <span style="color: #0000BB;">TRUE</span> | Horizon: <span style="color: #0000BB;">8</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Type: <span style="color: #0000BB;">"regime"</span> | Identification: <span style="color: #0000BB;">"cholesky"</span> | Orthogonalized: <span style="color: #0000BB;">TRUE</span> | Horizon:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #0000BB;">8</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Regimes: <span style="color: #0000BB;">2</span> | Equations: <span style="color: #0000BB;">"gdp_growth, du"</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Impact Responses (h = 0)</span> ──</span>
@@ -163,8 +172,8 @@ parameter draws used to construct confidence bands (default <code>0L</code>, no 
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Regime 2</span>:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             impulse</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> response     gdp_growth    du</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   gdp_growth     0.8331 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   du            -0.5064 0.046</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   gdp_growth     0.8336 0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   du            -0.5068 0.046</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

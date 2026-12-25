@@ -41,7 +41,7 @@ matrices."></head><body>
     <li><a class="dropdown-item" href="../articles/filtering-risk-and-visualization.html">Real-Time Filtering, Missing Data, Tail Risk &amp; Regime Visualization</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced &amp; Case Studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Constraints, Hamilton (1989), Multivariate &amp; MS-VAR</a></li>
+    <li><a class="dropdown-item" href="../articles/advanced-models.html">Advanced Models: GED, Skewed Errors, TVTP, Constraints, Multivariate &amp; MS-VAR</a></li>
     <li><a class="dropdown-item" href="../articles/literature-replications.html">Reproducing Results from the Literature</a></li>
     <li><a class="dropdown-item" href="../articles/benchmarks.html">Computational Performance &amp; Cross-Package Speed Benchmarks</a></li>
   </ul></li>
@@ -157,7 +157,8 @@ Automatically extracted for <code>ts</code>, <code>zoo</code>, or <code>xts</cod
 
 
 <dt id="arg-parallel">parallel<a class="anchor" aria-label="anchor" href="#arg-parallel"></a></dt>
-<dd><p>Logical; run multi-start optimization in parallel on Unix?</p></dd>
+<dd><p>Logical; run multi-start optimization in parallel on Unix
+(capped at 2 cores per CRAN policy)? Default <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
@@ -171,6 +172,10 @@ Automatically extracted for <code>ts</code>, <code>zoo</code>, or <code>xts</cod
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An S7 object of class <a href="MS_MV_Model.html">MS_MV_Model</a>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="ms_fit.html">ms_fit()</a></code>, <code><a href="ms_var_fit.html">ms_var_fit()</a></code>, <code><a href="ms_forecast.html">ms_forecast()</a></code>, <code><a href="ms_filter.html">ms_filter()</a></code>, <code><a href="ms_irf.html">ms_irf()</a></code>, <a href="MS_MV_Model.html">MS_MV_Model</a></p></div>
     </div>
 
     <div class="section level2">
@@ -189,45 +194,16 @@ Automatically extracted for <code>ts</code>, <code>zoo</code>, or <code>xts</cod
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Multivariate Markov Switching Regression Model (</span><span style="color: #0000BB; font-weight: bold;">&lt;MS_MV_Model&gt;</span><span style="font-weight: bold;">)</span> <span style="color: #00BBBB;">──────────────</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Optimization converged (code <span style="color: #0000BB;">0</span>, optimizer = <span style="color: #0000BB;">"BFGS"</span>)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">150</span> | Equations: <span style="color: #0000BB;">2</span> | Regimes: <span style="color: #0000BB;">2</span> | Covariance: <span style="color: #0000BB;">"Diagonal"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Call: `ms_fit_mv(dep = sim@dep, indep = sim@indep, S = coeff$S, k = 2, diag_cov</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> = TRUE)`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converged (code <span style="color: #0000BB;">0</span>, optimizer = <span style="color: #0000BB;">"BFGS"</span>)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">150</span> | Equations: <span style="color: #0000BB;">2</span> | Regimes: <span style="color: #0000BB;">2</span> | Distribution: <span style="color: #0000BB;">"Normal"</span> |</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Covariance: <span style="color: #0000BB;">"Diagonal"</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Parameters: <span style="color: #0000BB;">10</span> | Log-Likelihood: <span style="color: #0000BB;">-119.5809</span> | AIC: <span style="color: #0000BB;">259.1619</span> | BIC: <span style="color: #0000BB;">289.2682</span> |</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   RCM: <span style="color: #0000BB;">6.24</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Regression Coefficients</span> ──</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Equation 1</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Column 1 [R1]: -0.5966 (SE = 0.0589, p = 0.000)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Column 1 [R2]: 0.4684 (SE = 0.0243, p = 0.000)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Equation 2</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Column 1 [R1]: 0.3935 (SE = 0.0534, p = 0.000)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Column 1 [R2]: -0.3219 (SE = 0.0189, p = 0.000)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Regime Covariance Matrices</span> ──</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Regime 1</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        [,1]   [,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.2618 0.0000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.0000 0.2086</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Regime 2</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         [,1]    [,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.03196 0.00000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.00000 0.02949</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Transition Probabilities Matrix</span> ──</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       From R1 From R2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> To R1   0.932  0.1088</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> To R2   0.068  0.8912</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">Standard errors of P:</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       From R1 From R2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> To R1  0.0286   0.041</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> To R2  0.0286   0.041</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Expected Regime Durations</span> ──</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Regime 1: 14.72 periods</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Regime 2: 9.19 periods</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Expected regime durations: R1 = 14.72, R2 = 9.19 periods</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">Use `summary()` for full regression coefficients, covariance matrices, and</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">transition matrix.</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
